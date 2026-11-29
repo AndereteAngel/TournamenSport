@@ -7697,3 +7697,29 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   .tc-auth-tabs button,.tc-auth-tabs button.cr-btn-gold,
   .tc-auth-tabs button.cr-btn-gold::after { animation:none !important;transition:none !important; }
 }
+
+
+/* FEFUTIN AUTH — botones más compactos */
+.tc-auth-tabs button {
+  min-height: 36px !important;
+  padding: .42rem .65rem !important;
+  font-size: .76rem !important;
+  line-height: 1.1 !important;
+}
+.tc-auth-submit {
+  min-height: 44px !important;
+  padding: .58rem 1rem !important;
+  font-size: .88rem !important;
+  line-height: 1.15 !important;
+}
+@media (max-width: 680px) {
+  .tc-auth-tabs button {
+    min-height: 34px !important;
+    padding: .38rem .55rem !important;
+    font-size: .73rem !important;
+  }
+  .tc-auth-submit {
+    min-height: 42px !important;
+    padding: .55rem .9rem !important;
+  }
+}
