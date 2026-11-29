@@ -1,0 +1,78 @@
+name: Netlify deploy status
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - prueba-fefutin
+    paths:
+      - '.github/workflows/netlify-status.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-netlify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar despliegues de Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${NETLIFY_AUTH_TOKEN:-}" ]; then
+            echo "::error::Falta el secreto NETLIFY_AUTH_TOKEN en Repository secrets."
+            exit 1
+          fi
+
+          sites_json="$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" \
+            -H "Accept: application/json" \
+            "https://api.netlify.com/api/v1/sites?per_page=100")"
+
+          site="$(printf '%s' "$sites_json" | jq -c '
+            [.[] | select(
+              .name == "tournamentsport" or
+              ((.url // "") | contains("tournamentsport.netlify.app")) or
+              ((.branch_deploy_custom_domain // "") | contains("tournamentsport"))
+            )] | .[0] // empty
+          ')"
+
+          if [ -z "$site" ]; then
+            echo "::error::No se encontró el proyecto Netlify de TournamenSport en esta cuenta."
+            exit 1
+          fi
+
+          site_id="$(printf '%s' "$site" | jq -r '.id')"
+          site_name="$(printf '%s' "$site" | jq -r '.name // "sin nombre"')"
+          deploys="$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" \
+            -H "Accept: application/json" \
+            "https://api.netlify.com/api/v1/sites/$site_id/deploys?branch=prueba-fefutin&per_page=5")"
+
+          count="$(printf '%s' "$deploys" | jq 'length')"
+          {
+            echo "## Estado de Netlify — prueba-fefutin"
+            echo ""
+            echo "- Proyecto: $site_name"
+            echo "- Deploys encontrados: $count"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$count" -eq 0 ]; then
+            echo "No hay despliegues registrados para esta rama." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          printf '%s' "$deploys" | jq -r '
+            .[] |
+            "- Estado: **\(.state // "desconocido")**  ",
+            "  - Commit: \(.commit_ref // "no informado")",
+            "  - Deploy: \(.deploy_url // .url // "sin URL")",
+            "  - Mensaje: \(.error_message // .title // "sin mensaje de error")",
+            "  - Fecha: \(.created_at // "sin fecha")",
+            ""
+          ' | tee -a "$GITHUB_STEP_SUMMARY"
+
+          echo "Consulta completada. Los registros completos del build se abren desde el enlace de cada deploy en Netlify."
