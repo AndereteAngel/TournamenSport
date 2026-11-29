@@ -5738,12 +5738,6 @@ export function TournamenSportApp() {
         <FefutinPayments currentUser={currentUser} onBack={handleGoHome} />
       ) : activeView === "home" ? (
         <div className="tc-home-screen">
-        {["admin", "directivo", "referente"].includes(currentUser?.role) && (
-          <FefutinPaymentsHomeCard
-            currentUser={currentUser}
-            onOpen={() => setActiveView("fefutin-payments")}
-          />
-        )}
         <div
           className="cr-card tc-home-panel"
           style={{
@@ -5752,6 +5746,41 @@ export function TournamenSportApp() {
             margin: "auto",
           }}
         >
+          <style>{`
+            .tc-home-management-card {
+              position: relative; isolation: isolate; overflow: hidden;
+              min-height: 124px; padding: 1rem 1.1rem;
+              display: flex; flex-direction: column; align-items: flex-start;
+              justify-content: center; gap: .55rem; text-align: left;
+              background: linear-gradient(135deg, #252b38 0%, #171c27 58%, #310d18 100%);
+              border: 1px solid rgba(220, 86, 108, .55); border-radius: 16px;
+              color: #fff; cursor: pointer;
+              box-shadow: 0 8px 20px rgba(8, 10, 16, .24), inset 0 1px 0 rgba(255,255,255,.08);
+              transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+            }
+            .tc-home-management-card::before {
+              content: ""; position: absolute; z-index: -1; width: 145px; height: 145px;
+              right: -48px; top: -66px; border-radius: 50%;
+              background: radial-gradient(circle, rgba(225, 76, 101, .25), transparent 70%);
+            }
+            .tc-home-management-card:hover {
+              transform: translateY(-3px); border-color: rgba(255, 150, 166, .9);
+              box-shadow: 0 13px 25px rgba(8,10,16,.32), 0 0 18px rgba(181,18,42,.15);
+            }
+            .tc-home-management-icon {
+              width: 39px; height: 39px; display: grid; place-items: center;
+              border-radius: 12px; color: #ffd5dc;
+              background: linear-gradient(145deg, rgba(181,18,42,.38), rgba(255,255,255,.08));
+              border: 1px solid rgba(255,190,201,.28);
+            }
+            .tc-home-management-icon svg { width: 22px; height: 22px; stroke: currentColor; }
+            .tc-home-management-card strong { font-size: .86rem; letter-spacing: .055em; font-weight: 900; }
+            .tc-home-management-card > span:last-child { color: #c8ced8; font-size: .76rem; line-height: 1.4; }
+            @media (prefers-reduced-motion: reduce) {
+              .tc-home-management-card { transition: none; }
+              .tc-home-management-card:hover { transform: none; }
+            }
+          `}</style>
           <div className="tc-home-panel-art" aria-label="FEFUTIN — Fútbol formativo">
             <img src="/WhatsApp%20Image%202026-10-31%20at%2010.45.37.jpeg" alt="Escudo Liga FEFUTIN" />
             <div>
@@ -5909,19 +5938,6 @@ export function TournamenSportApp() {
               })() : <p style={{ margin: 0, color: "#e5e7eb", fontSize: ".82rem", lineHeight: 1.5, textAlign: "center" }}>Todavía no hay una próxima jornada programada para tu club. Cuando se cargue el fixture, aparecerá acá.</p>}
             </section>
           )}
-          <button
-            type="button"
-            className="tc-home-about-card tc-home-about-card-shine"
-            onClick={() => setShowWhoWeAre(true)}
-          >
-            <span className="tc-home-about-icon">⚽</span>
-            <span className="tc-home-about-copy">
-              <strong>QUIÉNES SOMOS</strong>
-              <small>Conocé la liga y nuestros valores</small>
-            </span>
-            <span className="tc-home-about-arrow">→</span>
-          </button>
-
           {isArbitro && (
             <button
               type="button"
@@ -6001,8 +6017,8 @@ export function TournamenSportApp() {
           {(canAccessClubManagement || (isReferente && currentUser?.clubId)) && (
             <section aria-label="Gestión de clubes" style={{ margin: "1.25rem 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: ".85rem" }}>
               {isReferente && !currentUser?.clubId && currentUser?.approvalStatus === "aprobado" ? (
-                <button type="button" onClick={() => setActiveView("referente-inscripcion")} style={{ minHeight: "132px", padding: "1.1rem", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: ".45rem", textAlign: "left", background: "#171c27", border: "1px solid #b5122a", borderRadius: "12px", color: "#fff", cursor: "pointer" }}>
-                  <span style={{ fontSize: "1.6rem" }}>🏟️</span>
+                <button type="button" className="tc-home-management-card" onClick={() => setActiveView("referente-inscripcion")}>
+                  <span className="tc-home-management-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5.5 9.5V20h13V9.5M9 20v-6h6v6"/><path d="M8 9h.01M16 9h.01"/></svg></span>
                   <strong style={{ fontSize: ".9rem", letterSpacing: ".04em" }}>INSCRIPCIÓN INSTITUCIONAL</strong>
                   <span style={{ color: "#d1d5db", fontSize: ".8rem", lineHeight: 1.4 }}>Registrá tu club en FEFUTIN y cargá su información institucional. No necesitás elegir un torneo.</span>
                 </button>
@@ -6015,29 +6031,29 @@ export function TournamenSportApp() {
                   <span style={{ color: "#d1d5db", fontSize: ".8rem", lineHeight: 1.4 }}>La habilitación institucional todavía está pendiente.</span>
                 </div>
               ) : canAccessClubManagement ? (
-                <button type="button" onClick={() => setActiveView("referente-inscripcion")} style={{ minHeight: "132px", padding: "1.1rem", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: ".45rem", textAlign: "left", background: "#171c27", border: "1px solid #b5122a", borderRadius: "12px", color: "#fff", cursor: "pointer" }}>
-                  <span style={{ fontSize: "1.6rem" }}>📝</span>
+                <button type="button" className="tc-home-management-card" onClick={() => setActiveView("referente-inscripcion")}>
+                  <span className="tc-home-management-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5.5 9.5V20h13V9.5M9 20v-6h6v6"/><path d="M8 9h.01M16 9h.01"/></svg></span>
                   <strong style={{ fontSize: ".9rem", letterSpacing: ".04em" }}>INSCRIPCIÓN</strong>
                   <span style={{ color: "#d1d5db", fontSize: ".8rem", lineHeight: 1.4 }}>Inscribí tu club en las competencias</span>
                 </button>
               ) : null}
               {canAccessClubManagement && (
                 <>
-                  <button type="button" onClick={() => setActiveView("referente-equipos")} style={{ minHeight: "132px", padding: "1.1rem", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: ".45rem", textAlign: "left", background: "#171c27", border: "1px solid #b5122a", borderRadius: "12px", color: "#fff", cursor: "pointer" }}>
-                    <span style={{ fontSize: "1.6rem" }}>⚽</span>
+                  <button type="button" className="tc-home-management-card" onClick={() => setActiveView("referente-equipos")}>
+                    <span className="tc-home-management-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20v-1.3A5.5 5.5 0 0 1 9 13.2a5.5 5.5 0 0 1 5.5 5.5V20z"/><path d="M16 5.2a3.1 3.1 0 0 1 0 5.9M17 13.5a5 5 0 0 1 3.5 4.8V20h-3"/></svg></span>
                     <strong style={{ fontSize: ".9rem", letterSpacing: ".04em" }}>{isReferente ? "MI CLUB" : "FICHA DE EQUIPOS"}</strong>
                     <span style={{ color: "#d1d5db", fontSize: ".8rem", lineHeight: 1.4 }}>{isReferente ? "Inscribí jugadores, cargá sus datos y documentos, y gestioná la lista de buena fe y sus carnets." : "Club, equipos y jugadores"}</span>
                   </button>
                   {isReferente && currentUser?.clubId && currentUser?.approvalStatus === "aprobado" && (
-                    <button type="button" onClick={() => setActiveView("referente-solicitar-torneo")} style={{ minHeight: "132px", padding: "1.1rem", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: ".45rem", textAlign: "left", background: "#171c27", border: "1px solid #b5122a", borderRadius: "12px", color: "#fff", cursor: "pointer" }}>
-                      <span style={{ fontSize: "1.6rem" }}>🏆</span>
+                    <button type="button" className="tc-home-management-card" onClick={() => setActiveView("referente-solicitar-torneo")}>
+                      <span className="tc-home-management-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 4h8v4.5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12.5V17m-4 3h8m-7-3h6v3H9z"/></svg></span>
                       <strong style={{ fontSize: ".9rem", letterSpacing: ".04em" }}>TORNEOS</strong>
                       <span style={{ color: "#d1d5db", fontSize: ".8rem", lineHeight: 1.4 }}>Recorré los torneos disponibles y solicitá la inscripción de tu club.</span>
                     </button>
                   )}
                   {!isReferente && (
-                    <button type="button" onClick={() => setActiveView("referente-torneos")} style={{ minHeight: "132px", padding: "1.1rem", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: ".45rem", textAlign: "left", background: "#171c27", border: "1px solid #b5122a", borderRadius: "12px", color: "#fff", cursor: "pointer" }}>
-                      <span style={{ fontSize: "1.6rem" }}>🏆</span>
+                    <button type="button" className="tc-home-management-card" onClick={() => setActiveView("referente-torneos")}>
+                      <span className="tc-home-management-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 4h8v4.5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12.5V17m-4 3h8m-7-3h6v3H9z"/></svg></span>
                       <strong style={{ fontSize: ".9rem", letterSpacing: ".04em" }}>MIS TORNEOS</strong>
                       <span style={{ color: "#d1d5db", fontSize: ".8rem", lineHeight: 1.4 }}>Acceso directo a las competencias de tu club</span>
                     </button>
@@ -6462,6 +6478,24 @@ export function TournamenSportApp() {
               </div>
             )}
           </div>
+          {["admin", "directivo", "referente"].includes(currentUser?.role) && (
+            <FefutinPaymentsHomeCard
+              currentUser={currentUser}
+              onOpen={() => setActiveView("fefutin-payments")}
+            />
+          )}
+          <button
+            type="button"
+            className="tc-home-about-card tc-home-about-card-shine"
+            onClick={() => setShowWhoWeAre(true)}
+          >
+            <span className="tc-home-about-icon">⚽</span>
+            <span className="tc-home-about-copy">
+              <strong>QUIÉNES SOMOS</strong>
+              <small>Conocé la liga y nuestros valores</small>
+            </span>
+            <span className="tc-home-about-arrow">→</span>
+          </button>
         </div>
         </div>
       ) : activeView === "fefutin-new-tournament" && activeTournament?.fefutinNewSchema ? (
