@@ -7566,3 +7566,84 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
     padding: .68rem !important;
   }
 }
+
+
+/* FEFUTIN AUTH REFRESH — identidad institucional responsive */
+.tc-auth-screen {
+  min-height: min(82vh, 860px) !important;
+  padding: clamp(1rem, 3vw, 2.5rem) !important;
+  background: radial-gradient(ellipse at 18% 20%, rgba(181,18,42,.18), transparent 42%), radial-gradient(ellipse at 88% 82%, rgba(181,18,42,.10), transparent 38%), #0b0e14 !important;
+}
+.tc-auth-screen::before,.tc-auth-screen::after { border-color: rgba(181,18,42,.12) !important; }
+.tc-auth-card.tc-auth-layout {
+  display:grid !important;grid-template-columns:minmax(260px,.88fr) minmax(0,1.12fr);
+  align-items:stretch;gap:0 !important;width:min(100%,940px) !important;max-width:940px !important;
+  padding:0 !important;border:1px solid rgba(255,255,255,.12) !important;border-radius:24px !important;
+  background:#171c27 !important;box-shadow:0 28px 85px rgba(0,0,0,.55),0 0 45px rgba(181,18,42,.12) !important;overflow:hidden;
+}
+.tc-auth-layout::before { display:none; }
+.tc-auth-brand-panel {
+  display:flex;align-items:center;justify-content:center;min-width:0;padding:clamp(1.5rem,4vw,3rem);
+  background:linear-gradient(150deg,rgba(181,18,42,.96),rgba(94,10,28,.98) 72%),#8f1026;
+  position:relative;overflow:hidden;
+}
+.tc-auth-brand-panel::before {
+  content:"";position:absolute;width:340px;height:340px;border:1px solid rgba(255,255,255,.12);border-radius:50%;
+  box-shadow:0 0 0 28px rgba(255,255,255,.025),0 0 0 62px rgba(255,255,255,.02);pointer-events:none;
+}
+.tc-auth-brand-content { position:relative;z-index:1;width:100%;margin:0 !important; }
+.tc-auth-card .tc-login-crest { width:112px;height:122px;object-fit:contain;filter:drop-shadow(0 12px 15px rgba(0,0,0,.3));animation:none; }
+.tc-auth-kicker { color:rgba(255,255,255,.82) !important;font-size:.62rem;letter-spacing:.13em;line-height:1.5; }
+.tc-auth-kicker span { background:rgba(255,255,255,.55) !important; }
+.tc-auth-card .cr-logo-title { color:#fff !important;font-size:clamp(2rem,4vw,2.8rem);letter-spacing:.06em;text-shadow:0 4px 18px rgba(0,0,0,.22); }
+.tc-auth-tagline { color:rgba(255,255,255,.9) !important;font-size:1rem;line-height:1.5;letter-spacing:0; }
+.tc-auth-brand-note {
+  display:flex;align-items:center;justify-content:center;gap:.6rem;margin:2rem auto 0;padding:.75rem .9rem;max-width:280px;
+  border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(30,5,12,.16);
+  color:rgba(255,255,255,.9);font-size:.72rem;font-weight:700;
+}
+.tc-auth-brand-mark { font-size:1.15rem; }
+.tc-auth-form-panel {
+  min-width:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(1.4rem,4vw,3.2rem);
+  background:linear-gradient(145deg,#1c2330,#141923);
+}
+.tc-auth-tabs { padding:5px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:#10151e; }
+.tc-auth-tabs button {
+  min-height:44px;border-radius:9px !important;color:#b9c0cc !important;background:transparent !important;
+  border:1px solid transparent !important;font-weight:800;transition:background .18s ease,color .18s ease;
+}
+.tc-auth-tabs button.cr-btn-gold {
+  color:#fff !important;background:#b5122a !important;border:1px solid #d42b45 !important;
+  box-shadow:0 5px 14px rgba(181,18,42,.24) !important;
+}
+.tc-auth-form { gap:1.1rem !important; }
+.tc-auth-form label { color:#e8ebf0 !important; }
+.tc-auth-form .cr-input {
+  min-height:50px;padding:.75rem .9rem !important;color:#fff !important;background:#0e131c !important;
+  border:1px solid #3b4555 !important;border-radius:10px !important;
+}
+.tc-auth-form .cr-input:focus { border-color:#d32a43 !important;box-shadow:0 0 0 3px rgba(181,18,42,.17) !important; }
+.tc-auth-field-icon { color:#fff;background:rgba(181,18,42,.2);border-color:rgba(211,42,67,.55);box-shadow:none; }
+.tc-auth-submit {
+  min-height:52px;border:0 !important;border-radius:10px !important;color:#fff !important;background:#b5122a !important;
+  box-shadow:0 7px 18px rgba(181,18,42,.25) !important;font-weight:900;letter-spacing:.04em;
+}
+.tc-auth-submit:hover { transform:translateY(-1px);filter:brightness(1.1);box-shadow:0 9px 22px rgba(181,18,42,.32) !important; }
+.tc-auth-form button[aria-label="Mostrar contraseña"],.tc-auth-form button[aria-label="Ocultar contraseña"] { color:#ff8293 !important; }
+.tc-auth-form > div:last-child button { color:#c0c6d0 !important; }
+@media (max-width:680px) {
+  .tc-auth-screen { min-height:0 !important;padding:1rem .25rem !important; }
+  .tc-auth-card.tc-auth-layout { grid-template-columns:minmax(0,1fr);width:min(100%,460px) !important;border-radius:18px !important; }
+  .tc-auth-brand-panel { padding:1.25rem 1rem .9rem; }
+  .tc-auth-brand-panel::before { width:220px;height:220px; }
+  .tc-auth-card .tc-login-crest { width:72px;height:78px;margin-bottom:.35rem; }
+  .tc-auth-brand-content { margin-bottom:0 !important; }
+  .tc-auth-kicker { font-size:.55rem;margin-bottom:.3rem !important; }
+  .tc-auth-card .cr-logo-title { font-size:1.8rem; }
+  .tc-auth-tagline { margin:.2rem 0 0;font-size:.84rem; }
+  .tc-auth-brand-note { margin:.75rem auto 0;padding:.45rem .65rem;font-size:.64rem; }
+  .tc-auth-form-panel { padding:1.2rem 1rem 1.35rem; }
+  .tc-auth-tabs { margin-bottom:.9rem !important; }
+  .tc-auth-form { gap:.9rem !important; }
+}
+@media (prefers-reduced-motion:reduce) { .tc-auth-tabs button,.tc-auth-submit { transition:none !important; } }
