@@ -62,7 +62,7 @@ jobs:
             if [ -n "$deploy" ]; then
               state="$(printf '%s' "$deploy" | jq -r '.state // "unknown"')"
               echo "Intento $attempt/30: deploy $state"
-              if [ "$state" = "ready" ] || [ "$state" = "error"" ] || [ "$state" = "failed" ]; then
+              if [ "$state" = "ready" ] || [ "$state" = "error" ] || [ "$state" = "failed" ]; then
                 break
               fi
             else
@@ -166,7 +166,7 @@ jobs:
               ws.close()
 
           with open("netlify-deploy.log", "w", encoding="utf-8") as output:
-              output.write("\\n".join(lines) + ("\\n" if lines else ""))
+              output.write("\n".join(lines) + ("\n" if lines else ""))
 
           if not lines:
               print("La conexión se realizó, pero Netlify no entregó líneas de log para este deploy.", file=sys.stderr)
