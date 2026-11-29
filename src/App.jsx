@@ -5155,10 +5155,11 @@ export function TournamenSportApp() {
 
       {activeView === "admin-login" && !isAdmin ? (
         <div className="tc-form-screen tc-auth-screen">
-        <div className="cr-card tc-auth-card" style={{ margin: "auto" }}>
+        <div className="cr-card tc-auth-card tc-auth-layout" style={{ margin: "auto" }}>
           <div className="cr-card-glow"></div>
 
-          <div
+          <section className="tc-auth-brand-panel">
+          <div className="tc-auth-brand-content"
             style={{
               textAlign: "center",
               marginBottom: "1.5rem",
@@ -5172,10 +5173,16 @@ export function TournamenSportApp() {
 
             <div className="tc-auth-kicker"><span></span> PLATAFORMA DE TORNEOS DEPORTIVOS <span></span></div>
             <h1 className="cr-logo-title">FEFUTIN</h1>
-            <p className="tc-auth-tagline">Ingresá a la plataforma de FEFUTIN.</p>
+            <p className="tc-auth-tagline">La pasión por el deporte nos une.</p>
+            <div className="tc-auth-brand-note">
+              <span className="tc-auth-brand-mark">⚽</span>
+              <span>Organización · Competencia · Comunidad</span>
+            </div>
           </div>
+          </section>
 
-          <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem" }}>
+          <section className="tc-auth-form-panel">
+          <div className="tc-auth-tabs" style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem" }}>
             <button type="button" onClick={() => setAuthMode("login")} className={authMode === "login" ? "cr-btn-gold" : "tc-form-back"} style={{ flex: 1, padding: "0.65rem" }}>Ingresar</button>
             <button type="button" onClick={() => setAuthMode("register")} className={authMode === "register" ? "cr-btn-gold" : "tc-form-back"} style={{ flex: 1, padding: "0.65rem" }}>Solicitar acceso</button>
           </div>
@@ -5299,6 +5306,7 @@ export function TournamenSportApp() {
               </button>
             </div>
           </form>
+          </section>
         </div>
         </div>
       ) : activeView === "access-requests" && canManageAccess ? (
