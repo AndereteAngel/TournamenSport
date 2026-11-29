@@ -5752,30 +5752,52 @@ export function TournamenSportApp() {
               min-height: 124px; padding: 1rem 1.1rem;
               display: flex; flex-direction: column; align-items: flex-start;
               justify-content: center; gap: .55rem; text-align: left;
-              background: linear-gradient(135deg, #252b38 0%, #171c27 58%, #310d18 100%);
-              border: 1px solid rgba(220, 86, 108, .55); border-radius: 16px;
+              background:
+                radial-gradient(ellipse at 88% 8%, rgba(255,255,255,.20), transparent 34%),
+                linear-gradient(132deg, #d51b39 0%, #b5122a 48%, #760d22 100%);
+              border: 1px solid rgba(255,255,255,.38); border-radius: 16px;
               color: #fff; cursor: pointer;
-              box-shadow: 0 8px 20px rgba(8, 10, 16, .24), inset 0 1px 0 rgba(255,255,255,.08);
+              box-shadow: 0 9px 22px rgba(77, 5, 22, .28), inset 0 1px 0 rgba(255,255,255,.25);
               transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
             }
             .tc-home-management-card::before {
-              content: ""; position: absolute; z-index: -1; width: 145px; height: 145px;
-              right: -48px; top: -66px; border-radius: 50%;
-              background: radial-gradient(circle, rgba(225, 76, 101, .25), transparent 70%);
+              content: ""; position: absolute; z-index: 0; pointer-events: none;
+              inset: 0; opacity: .9;
+              background:
+                radial-gradient(circle at 82% 18%, rgba(255,255,255,.95) 0 1.3px, transparent 2px),
+                radial-gradient(circle at 88% 27%, rgba(255,255,255,.82) 0 2px, transparent 2.8px),
+                radial-gradient(circle at 75% 32%, rgba(255,255,255,.72) 0 1px, transparent 1.8px),
+                radial-gradient(circle at 94% 13%, rgba(255,255,255,.9) 0 1.5px, transparent 2.3px),
+                radial-gradient(circle at 69% 12%, rgba(255,255,255,.65) 0 1px, transparent 1.8px),
+                radial-gradient(circle at 91% 43%, rgba(255,255,255,.78) 0 1.2px, transparent 2px),
+                radial-gradient(ellipse at 100% 0%, rgba(255,255,255,.24), transparent 38%);
             }
+            .tc-home-management-card::after {
+              content: ""; position: absolute; z-index: 0; pointer-events: none;
+              width: 175px; height: 135px; right: -48px; top: -58px;
+              border-radius: 48% 52% 61% 39%;
+              background:
+                radial-gradient(ellipse at 42% 55%, rgba(255,255,255,.28) 0 10%, transparent 11%),
+                radial-gradient(ellipse at 60% 35%, rgba(255,255,255,.18) 0 17%, transparent 18%),
+                radial-gradient(ellipse at 75% 70%, rgba(255,255,255,.22) 0 8%, transparent 9%);
+              transform: rotate(-18deg);
+              filter: blur(.2px);
+            }
+            .tc-home-management-card > * { position: relative; z-index: 1; }
             .tc-home-management-card:hover {
-              transform: translateY(-3px); border-color: rgba(255, 150, 166, .9);
-              box-shadow: 0 13px 25px rgba(8,10,16,.32), 0 0 18px rgba(181,18,42,.15);
+              transform: translateY(-3px); border-color: rgba(255,255,255,.82);
+              box-shadow: 0 14px 26px rgba(77,5,22,.34), 0 0 18px rgba(181,18,42,.24);
             }
             .tc-home-management-icon {
               width: 39px; height: 39px; display: grid; place-items: center;
-              border-radius: 12px; color: #ffd5dc;
-              background: linear-gradient(145deg, rgba(181,18,42,.38), rgba(255,255,255,.08));
-              border: 1px solid rgba(255,190,201,.28);
+              border-radius: 12px; color: #fff;
+              background: linear-gradient(145deg, rgba(255,255,255,.24), rgba(90,5,22,.20));
+              border: 1px solid rgba(255,255,255,.48);
+              box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 3px 8px rgba(75,5,20,.16);
             }
             .tc-home-management-icon svg { width: 22px; height: 22px; stroke: currentColor; }
-            .tc-home-management-card strong { font-size: .86rem; letter-spacing: .055em; font-weight: 900; }
-            .tc-home-management-card > span:last-child { color: #c8ced8; font-size: .76rem; line-height: 1.4; }
+            .tc-home-management-card strong { font-size: .86rem; letter-spacing: .055em; font-weight: 900; text-shadow: 0 1px 3px rgba(70,0,15,.32); }
+            .tc-home-management-card > span:last-child { color: rgba(255,255,255,.9); font-size: .76rem; line-height: 1.4; }
             @media (prefers-reduced-motion: reduce) {
               .tc-home-management-card { transition: none; }
               .tc-home-management-card:hover { transform: none; }
