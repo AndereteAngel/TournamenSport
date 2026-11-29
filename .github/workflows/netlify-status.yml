@@ -69,7 +69,8 @@ jobs:
             .[] |
             "- Estado: **\(.state // "desconocido")**  ",
             "  - Commit: \(.commit_ref // "no informado")",
-            "  - Deploy: \(.deploy_url // .url // "sin URL")",
+            "  - Vista previa: \\(.deploy_url // .url // "sin URL")",
+            "  - Registro del build: https://app.netlify.com/sites/\\($site_name)/deploys/\\(.id)",
             "  - Mensaje: \(.error_message // .title // "sin mensaje de error")",
             "  - Fecha: \(.created_at // "sin fecha")",
             ""
