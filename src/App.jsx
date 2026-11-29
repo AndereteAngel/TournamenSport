@@ -5111,7 +5111,7 @@ export function TournamenSportApp() {
                 window.setTimeout(() => {
                   setShowWelcome(false);
                   setShowFootballRain(false);
-                }, 3150);
+                }, 5800);
               }}
             >BIENVENIDOS</button>
           </div>
