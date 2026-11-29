@@ -1,12 +1,10 @@
-name: Netlify deploy status
+name: Netlify deploy status and logs
 
 on:
   workflow_dispatch:
   push:
     branches:
       - prueba-fefutin
-    paths:
-      - '.github/workflows/netlify-status.yml'
 
 permissions:
   contents: read
@@ -15,9 +13,11 @@ jobs:
   inspect-netlify:
     runs-on: ubuntu-latest
     steps:
-      - name: Consultar despliegues de Netlify
+      - name: Esperar el resultado del deploy de este commit
+        id: deploy
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          TARGET_SHA: ${{ github.sha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -40,40 +40,145 @@ jobs:
           ')"
 
           if [ -z "$site" ]; then
-            echo "::error::No se encontró el proyecto Netlify de TournamenSport en esta cuenta."
+            echo "::error::No se encontró el proyecto Netlify de TournamenSport."
             exit 1
           fi
 
           site_id="$(printf '%s' "$site" | jq -r '.id')"
           site_name="$(printf '%s' "$site" | jq -r '.name // "sin nombre"')"
-          deploys="$(curl --fail --silent --show-error \
-            -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" \
-            -H "Accept: application/json" \
-            "https://api.netlify.com/api/v1/sites/$site_id/deploys?branch=prueba-fefutin&per_page=5")"
+          deploy=""
+          state="not_found"
 
-          count="$(printf '%s' "$deploys" | jq 'length')"
-          {
-            echo "## Estado de Netlify — prueba-fefutin"
-            echo ""
-            echo "- Proyecto: $site_name"
-            echo "- Deploys encontrados: $count"
-            echo ""
-          } >> "$GITHUB_STEP_SUMMARY"
+          for attempt in $(seq 1 30); do
+            deploys="$(curl --fail --silent --show-error \
+              -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" \
+              -H "Accept: application/json" \
+              "https://api.netlify.com/api/v1/sites/$site_id/deploys?branch=prueba-fefutin&per_page=20")"
 
-          if [ "$count" -eq 0 ]; then
-            echo "No hay despliegues registrados para esta rama." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
+            deploy="$(printf '%s' "$deploys" | jq -c --arg sha "$TARGET_SHA" '
+              [.[] | select(.commit_ref == $sha)] | .[0] // empty
+            ')"
+
+            if [ -n "$deploy" ]; then
+              state="$(printf '%s' "$deploy" | jq -r '.state // "unknown"')"
+              echo "Intento $attempt/30: deploy $state"
+              if [ "$state" = "ready" ] || [ "$state" = "error"" ] || [ "$state" = "failed" ]; then
+                break
+              fi
+            else
+              echo "Esperando a que Netlify registre el commit $TARGET_SHA (intento $attempt/30)"
+            fi
+            sleep 20
+          done
+
+          if [ -z "$deploy" ]; then
+            echo "::error::Netlify no registró un deploy para el commit $TARGET_SHA dentro del tiempo de espera."
+            exit 1
           fi
 
-          printf '%s' "$deploys" | jq -r --arg site_name "$site_name" '
-            .[] |
-            "- Estado: **\(.state // "desconocido")**  ",
-            "  - Commit: \(.commit_ref // "no informado")",
-            "  - Vista previa: \(.deploy_url // .url // "sin URL")",
-            "  - Registro del build: https://app.netlify.com/sites/\($site_name)/deploys/\(.id)",
-            "  - Mensaje: \(.error_message // .title // "sin mensaje de error")",
-            "  - Fecha: \(.created_at // "sin fecha")",
-            ""
-          ' | tee -a "$GITHUB_STEP_SUMMARY"
+          deploy_id="$(printf '%s' "$deploy" | jq -r '.id')"
+          deploy_url="$(printf '%s' "$deploy" | jq -r '.deploy_url // .url // "sin URL"')"
+          error_message="$(printf '%s' "$deploy" | jq -r '.error_message // .title // "sin mensaje"')"
 
-          echo "Consulta completada. Los registros completos del build se abren desde el enlace de cada deploy en Netlify."
+          {
+            echo "## Netlify — prueba-fefutin"
+            echo ""
+            echo "- Proyecto: $site_name"
+            echo "- Commit: $TARGET_SHA"
+            echo "- Estado: **$state**"
+            echo "- Vista previa: $deploy_url"
+            echo "- Deploy: https://app.netlify.com/sites/$site_name/deploys/$deploy_id"
+            echo "- Mensaje: $error_message"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "site_id=$site_id" >> "$GITHUB_OUTPUT"
+          echo "deploy_id=$deploy_id" >> "$GITHUB_OUTPUT"
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+
+      - name: Recuperar automáticamente el log de compilación si falló
+        if: steps.deploy.outputs.state == 'error' || steps.deploy.outputs.state == 'failed'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ steps.deploy.outputs.site_id }}
+          NETLIFY_DEPLOY_ID: ${{ steps.deploy.outputs.deploy_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet websocket-client
+          python - <<'PY'
+          import json, os, sys, time, urllib.parse, urllib.request
+          import websocket
+
+          pat = os.environ["NETLIFY_AUTH_TOKEN"]
+          site_id = os.environ["NETLIFY_SITE_ID"]
+          deploy_id = os.environ["NETLIFY_DEPLOY_ID"]
+
+          params = urllib.parse.urlencode({"deploy_id": deploy_id, "site_id": site_id})
+          request = urllib.request.Request(
+              "https://app.netlify.com/access-control/generate-access-control-token?" + params,
+              headers={"Authorization": "Bearer " + pat, "Accept": "application/json"}
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              token_data = json.loads(response.read().decode("utf-8"))
+
+          access_token = token_data.get("accessControlToken") or token_data.get("access_control_token")
+          if not access_token:
+              raise RuntimeError("Netlify no devolvió el token temporal de acceso a logs.")
+
+          ws = websocket.create_connection(
+              "wss://socketeer.services.netlify.com/build/logs",
+              timeout=15,
+              enable_multithread=True
+          )
+          ws.send(json.dumps({
+              "access_token": access_token,
+              "deploy_id": deploy_id,
+              "site_id": site_id
+          }))
+
+          lines = []
+          last_message = time.time()
+          hard_deadline = time.time() + 150
+          try:
+              while time.time() < hard_deadline:
+                  try:
+                      raw = ws.recv()
+                  except websocket.WebSocketTimeoutException:
+                      if lines and time.time() - last_message >= 15:
+                          break
+                      continue
+                  if not raw:
+                      break
+                  last_message = time.time()
+                  try:
+                      item = json.loads(raw)
+                      if item.get("type") == "error":
+                          raise RuntimeError("Netlify logs: " + json.dumps(item, ensure_ascii=False))
+                      message = item.get("message")
+                      if message:
+                          line = str(message)
+                          lines.append(line)
+                          print(line)
+                  except json.JSONDecodeError:
+                      lines.append(str(raw))
+                      print(raw)
+          finally:
+              ws.close()
+
+          with open("netlify-deploy.log", "w", encoding="utf-8") as output:
+              output.write("\\n".join(lines) + ("\\n" if lines else ""))
+
+          if not lines:
+              print("La conexión se realizó, pero Netlify no entregó líneas de log para este deploy.", file=sys.stderr)
+              sys.exit(2)
+          print(f"Log recuperado: {len(lines)} líneas.")
+          PY
+
+      - name: Publicar el log como artefacto descargable
+        if: always() && (steps.deploy.outputs.state == 'error' || steps.deploy.outputs.state == 'failed')
+        uses: actions/upload-artifact@v4
+        with:
+          name: netlify-deploy-log
+          path: netlify-deploy.log
+          if-no-files-found: warn
+          retention-days: 14
