@@ -7647,3 +7647,53 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   .tc-auth-form { gap:.9rem !important; }
 }
 @media (prefers-reduced-motion:reduce) { .tc-auth-tabs button,.tc-auth-submit { transition:none !important; } }
+
+
+/* FEFUTIN AUTH TABS — texto centrado y microinteracciones */
+.tc-auth-tabs button {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  text-align:center !important;
+  line-height:1.15 !important;
+  padding:.65rem .8rem !important;
+  transform:translateY(0);
+}
+.tc-auth-tabs button:hover {
+  transform:translateY(-2px);
+  color:#fff !important;
+  background:rgba(181,18,42,.18) !important;
+}
+.tc-auth-tabs button.cr-btn-gold {
+  position:relative;
+  overflow:hidden;
+  animation:tc-auth-tab-focus 2.8s ease-in-out infinite;
+}
+.tc-auth-tabs button.cr-btn-gold::after {
+  content:"";
+  position:absolute;
+  top:-60%;
+  left:-45%;
+  width:32%;
+  height:220%;
+  transform:rotate(24deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);
+  animation:tc-auth-tab-shine 4.8s ease-in-out infinite;
+  pointer-events:none;
+}
+.tc-auth-tabs button:active {
+  transform:translateY(0) scale(.98);
+}
+@keyframes tc-auth-tab-focus {
+  0%,100% { box-shadow:0 5px 14px rgba(181,18,42,.2) !important; }
+  50% { box-shadow:0 6px 20px rgba(181,18,42,.38) !important; }
+}
+@keyframes tc-auth-tab-shine {
+  0%,55% { left:-45%;opacity:0; }
+  65% { opacity:1; }
+  85%,100% { left:125%;opacity:0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .tc-auth-tabs button,.tc-auth-tabs button.cr-btn-gold,
+  .tc-auth-tabs button.cr-btn-gold::after { animation:none !important;transition:none !important; }
+}
