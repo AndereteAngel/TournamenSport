@@ -5535,6 +5535,7 @@ export function TournamenSportApp() {
           />
         </section>
       ) : activeView === "fefutin-turns" && activeTournament ? (
+        <>
         <style>{".tc-fefutin-turns .tc-fefutin-screen-hero{background:linear-gradient(145deg,#202938 0%,#171c27 58%,#111720 100%)!important;border:1px solid rgba(174,184,199,.2)!important;box-shadow:0 12px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.045)}.tc-fefutin-turns .tc-fefutin-turn-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#222b3a,#151b26)!important;border:1px solid rgba(174,184,199,.22)!important;border-left:3px solid #b5122a!important;border-radius:12px!important;box-shadow:0 7px 18px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.05);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease!important}.tc-fefutin-turns .tc-fefutin-turn-card:hover{transform:translateY(-3px);border-color:rgba(243,160,173,.5)!important;box-shadow:0 12px 24px rgba(0,0,0,.28),0 0 16px rgba(181,18,42,.1)}.tc-fefutin-turns .tc-fefutin-create-turn{background:linear-gradient(145deg,#303a4b,#1b2330)!important;border:1px dashed rgba(243,160,173,.58)!important;border-radius:10px!important;color:#f5d9de!important;transition:transform .2s ease,background .2s ease!important}.tc-fefutin-turns .tc-fefutin-create-turn:hover{transform:translateY(-2px);background:linear-gradient(145deg,#3a2631,#202938)!important}@media(prefers-reduced-motion:reduce){.tc-fefutin-turns *,.tc-fefutin-turns *:before,.tc-fefutin-turns *:after{animation:none!important;transition:none!important}.tc-fefutin-turns .tc-fefutin-turn-card:hover,.tc-fefutin-turns .tc-fefutin-create-turn:hover{transform:none!important}}"}</style>
           <section className="tc-form-screen tc-fefutin-turns" style={{ width: "100%", maxWidth: "100%", padding: "1rem", boxSizing: "border-box", color: "#fff" }}>
           <button type="button" className="tc-form-back" onClick={() => setActiveView("home")}>← Volver</button>
@@ -5584,6 +5585,7 @@ export function TournamenSportApp() {
             {!fefutinTurnsForActiveTournament.length && <p style={{ color: "#bbb", textAlign: "center" }}>Esta rama todavía no tiene turnos configurados. Revisá la configuración de la competencia.</p>}
           </div>
         </section>
+        </>
       ) : activeView === "fefutin-turn-competition" && activeTournament && activeFefutinTurn ? (
         <FefutinTurnCompetition
           tournament={activeTournament}
