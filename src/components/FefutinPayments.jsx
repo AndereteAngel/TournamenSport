@@ -327,12 +327,13 @@ export function FefutinPaymentsHomeCard({ currentUser, onOpen }) {
       margin: "0 auto 1rem",
       padding: "1rem",
       boxSizing: "border-box",
-      border: "2px solid #b5122a",
-      borderRadius: "14px",
-      background: "linear-gradient(135deg, #202938 0%, #111722 100%)",
+      border: "1px solid rgba(255,255,255,.32)",
+      borderLeft: "5px solid #b5122a",
+      borderRadius: "18px",
+      background: "radial-gradient(circle at 88% 18%, rgba(255,255,255,.20) 0 2px, transparent 3px), radial-gradient(circle at 93% 28%, rgba(255,255,255,.13) 0 5px, transparent 6px), radial-gradient(circle at 82% 42%, rgba(255,255,255,.12) 0 1.5px, transparent 2.5px), radial-gradient(ellipse at 100% 0%, rgba(181,18,42,.55), transparent 48%), linear-gradient(120deg, #242c3b 0%, #171d29 58%, #10151f 100%)",
       color: "#fff",
       fontFamily: "'Montserrat', sans-serif",
-      boxShadow: "0 8px 22px rgba(0,0,0,.22)",
+      boxShadow: "0 12px 28px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.12)",
     }}>
       <button type="button" onClick={onOpen} style={{
         display: "flex",
@@ -351,7 +352,8 @@ export function FefutinPaymentsHomeCard({ currentUser, onOpen }) {
           <span aria-hidden="true" style={{
             width: "44px", height: "44px", flex: "0 0 44px",
             display: "grid", placeItems: "center", borderRadius: "11px",
-            background: "#b5122a", color: "#fff", fontSize: "1.35rem",
+            background: "linear-gradient(145deg, #e12a49 0%, #a80f2a 100%)", color: "#fff", fontSize: "1.35rem",
+            border: "1px solid rgba(255,255,255,.48)", boxShadow: "0 6px 16px rgba(181,18,42,.38), inset 0 1px 0 rgba(255,255,255,.3)",
           }}>▣</span>
           <span style={{ minWidth: 0 }}>
             <strong style={{ display: "block", fontSize: "1rem", lineHeight: 1.25 }}>PAGOS Y COMPRAS</strong>
@@ -367,8 +369,13 @@ export function FefutinPaymentsHomeCard({ currentUser, onOpen }) {
         marginTop: ".85rem",
         padding: ".75rem .85rem",
         borderRadius: "10px",
-        background: error ? "#3b2028" : summary.count > 0 ? "#4a1d29" : "#202f3d",
-        border: "1px solid " + (summary.count > 0 || error ? "#d64a61" : "#526174"),
+        background: error
+          ? "linear-gradient(110deg, rgba(91,31,43,.94), rgba(45,27,37,.94))"
+          : summary.count > 0
+            ? "linear-gradient(110deg, rgba(117,24,44,.96), rgba(57,25,39,.94))"
+            : "linear-gradient(110deg, rgba(255,255,255,.09), rgba(31,43,58,.88))",
+        border: "1px solid " + (summary.count > 0 || error ? "rgba(255,145,164,.65)" : "rgba(255,255,255,.17)"),
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,.07)",
       }}>
         {loading ? (
           <span style={{ color: "#e2e8f0", fontSize: ".8rem" }}>Consultando pagos pendientes…</span>
