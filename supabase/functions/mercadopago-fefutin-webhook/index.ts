@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
   const dataId = url.searchParams.get("data.id") || "";
   const xSignature = req.headers.get("x-signature") || "";
   const xRequestId = req.headers.get("x-request-id") || "";
-  if (!await validateSignature(xSignature, xRequestId, dataId, webhookSecret)) {
+  if (!await validateSignature(xSignature, xRequestId, dataId.toLowerCase(), webhookSecret)) {
     return json({ error: "Firma de notificación inválida" }, 401);
   }
 
