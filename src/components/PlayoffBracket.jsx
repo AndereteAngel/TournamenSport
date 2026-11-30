@@ -15,17 +15,25 @@ export function PlayoffBracket({
   onAssignedMatchOpened,
   clubLogos = [],
 }) {
-  const rounds = tournament.playoffs || [];
+  const rounds = Array.isArray(tournament?.playoffs) ? tournament.playoffs : [];
   const [selectedSheetMatch, setSelectedSheetMatch] = useState(null);
 
   useEffect(() => {
-    if (!openAssignedMatch || openAssignedMatch.phase !== "playoffs") return;
+    if (!tournament || !openAssignedMatch || openAssignedMatch.phase !== "playoffs") return;
     const roundIndex = Number(openAssignedMatch.roundIndex);
     const match = rounds[roundIndex]?.find((item) => String(item?.id) === String(openAssignedMatch.matchId));
     if (!match) return;
     setSelectedSheetMatch({ ...match, round: String(roundIndex + 1), roundIndex });
     onAssignedMatchOpened?.();
-  }, [openAssignedMatch, tournament.id]);
+  }, [openAssignedMatch, tournament?.id]);
+
+  if (!tournament) {
+    return (
+      <div className="cr-card" role="status" style={{ maxWidth: "600px", color: "#fff", textAlign: "center" }}>
+        <p style={{ margin: 0 }}>No se pudo cargar el torneo para mostrar los playoffs.</p>
+      </div>
+    );
+  }
 
   const getClubLogo = (teamName) => {
     const normalize = (value) => String(value || "").trim().toLocaleLowerCase("es");
