@@ -13,6 +13,18 @@ function json(body: unknown, status = 200) {
   });
 }
 
+type MpEnvironment = "test" | "production";
+
+function getMpEnvironment(value: unknown): MpEnvironment | null {
+  return value === "test" || value === "production" ? value : null;
+}
+
+function getMpAccessToken(environment: MpEnvironment): string | null {
+  if (environment === "production" && Deno.env.get("MERCADOPAGO_PRODUCTION_ENABLED") !== "true") return null;
+  const name = environment === "test" ? "MERCADOPAGO_TEST_ACCESS_TOKEN" : "MERCADOPAGO_PROD_ACCESS_TOKEN";
+  return Deno.env.get(name) || null;
+}
+
 function getKey(name: string, dictionaryName: string): string | null {
   const direct = Deno.env.get(name);
   if (direct) return direct;
@@ -28,11 +40,10 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
 
-  const accessToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const publishableKey = getKey("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS");
   const serviceKey = getKey("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
-  if (!accessToken || !supabaseUrl || !publishableKey || !serviceKey) {
+  if (!supabaseUrl || !publishableKey || !serviceKey) {
     return json({ error: "La verificación de pagos no está configurada en el servidor." }, 503);
   }
 
@@ -56,7 +67,7 @@ Deno.serve(async (req: Request) => {
   });
   const { data: payment, error: paymentError } = await admin
     .from("fefutin_payments")
-    .select("id,status,payer_user_id,provider_order_id,external_reference,amount,currency")
+    .select("id,status,payer_user_id,provider_order_id,external_reference,amount,currency,metadata")
     .eq("id", body.payment_id)
     .eq("payer_user_id", userData.user.id)
     .maybeSingle();
@@ -66,6 +77,12 @@ Deno.serve(async (req: Request) => {
   if (payment.status === "approved") return json({ result: "APPROVED", status: "approved" });
   if (payment.status !== "pending" || !payment.provider_order_id) {
     return json({ result: "NOT_PENDING", status: payment.status });
+  }
+
+  const environment = getMpEnvironment(payment.metadata?.mp_environment ?? "test");
+  const accessToken = environment ? getMpAccessToken(environment) : null;
+  if (!environment || !accessToken) {
+    return json({ error: "El entorno de este pago no tiene credenciales habilitadas. No se usará otra credencial." }, 503);
   }
 
   const mpResponse = await fetch(

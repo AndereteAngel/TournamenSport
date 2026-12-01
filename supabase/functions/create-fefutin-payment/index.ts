@@ -13,6 +13,18 @@ function json(body: unknown, status = 200) {
   });
 }
 
+type MpEnvironment = "test" | "production";
+
+function getMpEnvironment(value: unknown): MpEnvironment | null {
+  return value === "test" || value === "production" ? value : null;
+}
+
+function getMpAccessToken(environment: MpEnvironment): string | null {
+  if (environment === "production" && Deno.env.get("MERCADOPAGO_PRODUCTION_ENABLED") !== "true") return null;
+  const name = environment === "test" ? "MERCADOPAGO_TEST_ACCESS_TOKEN" : "MERCADOPAGO_PROD_ACCESS_TOKEN";
+  return Deno.env.get(name) || null;
+}
+
 function getKey(name: string, dictionaryName: string): string | null {
   const direct = Deno.env.get(name);
   if (direct) return direct;
@@ -30,11 +42,14 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
 
-  const accessToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN");
+  const activeEnvironment = getMpEnvironment((Deno.env.get("MERCADOPAGO_ACTIVE_ENVIRONMENT") || "").trim().toLowerCase());
+  const accessToken = activeEnvironment ? getMpAccessToken(activeEnvironment) : null;
+  const appBaseUrl = Deno.env.get("FEFUTIN_APP_BASE_URL")?.replace(/\/+$/, "")
+    || (activeEnvironment === "test" ? "https://prueba-fefutin--tournamentsport.netlify.app" : null);
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const publishableKey = getKey("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEYS");
   const serviceKey = getKey("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
-  if (!accessToken || !supabaseUrl || !publishableKey || !serviceKey) {
+  if (!activeEnvironment || !accessToken || !appBaseUrl || !supabaseUrl || !publishableKey || !serviceKey) {
     return json({ error: "La integración de pagos todavía no está configurada en el servidor." }, 503);
   }
 
@@ -72,6 +87,19 @@ Deno.serve(async (req: Request) => {
     return json({ error: paymentError?.message || "No se pudo preparar el pago." }, 400);
   }
 
+  const { error: environmentSaveError } = await admin.from("fefutin_payments").update({
+    metadata: { flow: "player_fichaje", charge_count: paymentData.items?.length || 0, mp_environment: activeEnvironment },
+    updated_at: new Date().toISOString(),
+  }).eq("id", paymentData.payment_id);
+  if (environmentSaveError) {
+    await admin.from("fefutin_payments").update({
+      status: "rejected",
+      provider_status: "environment_persistence_failed",
+      updated_at: new Date().toISOString(),
+    }).eq("id", paymentData.payment_id);
+    return json({ error: "No se pudo registrar el entorno seguro del pago. No se creó ninguna orden." }, 500);
+  }
+
   if (!userData.user.email) {
     await admin.from("fefutin_payments").update({
       status: "rejected",
@@ -100,9 +128,9 @@ Deno.serve(async (req: Request) => {
     payer: { email: userData.user.email },
     config: {
       online: {
-        success_url: `https://prueba-fefutin--tournamentsport.netlify.app/?fefutin_payment=success&payment_id=${paymentData.payment_id}`,
-        failure_url: `https://prueba-fefutin--tournamentsport.netlify.app/?fefutin_payment=failure&payment_id=${paymentData.payment_id}`,
-        pending_url: `https://prueba-fefutin--tournamentsport.netlify.app/?fefutin_payment=pending&payment_id=${paymentData.payment_id}`,
+        success_url: `${appBaseUrl}/?fefutin_payment=success&payment_id=${paymentData.payment_id}`,
+        failure_url: `${appBaseUrl}/?fefutin_payment=failure&payment_id=${paymentData.payment_id}`,
+        pending_url: `${appBaseUrl}/?fefutin_payment=pending&payment_id=${paymentData.payment_id}`,
         auto_return: "all",
       },
     },
@@ -127,7 +155,7 @@ Deno.serve(async (req: Request) => {
       status: "rejected",
       provider_status: "order_creation_failed",
       provider_status_detail: detail,
-      metadata: { flow: "player_fichaje", mp_error_status: mpResponse.status },
+      metadata: { flow: "player_fichaje", mp_environment: activeEnvironment, mp_error_status: mpResponse.status },
       updated_at: new Date().toISOString(),
     }).eq("id", paymentData.payment_id);
     return json({ error: "Mercado Pago no pudo iniciar el pago. Podés volver a intentarlo." }, 502);
@@ -138,7 +166,7 @@ Deno.serve(async (req: Request) => {
     checkout_url: String(mpOrder.checkout_url),
     provider_status: String(mpOrder.status || "created"),
     provider_status_detail: String(mpOrder.status_detail || "created"),
-    metadata: { flow: "player_fichaje", order_api: "v1/orders" },
+    metadata: { flow: "player_fichaje", charge_count: paymentData.items?.length || 0, order_api: "v1/orders", mp_environment: activeEnvironment },
     updated_at: new Date().toISOString(),
   }).eq("id", paymentData.payment_id);
 

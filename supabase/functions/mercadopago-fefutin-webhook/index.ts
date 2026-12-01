@@ -1,5 +1,17 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+type MpEnvironment = "test" | "production";
+
+function getMpEnvironment(value: unknown): MpEnvironment | null {
+  return value === "test" || value === "production" ? value : null;
+}
+
+function getMpAccessToken(environment: MpEnvironment): string | null {
+  if (environment === "production" && Deno.env.get("MERCADOPAGO_PRODUCTION_ENABLED") !== "true") return null;
+  const name = environment === "test" ? "MERCADOPAGO_TEST_ACCESS_TOKEN" : "MERCADOPAGO_PROD_ACCESS_TOKEN";
+  return Deno.env.get(name) || null;
+}
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -58,8 +70,6 @@ async function validateSignature(signature: string, requestId: string, dataId: s
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
 
-  const webhookSecret = Deno.env.get("MERCADOPAGO_WEBHOOK_SECRET");
-  const accessToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
     || (() => {
@@ -67,7 +77,7 @@ Deno.serve(async (req: Request) => {
       catch { return null; }
     })();
 
-  if (!webhookSecret || !accessToken || !supabaseUrl || !serviceKey) {
+  if (!supabaseUrl || !serviceKey) {
     return json({ error: "Webhook no configurado" }, 503);
   }
 
@@ -82,6 +92,28 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const { data: payment, error: paymentLookupError } = await admin
+    .from("fefutin_payments")
+    .select("id,status,metadata")
+    .eq("provider_order_id", dataId)
+    .maybeSingle();
+  if (paymentLookupError || !payment) {
+    return json({ error: "La orden no pertenece a un pago FEFUTIN registrado." }, 404);
+  }
+
+  const storedEnvironment = getMpEnvironment(payment.metadata?.mp_environment ?? "test");
+  const requestedEnvironment = getMpEnvironment(url.searchParams.get("environment") || "test");
+  if (!storedEnvironment || !requestedEnvironment || storedEnvironment !== requestedEnvironment) {
+    return json({ error: "El entorno de la notificación no coincide con el entorno del pago." }, 409);
+  }
+  const accessToken = getMpAccessToken(storedEnvironment);
+  const webhookSecretName = storedEnvironment === "test"
+    ? "MERCADOPAGO_TEST_WEBHOOK_SECRET"
+    : "MERCADOPAGO_PROD_WEBHOOK_SECRET";
+  const webhookSecret = Deno.env.get(webhookSecretName);
+  if (!accessToken || !webhookSecret) {
+    return json({ error: "Las credenciales del entorno de esta notificación no están configuradas." }, 503);
+  }
 
   const signatureCheck = await validateSignature(xSignature, xRequestId, dataId, webhookSecret);
   console.log("MP_WEBHOOK_SIGNATURE_DIAGNOSTIC", JSON.stringify({
