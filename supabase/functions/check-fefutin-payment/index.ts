@@ -36,7 +36,7 @@ Deno.serve(async (req: Request) => {
     return json({ error: "La verificación de pagos no está configurada en el servidor." }, 503);
   }
 
-  const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "").trim();
+  const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
   if (!jwt) return json({ error: "Sesión no válida. Volvé a ingresar." }, 401);
 
   const userClient = createClient(supabaseUrl, publishableKey, {
