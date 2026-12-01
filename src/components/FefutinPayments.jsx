@@ -29,6 +29,8 @@ export function FefutinPayments({ currentUser, onBack }) {
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
   const [checkoutReturn] = useState(() => new URLSearchParams(window.location.search).get("fefutin_payment"));
+  const [checkoutPaymentId] = useState(() => new URLSearchParams(window.location.search).get("payment_id"));
+  const [checkoutVerification, setCheckoutVerification] = useState("");
 
   const isAdminOrDirectivo = ["admin", "directivo"].includes(currentUser?.role);
   const isReferente = currentUser?.role === "referente";
@@ -64,7 +66,28 @@ export function FefutinPayments({ currentUser, onBack }) {
   }, []);
 
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { if (checkoutReturn) load(); }, [checkoutReturn, load]);
+  useEffect(() => {
+    if (!checkoutReturn) return;
+    load();
+    if (!checkoutPaymentId) return;
+    let active = true;
+    (async () => {
+      setCheckoutVerification("checking");
+      const { data, error: verifyError } = await supabase.functions.invoke("check-fefutin-payment", {
+        body: { payment_id: checkoutPaymentId },
+      });
+      if (!active) return;
+      if (verifyError || data?.error) {
+        setCheckoutVerification("error");
+      } else if (data?.status === "approved" || data?.result === "APPROVED") {
+        setCheckoutVerification("approved");
+      } else {
+        setCheckoutVerification("pending");
+      }
+      await load();
+    })();
+    return () => { active = false; };
+  }, [checkoutReturn, checkoutPaymentId, load]);
 
   const totals = useMemo(() => {
     const pending = charges.filter((item) => item.status === "pendiente");
@@ -149,7 +172,7 @@ export function FefutinPayments({ currentUser, onBack }) {
       {error && <div role="alert" style={{ ...card, borderColor: "#b5122a", color: "#ffd5dc", marginBottom: "1rem" }}>{error}</div>}
       {checkoutReturn && (
         <div role="status" style={{ ...card, borderColor: "#d39b35", color: "#ffe2a8", marginBottom: "1rem" }}>
-          Volviste de Mercado Pago. Estamos verificando la acreditación; el estado se actualizará cuando recibamos la confirmación segura del servidor.
+          {checkoutVerification === "approved" ? "Pago acreditado. El cargo ya figura como pagado." : checkoutVerification === "checking" ? "Volviste de Mercado Pago. Estamos consultando la orden directamente para verificar la acreditación." : checkoutVerification === "pending" ? "Mercado Pago todavía no informa la acreditación completa. El cargo permanece pendiente; podés actualizar nuevamente." : checkoutVerification === "error" ? "No pudimos verificar la orden en este momento. El cargo sigue protegido y no se marcará como pagado sin confirmación." : "Volviste de Mercado Pago. Estamos actualizando el estado del pago."}
         </div>
       )}
 
