@@ -100,9 +100,9 @@ Deno.serve(async (req: Request) => {
     payer: { email: userData.user.email },
     config: {
       online: {
-        success_url: "https://prueba-fefutin--tournamentsport.netlify.app/?fefutin_payment=success",
-        failure_url: "https://prueba-fefutin--tournamentsport.netlify.app/?fefutin_payment=failure",
-        pending_url: "https://prueba-fefutin--tournamentsport.netlify.app/?fefutin_payment=pending",
+        success_url: "https://prueba-fefutin--tournamentsport.netlify.app/?fefutin_payment=success&payment_id=${paymentData.payment_id}",
+        failure_url: "https://prueba-fefutin--tournamentsport.netlify.app/?fefutin_payment=failure&payment_id=${paymentData.payment_id}",
+        pending_url: "https://prueba-fefutin--tournamentsport.netlify.app/?fefutin_payment=pending&payment_id=${paymentData.payment_id}",
         auto_return: "all",
       },
     },
