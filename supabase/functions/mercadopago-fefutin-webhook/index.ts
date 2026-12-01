@@ -19,21 +19,40 @@ async function validateSignature(signature: string, requestId: string, dataId: s
     const index = part.indexOf("=");
     return index < 0 ? ["", ""] : [part.slice(0, index).trim(), part.slice(index + 1).trim()];
   }));
-  const ts = parts.ts;
-  const receivedHash = parts.v1;
-  if (!ts || !receivedHash || !requestId || !dataId) return false;
+  const ts = parts.ts || "";
+  const receivedHash = parts.v1 || "";
+  const diagnostics = {
+    hasSignatureHeader: Boolean(signature),
+    hasRequestId: Boolean(requestId),
+    hasDataId: Boolean(dataId),
+    hasTimestamp: Boolean(ts),
+    hasV1: Boolean(receivedHash),
+    signaturePartCount: signature ? signature.split(",").length : 0,
+    dataIdLength: dataId.length,
+    requestIdLength: requestId.length,
+    secretConfigured: Boolean(secret),
+  };
 
-  const manifest = `id:${dataId};request-id:${requestId};ts:${ts};`;
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(manifest)));
-  const expectedHash = Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
-  return constantTimeEqual(expectedHash, receivedHash.toLowerCase());
+  if (!ts || !receivedHash || !requestId || !dataId) {
+    return { valid: false, reason: "missing_required_signature_field", diagnostics };
+  }
+
+  try {
+    const manifest = `id:${dataId};request-id:${requestId};ts:${ts};`;
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"],
+    );
+    const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(manifest)));
+    const expectedHash = Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const valid = constantTimeEqual(expectedHash, receivedHash.toLowerCase());
+    return { valid, reason: valid ? "valid" : "hmac_mismatch", diagnostics };
+  } catch {
+    return { valid: false, reason: "signature_crypto_error", diagnostics };
+  }
 }
 
 Deno.serve(async (req: Request) => {
@@ -56,28 +75,61 @@ Deno.serve(async (req: Request) => {
   const dataId = url.searchParams.get("data.id") || "";
   const xSignature = req.headers.get("x-signature") || "";
   const xRequestId = req.headers.get("x-request-id") || "";
-  if (!await validateSignature(xSignature, xRequestId, dataId.toLowerCase(), webhookSecret)) {
-    return json({ error: "Firma de notificación inválida" }, 401);
+  if (!dataId || !/^ORD[A-Z0-9]{20,40}$/i.test(dataId)) {
+    return json({ error: "Identificador de orden inválido" }, 400);
+  }
+
+  const admin = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const signatureCheck = await validateSignature(xSignature, xRequestId, dataId, webhookSecret);
+  console.log("MP_WEBHOOK_SIGNATURE_DIAGNOSTIC", JSON.stringify({
+    ...signatureCheck.diagnostics,
+    result: signatureCheck.reason,
+    valid: signatureCheck.valid,
+  }));
+
+  // Safe recovery path: if the webhook HMAC does not validate, only continue
+  // for an existing pending FEFUTIN order, then independently verify the order
+  // against Mercado Pago's authenticated Orders API before updating anything.
+  if (!signatureCheck.valid) {
+    const { data: pendingPayment, error: lookupError } = await admin
+      .from("fefutin_payments")
+      .select("id,status,provider_order_id")
+      .eq("provider_order_id", dataId)
+      .eq("status", "pending")
+      .maybeSingle();
+
+    if (lookupError || !pendingPayment) {
+      console.warn("MP_WEBHOOK_RECOVERY_NOT_ELIGIBLE", JSON.stringify({
+        databaseLookupError: Boolean(lookupError),
+        matchingPendingOrder: Boolean(pendingPayment),
+      }));
+      return json({ error: "Notificación no validada y orden no elegible para recuperación" }, 401);
+    }
+    console.warn("MP_WEBHOOK_AUTHENTICATED_ORDER_RECOVERY", JSON.stringify({
+      paymentId: pendingPayment.id,
+      orderIdLength: dataId.length,
+      signatureReason: signatureCheck.reason,
+    }));
   }
 
   let notification: Record<string, unknown> = {};
-  try { notification = await req.json(); } catch { /* Query params are authoritative for resource lookup. */ }
+  try { notification = await req.json(); } catch { /* Query params identify the resource. */ }
   if (notification.type && notification.type !== "order") return json({ received: true, ignored: true });
-  if (!dataId) return json({ error: "Falta el identificador de la orden" }, 400);
 
   const mpResponse = await fetch(`https://api.mercadopago.com/v1/orders/${encodeURIComponent(dataId)}`, {
     headers: { "Authorization": `Bearer ${accessToken}`, "Accept": "application/json" },
   });
   const order = await mpResponse.json().catch(() => ({}));
   if (!mpResponse.ok || !order.id) {
+    console.error("MP_WEBHOOK_ORDER_LOOKUP_FAILED", JSON.stringify({ status: mpResponse.status }));
     return json({ error: "No se pudo verificar la orden con Mercado Pago" }, 502);
   }
 
   const transactionPayments = order.transactions?.payments || [];
   const paymentId = transactionPayments.find((item: Record<string, unknown>) => item.id)?.id;
-  const admin = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
   const { data: result, error } = await admin.rpc("apply_fefutin_payment_order_update", {
     p_order_id: String(order.id),
     p_external_reference: String(order.external_reference || ""),
@@ -89,6 +141,10 @@ Deno.serve(async (req: Request) => {
     p_provider_payment_id: paymentId ? String(paymentId) : null,
   });
 
-  if (error) return json({ error: "No se pudo aplicar la actualización del pago." }, 500);
+  if (error) {
+    console.error("MP_WEBHOOK_APPLY_FAILED", JSON.stringify({ code: error.code || null }));
+    return json({ error: "No se pudo aplicar la actualización del pago." }, 500);
+  }
+  console.log("MP_WEBHOOK_ORDER_UPDATE_RESULT", JSON.stringify({ result, orderStatus: order.status, statusDetail: order.status_detail }));
   return json({ received: true, result });
 });
