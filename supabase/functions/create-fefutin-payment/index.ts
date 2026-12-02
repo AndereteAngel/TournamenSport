@@ -79,6 +79,89 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Seleccioná entre 1 y 50 fichajes pendientes." }, 400);
   }
 
+  // Reuse an existing pending order for the selected charges instead of creating duplicates.
+  const { data: selectedItems, error: itemsLookupError } = await admin
+    .from("fefutin_payment_items")
+    .select("payment_id,charge_id")
+    .in("charge_id", chargeIds);
+  if (itemsLookupError) return json({ error: "No se pudo revisar si ya existe un pago para estos fichajes." }, 500);
+
+  const relatedPaymentIds = [...new Set((selectedItems || []).map((item) => item.payment_id))];
+  if (relatedPaymentIds.length) {
+    const { data: pendingPayments, error: pendingLookupError } = await admin
+      .from("fefutin_payments")
+      .select("id,status,payer_user_id,provider_order_id,checkout_url,external_reference,amount,currency,metadata")
+      .in("id", relatedPaymentIds)
+      .eq("status", "pending")
+      .eq("payer_user_id", userData.user.id)
+      .order("initiated_at", { ascending: false });
+    if (pendingLookupError) return json({ error: "No se pudo consultar el intento de pago anterior." }, 500);
+
+    if (pendingPayments?.length) {
+      const existing = pendingPayments[0];
+      const existingChargeIds = new Set((selectedItems || [])
+        .filter((item) => item.payment_id === existing.id)
+        .map((item) => item.charge_id));
+      const selectionCovered = chargeIds.every((id) => existingChargeIds.has(id));
+      if (!selectionCovered) {
+        return json({ error: "Hay un pago pendiente para parte de los jugadores seleccionados. Seleccioná únicamente esos jugadores para continuar el pago existente." }, 409);
+      }
+      if (!existing.provider_order_id) {
+        return json({ error: "El intento anterior todavía no tiene una orden verificable. No generamos otro cobro para evitar duplicaciones." }, 409);
+      }
+
+      const existingEnvironment = getMpEnvironment(existing.metadata?.mp_environment ?? "test");
+      const existingToken = existingEnvironment ? getMpAccessToken(existingEnvironment) : null;
+      if (!existingEnvironment || !existingToken) {
+        return json({ error: "No están disponibles las credenciales del entorno de la orden pendiente. No se creó otro pago." }, 503);
+      }
+
+      const existingOrderResponse = await fetch(
+        `https://api.mercadopago.com/v1/orders/${encodeURIComponent(existing.provider_order_id)}`,
+        { headers: { Authorization: `Bearer ${existingToken}`, Accept: "application/json" } },
+      );
+      const existingOrder = await existingOrderResponse.json().catch(() => ({}));
+      if (!existingOrderResponse.ok || !existingOrder.id) {
+        console.error("FEFUTIN_PENDING_ORDER_LOOKUP_FAILED", JSON.stringify({ status: existingOrderResponse.status }));
+        return json({ error: "Mercado Pago no permitió verificar el intento anterior. Actualizá el estado antes de volver a intentar." }, 502);
+      }
+
+      const existingPayments = existingOrder.transactions?.payments || [];
+      const existingProviderPaymentId = existingPayments.find((item: Record<string, unknown>) => item.id)?.id;
+      const { data: syncResult, error: syncError } = await admin.rpc("apply_fefutin_payment_order_update", {
+        p_order_id: String(existingOrder.id),
+        p_external_reference: String(existingOrder.external_reference || ""),
+        p_order_status: String(existingOrder.status || ""),
+        p_status_detail: String(existingOrder.status_detail || ""),
+        p_order_total_amount: Number(existingOrder.total_amount || 0),
+        p_total_paid_amount: Number(existingOrder.total_paid_amount || 0),
+        p_currency: existingOrder.currency || existingOrder.currency_id || null,
+        p_provider_payment_id: existingProviderPaymentId ? String(existingProviderPaymentId) : null,
+      });
+      if (syncError) {
+        console.error("FEFUTIN_PENDING_ORDER_SYNC_FAILED", JSON.stringify({ code: syncError.code || null }));
+        return json({ error: "No se pudo sincronizar el intento anterior. No se creó otro cobro." }, 500);
+      }
+      if (syncResult === "APPROVED") {
+        return json({ result: "APPROVED", payment_id: existing.id, status: "approved" });
+      }
+      if (syncResult === "PENDING") {
+        const reusableCheckoutUrl = existingOrder.checkout_url || existing.checkout_url;
+        if (!reusableCheckoutUrl) {
+          return json({ error: "El pago sigue pendiente, pero Mercado Pago no devolvió un enlace de checkout. Verificá el movimiento antes de generar otro intento." }, 409);
+        }
+        return json({
+          result: "RESUMED",
+          payment_id: existing.id,
+          checkout_url: reusableCheckoutUrl,
+          amount: existing.amount,
+          currency: existing.currency,
+        });
+      }
+      // A server-confirmed canceled/failed order is now terminal; a fresh attempt may be created.
+    }
+  }
+
   const { data: paymentData, error: paymentError } = await admin.rpc("begin_fefutin_payment", {
     p_user_id: userData.user.id,
     p_charge_ids: chargeIds,
