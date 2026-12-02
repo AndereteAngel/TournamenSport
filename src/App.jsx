@@ -18,6 +18,7 @@ import { ReferenteEquipos } from "./components/ReferenteEquipos";
 import { FefutinClubTournamentRequests, ReferenteTorneoSolicitudes } from "./components/FefutinClubTournamentRequests";
 import { FefutinPlayerApprovals } from "./components/FefutinPlayerApprovals";
 import { FefutinPayments, FefutinPaymentsHomeCard } from "./components/FefutinPayments";
+import { FefutinFinance } from "./components/FefutinFinance";
 import { FefutinTopScorers } from "./components/FefutinTopScorers";
 import { FefutinSheetArchive } from "./components/FefutinSheetArchive";
 import { FefutinRefereeJornadaSheets } from "./components/FefutinRefereeJornadaSheets";
@@ -5146,6 +5147,8 @@ export function TournamenSportApp() {
           onGoStats={() => setActiveView("stats")}
           canAccessPayments={["admin", "directivo", "referente"].includes(currentUser?.role)}
           onGoPayments={() => setActiveView("fefutin-payments")}
+          canAccessFinance={["admin", "directivo"].includes(currentUser?.role)}
+          onGoFinance={() => setActiveView("fefutin-finance")}
           isArbitro={isArbitro}
           onGoMyCarnet={() => setActiveView("referee-carnets")}
           onGoCarnetDirectory={() => setActiveView("referee-carnet-directory")}
@@ -5736,6 +5739,8 @@ export function TournamenSportApp() {
         />
       ) : activeView === "fefutin-payments" && ["admin", "directivo", "referente"].includes(currentUser?.role) ? (
         <FefutinPayments currentUser={currentUser} onBack={handleGoHome} />
+      ) : activeView === "fefutin-finance" && ["admin", "directivo"].includes(currentUser?.role) ? (
+        <FefutinFinance currentUser={currentUser} onBack={handleGoHome} />
       ) : activeView === "home" ? (
         <div className="tc-home-screen">
         <div
