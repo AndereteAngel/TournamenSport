@@ -152,8 +152,20 @@ export function FefutinPayments({ currentUser, onBack }) {
     const { data, error: invokeError } = await supabase.functions.invoke("create-fefutin-payment", {
       body: { charge_ids: selectedChargeIds },
     });
-    if (invokeError || !data?.checkout_url) {
+    if (invokeError || data?.error) {
       setCheckoutError(data?.error || invokeError?.message || "No se pudo iniciar el pago. Intentá nuevamente.");
+      setCheckoutLoading(false);
+      return;
+    }
+    if (data?.result === "APPROVED") {
+      setCheckoutError("");
+      setPaymentCheckMessage("Mercado Pago ya confirmó la acreditación de este fichaje. Se actualizó el estado.");
+      await load();
+      setCheckoutLoading(false);
+      return;
+    }
+    if (!data?.checkout_url) {
+      setCheckoutError("El servidor no devolvió un enlace seguro para continuar el pago.");
       setCheckoutLoading(false);
       return;
     }
@@ -244,7 +256,7 @@ export function FefutinPayments({ currentUser, onBack }) {
             </div>
             <button type="button" onClick={startCheckout} disabled={checkoutLoading || selectedChargeIds.length === 0}
               style={{ border: 0, borderRadius: 9, background: checkoutLoading || selectedChargeIds.length === 0 ? "#596273" : "#009ee3", color: "#fff", padding: ".8rem 1rem", fontWeight: 900, cursor: checkoutLoading || selectedChargeIds.length === 0 ? "not-allowed" : "pointer" }}>
-              {checkoutLoading ? "Preparando pago…" : "PAGAR CON MERCADO PAGO"}
+              {checkoutLoading ? "Preparando pago…" : "PAGAR / CONTINUAR CON MERCADO PAGO"}
             </button>
           </div>
           {checkoutError && <p role="alert" style={{ color: "#ffd1d8", background: "#48212a", borderRadius: 8, padding: ".65rem", margin: ".8rem 0 0", fontSize: ".8rem" }}>{checkoutError}</p>}
