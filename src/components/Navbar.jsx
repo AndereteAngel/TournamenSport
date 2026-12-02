@@ -19,6 +19,8 @@ export function Navbar({
   onGoStats,
   canAccessPayments = false,
   onGoPayments,
+  canAccessFinance = false,
+  onGoFinance,
   onAdminClick,
   onLogout,
 }) {
@@ -277,6 +279,11 @@ export function Navbar({
             <TCIcon name="wallet" size={17} /> <span>Pagos y compras</span>
           </button>
         )}
+        {canAccessFinance && (
+          <button type="button" onClick={onGoFinance} style={medalButtonStyle}>
+            <TCIcon name="chart" size={17} /> <span>Finanzas</span>
+          </button>
+        )}
 
 
 
@@ -427,6 +434,11 @@ export function Navbar({
           {canAccessPayments && (
             <button type="button" onClick={() => { setMenuOpen(false); onGoPayments?.(); }} style={{ ...medalButtonStyle, padding: "0.7rem", fontSize: "0.8rem" }}>
               <TCIcon name="wallet" size={17} /> <span>Pagos y compras</span>
+            </button>
+          )}
+          {canAccessFinance && (
+            <button type="button" onClick={() => { setMenuOpen(false); onGoFinance?.(); }} style={{ ...medalButtonStyle, padding: "0.7rem", fontSize: "0.8rem" }}>
+              <TCIcon name="chart" size={17} /> <span>Finanzas</span>
             </button>
           )}
 
