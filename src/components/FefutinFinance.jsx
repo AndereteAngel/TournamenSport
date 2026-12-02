@@ -77,6 +77,7 @@ export function FefutinFinance({ currentUser, onBack }) {
       const profileById = new Map(profiles.map((item) => [item.id, item]));
       const overviewById = new Map((chargeOverview || []).map((item) => [item.id, item]));
       const conceptById = new Map((conceptRows || []).map((item) => [item.id, item]));
+      const conceptByCode = new Map((conceptRows || []).map((item) => [item.code, item]));
       const chargeById = new Map(charges.map((item) => [item.id, item]));
       const itemsByPayment = new Map();
       items.forEach((item) => {
@@ -87,7 +88,7 @@ export function FefutinFinance({ currentUser, onBack }) {
           ...charge,
           itemAmount: item.amount,
           concept_name: overview?.concept_name || charge.concept_name,
-          conceptDescription: conceptById.get(charge.concept_id)?.description || "",
+          conceptDescription: conceptById.get(charge.concept_id)?.description || conceptByCode.get(charge.concept_code)?.description || "",
           clubName: overview?.club_name || "Club no disponible",
           player: overview ? { first_name: overview.player_first_name, last_name: overview.player_last_name } : null,
           categoryLabel: overview?.category_label || "",
