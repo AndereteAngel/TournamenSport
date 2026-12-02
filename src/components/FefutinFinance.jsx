@@ -64,36 +64,24 @@ export function FefutinFinance({ currentUser, onBack }) {
         profiles = result.data || [];
       }
 
-      const clubIds = [...new Set(charges.map((item) => item.club_id).filter(Boolean))];
-      let clubs = [];
-      if (clubIds.length) {
-        const result = await supabase.from("fefutin_clubs").select("id,name").in("id", clubIds);
-        if (result.error) throw result.error;
-        clubs = result.data || [];
-      }
-
-      const playerIds = [...new Set(charges.map((item) => item.roster_player_id).filter(Boolean))];
-      let players = [];
-      if (playerIds.length) {
-        const result = await supabase.from("fefutin_club_roster_players")
-          .select("id,first_name,last_name").in("id", playerIds);
-        if (result.error) throw result.error;
-        players = result.data || [];
-      }
+      const { data: chargeOverview, error: overviewError } = await supabase.rpc("get_fefutin_payment_charge_overview");
+      if (overviewError) throw overviewError;
 
       const profileById = new Map(profiles.map((item) => [item.id, item]));
-      const clubById = new Map(clubs.map((item) => [item.id, item]));
-      const playerById = new Map(players.map((item) => [item.id, item]));
+      const overviewById = new Map((chargeOverview || []).map((item) => [item.id, item]));
       const chargeById = new Map(charges.map((item) => [item.id, item]));
       const itemsByPayment = new Map();
       items.forEach((item) => {
         const charge = chargeById.get(item.charge_id);
+        const overview = overviewById.get(item.charge_id);
         if (!itemsByPayment.has(item.payment_id)) itemsByPayment.set(item.payment_id, []);
         if (charge) itemsByPayment.get(item.payment_id).push({
           ...charge,
           itemAmount: item.amount,
-          clubName: clubById.get(charge.club_id)?.name || "Club no disponible",
-          player: playerById.get(charge.roster_player_id),
+          concept_name: overview?.concept_name || charge.concept_name,
+          clubName: overview?.club_name || "Club no disponible",
+          player: overview ? { first_name: overview.player_first_name, last_name: overview.player_last_name } : null,
+          categoryLabel: overview?.category_label || "",
           createdByName: profileById.get(charge.created_by)?.username || "Usuario no disponible",
         });
       });
