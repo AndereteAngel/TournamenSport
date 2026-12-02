@@ -93,12 +93,14 @@ Deno.serve(async (req: Request) => {
       .select("id,status,payer_user_id,provider_order_id,checkout_url,external_reference,amount,currency,metadata")
       .in("id", relatedPaymentIds)
       .eq("status", "pending")
-      .eq("payer_user_id", userData.user.id)
       .order("initiated_at", { ascending: false });
     if (pendingLookupError) return json({ error: "No se pudo consultar el intento de pago anterior." }, 500);
 
     if (pendingPayments?.length) {
       const existing = pendingPayments[0];
+      if (existing.payer_user_id !== userData.user.id) {
+        return json({ error: "Este fichaje tiene un intento de pago iniciado por otro usuario autorizado. Ese intento debe verificarse antes de iniciar uno nuevo." }, 409);
+      }
       const existingChargeIds = new Set((selectedItems || [])
         .filter((item) => item.payment_id === existing.id)
         .map((item) => item.charge_id));
