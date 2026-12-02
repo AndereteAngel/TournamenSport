@@ -31,6 +31,8 @@ export function FefutinPayments({ currentUser, onBack }) {
   const [checkoutReturn] = useState(() => new URLSearchParams(window.location.search).get("fefutin_payment"));
   const [checkoutPaymentId] = useState(() => new URLSearchParams(window.location.search).get("payment_id"));
   const [checkoutVerification, setCheckoutVerification] = useState("");
+  const [checkingPaymentId, setCheckingPaymentId] = useState("");
+  const [paymentCheckMessage, setPaymentCheckMessage] = useState("");
 
   const isAdminOrDirectivo = ["admin", "directivo"].includes(currentUser?.role);
   const isReferente = currentUser?.role === "referente";
@@ -88,6 +90,24 @@ export function FefutinPayments({ currentUser, onBack }) {
     })();
     return () => { active = false; };
   }, [checkoutReturn, checkoutPaymentId, load]);
+
+  const verifyExistingPayment = useCallback(async (paymentId) => {
+    if (!paymentId || checkingPaymentId) return;
+    setCheckingPaymentId(paymentId);
+    setPaymentCheckMessage("");
+    const { data, error: verifyError } = await supabase.functions.invoke("check-fefutin-payment", {
+      body: { payment_id: paymentId },
+    });
+    if (verifyError || data?.error) {
+      setPaymentCheckMessage(data?.error || verifyError?.message || "No se pudo verificar el pago. Sigue pendiente.");
+    } else if (data?.status === "approved" || data?.result === "APPROVED") {
+      setPaymentCheckMessage("Mercado Pago confirmó la acreditación. Se actualizó el estado del cargo.");
+    } else {
+      setPaymentCheckMessage("Mercado Pago todavía no confirma la acreditación. El pago continúa pendiente.");
+    }
+    await load();
+    setCheckingPaymentId("");
+  }, [checkingPaymentId, load]);
 
   const totals = useMemo(() => {
     const pending = charges.filter((item) => item.status === "pendiente");
@@ -297,11 +317,24 @@ export function FefutinPayments({ currentUser, onBack }) {
       {payments.length > 0 && (
         <section style={{ ...card, marginTop: "1rem" }}>
           <h2 style={{ margin: "0 0 .7rem", fontSize: "1rem" }}>Últimos movimientos de pago</h2>
+          {paymentCheckMessage && <p role="status" style={{ color: "#ffe2a8", fontSize: ".82rem", lineHeight: 1.45 }}>{paymentCheckMessage}</p>}
           <div style={{ display: "grid", gap: ".5rem" }}>
             {payments.map((payment) => (
               <div key={payment.id} style={{ display: "flex", justifyContent: "space-between", gap: ".75rem", padding: ".65rem 0", borderBottom: "1px solid #394456", color: "#d8dee8", fontSize: ".82rem" }}>
                 <span>{new Date(payment.initiated_at).toLocaleDateString("es-AR")} · {statusLabel[payment.status] || payment.status}</span>
-                <strong>{money(payment.amount)}</strong>
+                <div style={{ display: "flex", alignItems: "center", gap: ".65rem", flexWrap: "wrap" }}>
+                  <strong>{money(payment.amount)}</strong>
+                  {payment.status === "pending" && (
+                    <button
+                      type="button"
+                      onClick={() => verifyExistingPayment(payment.id)}
+                      disabled={Boolean(checkingPaymentId)}
+                      style={{ border: "1px solid #d7a2aa", borderRadius: 8, padding: ".4rem .6rem", background: "#48212a", color: "#fff", fontWeight: 800, fontSize: ".72rem", cursor: checkingPaymentId ? "wait" : "pointer" }}
+                    >
+                      {checkingPaymentId === payment.id ? "Verificando…" : "Verificar en Mercado Pago"}
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
           </div>
