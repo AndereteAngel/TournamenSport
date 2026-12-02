@@ -64,11 +64,19 @@ export function FefutinFinance({ currentUser, onBack }) {
         profiles = result.data || [];
       }
 
-      const { data: chargeOverview, error: overviewError } = await supabase.rpc("get_fefutin_payment_charge_overview");
+      const [
+        { data: chargeOverview, error: overviewError },
+        { data: conceptRows, error: conceptsError },
+      ] = await Promise.all([
+        supabase.rpc("get_fefutin_payment_charge_overview"),
+        supabase.from("fefutin_payment_concepts").select("id,code,name,description"),
+      ]);
       if (overviewError) throw overviewError;
+      if (conceptsError) throw conceptsError;
 
       const profileById = new Map(profiles.map((item) => [item.id, item]));
       const overviewById = new Map((chargeOverview || []).map((item) => [item.id, item]));
+      const conceptById = new Map((conceptRows || []).map((item) => [item.id, item]));
       const chargeById = new Map(charges.map((item) => [item.id, item]));
       const itemsByPayment = new Map();
       items.forEach((item) => {
@@ -79,6 +87,7 @@ export function FefutinFinance({ currentUser, onBack }) {
           ...charge,
           itemAmount: item.amount,
           concept_name: overview?.concept_name || charge.concept_name,
+          conceptDescription: conceptById.get(charge.concept_id)?.description || "",
           clubName: overview?.club_name || "Club no disponible",
           player: overview ? { first_name: overview.player_first_name, last_name: overview.player_last_name } : null,
           categoryLabel: overview?.category_label || "",
@@ -193,7 +202,7 @@ export function FefutinFinance({ currentUser, onBack }) {
                   <div><strong>{dateLabel(row.paid_at || row.initiated_at)}</strong><div style={{ color: "#aeb7c5", fontSize: ".72rem", marginTop: ".2rem" }}>Operación {row.id.slice(0, 8)} · Inició: {row.payerName}</div></div>
                   <div style={{ textAlign: "right" }}><strong style={{ fontSize: "1.05rem" }}>{money(row.amount)}</strong><div style={{ color: row.status === "approved" ? "#b7f0cf" : row.status === "pending" ? "#f6d58b" : "#ffd1d8", fontSize: ".72rem", fontWeight: 900 }}>{paymentStatus[row.status] || row.status}</div></div>
                 </div>
-                {row.items.length ? <div style={{ marginTop: ".7rem", borderTop: "1px solid #394456", paddingTop: ".65rem", display: "grid", gap: ".45rem" }}>{row.items.map((item) => <div key={item.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".6rem", fontSize: ".8rem" }}><div><strong>{item.concept_name || "Sin concepto"}</strong><div style={{ color: "#b9c1ce", fontSize: ".72rem" }}>{item.player ? [item.player.last_name, item.player.first_name].filter(Boolean).join(", ") : "Jugador"} · {item.clubName}</div><div style={{ color: "#8f9bad", fontSize: ".7rem" }}>Cargo generado por: {item.createdByName}</div></div><strong>{money(item.itemAmount)}</strong></div>)}</div> : <p style={{ color: "#aeb7c5", fontSize: ".78rem" }}>Sin detalle de conceptos disponible.</p>}
+                {row.items.length ? <div style={{ marginTop: ".7rem", borderTop: "1px solid #394456", paddingTop: ".65rem", display: "grid", gap: ".45rem" }}>{row.items.map((item) => <div key={item.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".6rem", fontSize: ".8rem" }}><div><strong>{item.concept_name || "Sin concepto"}</strong><div style={{ color: "#b9c1ce", fontSize: ".72rem" }}>{item.player ? [item.player.last_name, item.player.first_name].filter(Boolean).join(", ") : "Jugador"} · {item.clubName}{item.categoryLabel ? " · " + item.categoryLabel : ""}</div>{item.conceptDescription && <div style={{ color: "#aeb7c5", fontSize: ".7rem", marginTop: ".15rem" }}>{item.conceptDescription}</div>}<div style={{ color: "#8f9bad", fontSize: ".7rem" }}>Cargo generado por: {item.createdByName}</div></div><strong>{money(item.itemAmount)}</strong></div>)}</div> : <p style={{ color: "#aeb7c5", fontSize: ".78rem" }}>Sin detalle de conceptos disponible.</p>}
               </article>
             ))}
           </div>
