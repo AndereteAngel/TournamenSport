@@ -20,6 +20,12 @@ const paymentStatus = {
 
 export function FefutinFinance({ currentUser, onBack }) {
   const [rows, setRows] = useState([]);
+  const [clubList, setClubList] = useState([]);
+  const [selectedClubId, setSelectedClubId] = useState("");
+  const [detailFrom, setDetailFrom] = useState("");
+  const [detailTo, setDetailTo] = useState("");
+  const [detailConcept, setDetailConcept] = useState("all");
+  const [detailSearch, setDetailSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -50,6 +56,11 @@ export function FefutinFinance({ currentUser, onBack }) {
       }
 
       const chargeIds = [...new Set(items.map((item) => item.charge_id))];
+      const { data: clubRows, error: clubsError } = await supabase
+        .from("fefutin_clubs").select("id,name,logo_path").order("name");
+      if (clubsError) throw clubsError;
+      const clubById = new Map((clubRows || []).map((club) => [club.id, club]));
+      setClubList(clubRows || []);
       let charges = [];
       if (chargeIds.length) {
         const result = await supabase.from("fefutin_player_charges")
@@ -96,7 +107,8 @@ export function FefutinFinance({ currentUser, onBack }) {
           amount: Number(item.amount || 0),
           concept: overview?.concept_name || charge.concept_name || conceptById.get(charge.concept_id)?.name || conceptByCode.get(charge.concept_code)?.name || "Sin concepto",
           description: conceptById.get(charge.concept_id)?.description || conceptByCode.get(charge.concept_code)?.description || "",
-          club: overview?.club_name || "Club no disponible",
+          clubId: charge.club_id || null,
+          club: clubById.get(charge.club_id)?.name || overview?.club_name || "Club no disponible",
           player: overview ? [overview.player_last_name, overview.player_first_name].filter(Boolean).join(", ") : "",
           category: overview?.category_label || "",
           createdBy: profileById.get(charge.created_by)?.username || "No disponible",
@@ -121,13 +133,18 @@ export function FefutinFinance({ currentUser, onBack }) {
   const approvedRows = useMemo(() => rows.filter((row) => row.status === "approved"), [rows]);
 
   const clubTotals = useMemo(() => {
-    const totals = new Map();
+    const totals = new Map((clubList || []).map((club) => [club.id, {
+      id: club.id, name: club.name, logoPath: club.logo_path || "", amount: 0,
+    }]));
     approvedRows.forEach((row) => row.items.forEach((item) => {
-      if (!item.club || item.club === "Club no disponible") return;
-      totals.set(item.club, (totals.get(item.club) || 0) + item.amount);
+      if (!item.clubId) return;
+      if (!totals.has(item.clubId)) totals.set(item.clubId, {
+        id: item.clubId, name: item.club, logoPath: "", amount: 0,
+      });
+      totals.get(item.clubId).amount += item.amount;
     }));
-    return [...totals.entries()].sort((a, b) => b[1] - a[1]);
-  }, [approvedRows]);
+    return [...totals.values()].sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name, "es"));
+  }, [approvedRows, clubList]);
 
   const monthlyTotals = useMemo(() => {
     const totals = new Map();
@@ -158,6 +175,24 @@ export function FefutinFinance({ currentUser, onBack }) {
 
   const clubs = useMemo(() => [...new Set(rows.flatMap((row) => row.items.map((item) => item.club).filter((club) => club && club !== "Club no disponible")))].sort((a, b) => a.localeCompare(b, "es")), [rows]);
   const concepts = useMemo(() => [...new Set(rows.flatMap((row) => row.items.map((item) => item.concept).filter(Boolean)))].sort((a, b) => a.localeCompare(b, "es")), [rows]);
+  const selectedClub = clubTotals.find((club) => club.id === selectedClubId) || null;
+  const selectedClubMovements = useMemo(() => {
+    const term = detailSearch.trim().toLocaleLowerCase("es");
+    return approvedRows.flatMap((row) => {
+      const date = row.paid_at || row.initiated_at || "";
+      const day = date.slice(0, 10);
+      if (detailFrom && day < detailFrom) return [];
+      if (detailTo && day > detailTo) return [];
+      const matchingItems = row.items.filter((item) => {
+        if (item.clubId !== selectedClubId) return false;
+        if (detailConcept !== "all" && item.concept !== detailConcept) return false;
+        if (!term) return true;
+        return [row.payer, item.concept, item.description, item.player, item.createdBy, item.category]
+          .join(" ").toLocaleLowerCase("es").includes(term);
+      });
+      return matchingItems.map((item) => ({ ...row, item }));
+    });
+  }, [approvedRows, selectedClubId, detailFrom, detailTo, detailConcept, detailSearch]);
 
   const filteredRows = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("es");
@@ -204,11 +239,33 @@ export function FefutinFinance({ currentUser, onBack }) {
           <p style={{ ...subText, lineHeight: 1.5, marginBottom: 0 }}>Todavía no hay un registro de gastos conectado a la base financiera. No se muestran importes estimados ni ficticios.</p>
         </article>
 
-        <article style={panel}>
-          <div style={{ fontSize: ".76rem", color: "#c4cad4", fontWeight: 800 }}>RECAUDACIÓN POR CLUB</div>
-          <div style={{ fontSize: "1.65rem", fontWeight: 900, marginTop: ".35rem", color: "#b7f0cf" }}>{money(clubTotals.reduce((sum, item) => sum + item[1], 0))}</div>
-          <div style={{ display: "grid", gap: ".45rem", marginTop: ".8rem" }}>
-            {clubTotals.length ? clubTotals.slice(0, 6).map(([club, amount]) => <div key={club} style={{ display: "flex", justifyContent: "space-between", gap: ".7rem", borderBottom: "1px solid #394456", paddingBottom: ".4rem", fontSize: ".8rem" }}><span>{club}</span><strong>{money(amount)}</strong></div>) : <span style={subText}>Sin recaudación acreditada identificada por club.</span>}
+        <article style={{ ...panel, gridColumn: "1 / -1" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: ".8rem", flexWrap: "wrap" }}>
+            <div>
+              <div style={{ fontSize: ".76rem", color: "#c4cad4", fontWeight: 800 }}>RECAUDACIÓN POR CLUB</div>
+              <div style={{ fontSize: "1.65rem", fontWeight: 900, marginTop: ".35rem", color: "#b7f0cf" }}>{money(clubTotals.reduce((sum, item) => sum + item.amount, 0))}</div>
+            </div>
+            <span style={subText}>Seleccioná un equipo para ver sus movimientos</span>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,165px),1fr))", gap: ".65rem", marginTop: ".9rem" }}>
+            {clubTotals.map((club) => {
+              const logoUrl = club.logoPath ? supabase.storage.from("fefutin-clubs").getPublicUrl(club.logoPath).data.publicUrl : "";
+              const active = selectedClubId === club.id;
+              return <button key={club.id} type="button" onClick={() => {
+                setSelectedClubId(active ? "" : club.id);
+                setDetailFrom(""); setDetailTo(""); setDetailConcept("all"); setDetailSearch("");
+              }} aria-pressed={active} style={{ display: "flex", alignItems: "center", gap: ".75rem", minWidth: 0, padding: ".75rem", border: active ? "2px solid #b5122a" : "1px solid #414b5d", borderRadius: 13, background: active ? "#2b202b" : "#202938", color: "#fff", textAlign: "left", cursor: "pointer" }}>
+                <span style={{ width: 54, height: 54, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: 10, background: "#fff", overflow: "hidden" }}>
+                  {logoUrl ? <img src={logoUrl} alt={"Escudo de " + club.name} style={{ width: "88%", height: "88%", objectFit: "contain" }} /> : <span style={{ color: "#171c27", fontSize: ".62rem", fontWeight: 900 }}>FEFUTIN</span>}
+                </span>
+                <span style={{ minWidth: 0 }}>
+                  <strong style={{ display: "block", fontSize: ".82rem", overflowWrap: "anywhere" }}>{club.name}</strong>
+                  <strong style={{ display: "block", marginTop: ".3rem", color: "#b7f0cf", fontSize: ".96rem" }}>{money(club.amount)}</strong>
+                  <span style={{ display: "block", color: "#aeb7c5", fontSize: ".68rem", marginTop: ".15rem" }}>{active ? "Ver detalle abierto" : "Ver movimientos →"}</span>
+                </span>
+              </button>;
+            })}
+            {!clubTotals.length && <span style={subText}>Todavía no hay clubes registrados.</span>}
           </div>
         </article>
 
@@ -228,6 +285,43 @@ export function FefutinFinance({ currentUser, onBack }) {
           </div>
         </article>
       </section>
+
+      {selectedClub && <section style={{ ...panel, marginBottom: "1rem", borderColor: "#b5122a" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: ".85rem", flexWrap: "wrap", marginBottom: "1rem" }}>
+          {selectedClub.logoPath ? <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(selectedClub.logoPath).data.publicUrl} alt={"Escudo de " + selectedClub.name} style={{ width: 68, height: 68, objectFit: "contain", background: "#fff", borderRadius: 12, padding: 5 }} /> : null}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ color: "#f2a0ad", fontSize: ".7rem", fontWeight: 900, letterSpacing: ".1em" }}>DETALLE DE RECAUDACIÓN</div>
+            <h2 style={{ margin: ".2rem 0", fontSize: "1.25rem" }}>{selectedClub.name}</h2>
+            <strong style={{ color: "#b7f0cf", fontSize: "1.45rem" }}>{money(selectedClub.amount)}</strong>
+          </div>
+          <button type="button" onClick={() => setSelectedClubId("")} style={{ ...field, width: "auto" }}>Cerrar detalle</button>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))", gap: ".65rem", marginBottom: "1rem" }}>
+          <label style={subText}>Desde<input type="date" value={detailFrom} onChange={(event) => setDetailFrom(event.target.value)} style={{ ...field, display: "block", marginTop: ".3rem" }} /></label>
+          <label style={subText}>Hasta<input type="date" value={detailTo} onChange={(event) => setDetailTo(event.target.value)} style={{ ...field, display: "block", marginTop: ".3rem" }} /></label>
+          <label style={subText}>Concepto<select value={detailConcept} onChange={(event) => setDetailConcept(event.target.value)} style={{ ...field, display: "block", marginTop: ".3rem" }}><option value="all">Todos los conceptos</option>{concepts.map((concept) => <option key={concept} value={concept}>{concept}</option>)}</select></label>
+          <label style={subText}>Buscar movimiento<input value={detailSearch} onChange={(event) => setDetailSearch(event.target.value)} placeholder="Quién pagó, jugador, concepto…" style={{ ...field, display: "block", marginTop: ".3rem" }} /></label>
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".7rem", marginBottom: ".65rem" }}>
+          <strong>Movimientos acreditados</strong>
+          <button type="button" onClick={() => { setDetailFrom(""); setDetailTo(""); setDetailConcept("all"); setDetailSearch(""); }} style={{ ...field, width: "auto", padding: ".45rem .65rem", fontSize: ".75rem" }}>Limpiar filtros</button>
+        </div>
+        {selectedClubMovements.length ? <div style={{ display: "grid", gap: ".6rem" }}>
+          {selectedClubMovements.map((movement, index) => <article key={movement.id + "-" + movement.item.id + "-" + index} style={{ background: "#202938", border: "1px solid #394456", borderRadius: 10, padding: ".8rem" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: ".7rem", flexWrap: "wrap" }}>
+              <div><strong>{movement.item.concept}</strong><div style={{ ...subText, marginTop: ".2rem" }}>{dateLabel(movement.paid_at || movement.initiated_at)}</div></div>
+              <strong style={{ color: "#b7f0cf" }}>{money(movement.item.amount)}</strong>
+            </div>
+            <div style={{ ...subText, marginTop: ".45rem", lineHeight: 1.55 }}>
+              Pagó: <strong style={{ color: "#fff" }}>{movement.payer}</strong>
+              {movement.item.player ? <> · Jugador: {movement.item.player}</> : null}
+              {movement.item.category ? <> · Categoría: {movement.item.category}</> : null}
+            </div>
+            {movement.item.description ? <div style={{ ...subText, marginTop: ".2rem" }}>{movement.item.description}</div> : null}
+            <div style={{ color: "#8f9bad", fontSize: ".68rem", marginTop: ".3rem" }}>Cargo registrado por: {movement.item.createdBy} · Operación {movement.id.slice(0, 8)}</div>
+          </article>)}
+        </div> : <p style={subText}>No hay movimientos acreditados que coincidan con estos filtros.</p>}
+      </section>}
 
       <button type="button" onClick={() => setHistoryOpen((open) => !open)} aria-expanded={historyOpen} style={{ ...panel, width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", textAlign: "left", cursor: "pointer", borderColor: historyOpen ? "#b5122a" : "#343c4b" }}>
         <span><strong style={{ display: "block", fontSize: "1rem" }}>Historial de movimientos</strong><span style={{ ...subText, display: "block", marginTop: ".25rem" }}>Consultar cada pago, quién lo realizó, club, concepto y fecha</span></span>
