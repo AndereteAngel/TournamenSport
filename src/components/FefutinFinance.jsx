@@ -222,7 +222,6 @@ export function FefutinFinance({ currentUser, onBack }) {
   const filterGrid = { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,205px),1fr))", gap: ".7rem", width: "100%", minWidth: 0 };
   const filterLabel = { ...subText, display: "block", minWidth: 0, width: "100%" };
   const filterControl = { ...field, display: "block", marginTop: ".35rem" };
-  const dateFilterControl = { ...filterControl, width: "100%", minWidth: 0, maxWidth: "100%", inlineSize: "100%", boxSizing: "border-box", padding: "0 .4rem", fontSize: 16, appearance: "none", WebkitAppearance: "none" };
   const sectionTitle = { margin: "0 0 .85rem", fontSize: "1rem", fontWeight: 900 };
 
   return (
@@ -314,8 +313,8 @@ export function FefutinFinance({ currentUser, onBack }) {
           <button type="button" onClick={() => setSelectedClubId("")} style={{ ...field, width: "auto" }}>Cerrar detalle</button>
         </div>
         <div style={{ ...filterGrid, marginBottom: "1rem" }}>
-          <label style={filterLabel}>Desde<input type="date" value={detailFrom} onChange={(event) => setDetailFrom(event.target.value)} style={dateFilterControl} /></label>
-          <label style={filterLabel}>Hasta<input type="date" value={detailTo} onChange={(event) => setDetailTo(event.target.value)} style={dateFilterControl} /></label>
+          <label style={filterLabel}>Desde<input type="date" value={detailFrom} onChange={(event) => setDetailFrom(event.target.value)} style={filterControl} /></label>
+          <label style={filterLabel}>Hasta<input type="date" value={detailTo} onChange={(event) => setDetailTo(event.target.value)} style={filterControl} /></label>
           <label style={filterLabel}>Concepto<select value={detailConcept} onChange={(event) => setDetailConcept(event.target.value)} style={filterControl}><option value="all">Todos los conceptos</option>{concepts.map((concept) => <option key={concept} value={concept}>{concept}</option>)}</select></label>
           <label style={filterLabel}>Buscar movimiento<input value={detailSearch} onChange={(event) => setDetailSearch(event.target.value)} placeholder="Quién pagó, jugador, concepto…" style={filterControl} /></label>
         </div>
@@ -351,7 +350,7 @@ export function FefutinFinance({ currentUser, onBack }) {
           <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} style={{ ...field, width: "auto", display: "flex", alignItems: "center", gap: ".4rem", fontWeight: 800 }}><span aria-hidden="true">⌕</span> Buscar</button>
         </div>
         {filtersOpen && <div style={{ ...filterGrid, marginBottom: "1rem" }}>
-          <label style={filterLabel}>Fecha<input type="date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} style={dateFilterControl} /></label>
+          <label style={filterLabel}>Fecha<input type="date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} style={filterControl} /></label>
           <label style={filterLabel}>Club o equipo<select value={clubFilter} onChange={(event) => setClubFilter(event.target.value)} style={filterControl}><option value="all">Todos los clubes</option>{clubs.map((club) => <option key={club} value={club}>{club}</option>)}</select></label>
           <label style={filterLabel}>Concepto<select value={conceptFilter} onChange={(event) => setConceptFilter(event.target.value)} style={filterControl}><option value="all">Todos los conceptos</option>{concepts.map((concept) => <option key={concept} value={concept}>{concept}</option>)}</select></label>
           <label style={filterLabel}>Buscar texto<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pagador, club o detalle…" style={filterControl} /></label>
