@@ -94,6 +94,9 @@ export function RefereeCarnets({ currentUser, canManage, onBack }) {
       if (photoFile && photoFile.size > 5 * 1024 * 1024) {
         throw new Error("La fotografía no puede superar los 5 MB.");
       }
+      if (photoFile && !["image/jpeg", "image/png", "image/webp"].includes(photoFile.type)) {
+        throw new Error("La fotografía debe ser JPG, PNG o WEBP.");
+      }
       if (photoFile) {
         path = currentUser.id + "/photo";
         const { error: uploadError } = await supabase.storage.from("fefutin-carnets")
@@ -211,7 +214,7 @@ export function RefereeCarnets({ currentUser, canManage, onBack }) {
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: ".75rem" }}>
                   <label style={labelStyle}>Nombre<input required value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} style={fieldStyle} /></label>
                   <label style={labelStyle}>Apellido<input required value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} style={fieldStyle} /></label>
-                  <label style={labelStyle}>Localidad<input value={form.locality} onChange={(e) => setForm({ ...form, locality: e.target.value })} style={fieldStyle} /></label>
+                  <label style={labelStyle}>Localidad<input required value={form.locality} onChange={(e) => setForm({ ...form, locality: e.target.value })} style={fieldStyle} /></label>
                   <label style={labelStyle}>Fecha de nacimiento<input required type="date" value={form.birth_date} onChange={(e) => setForm({ ...form, birth_date: e.target.value })} style={{ ...fieldStyle, colorScheme: "dark" }} /></label>
                   <label style={labelStyle}>Fotografía (JPG, PNG o WEBP · máx. 5 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setPhotoFile(e.target.files?.[0] || null)} style={fieldStyle} required={!form.photo_path} /></label>
                 </div>
