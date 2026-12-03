@@ -2632,13 +2632,13 @@ export function TournamenSportApp() {
         (!canViewStatistics && activeView === "stats") ||
         (!canViewRefereeStats && activeView === "referee-stats") ||
         (!canAccessClubManagement && ["referente-inscripcion", "referente-equipos", "referente-torneos", "referente-solicitar-torneo"].includes(activeView)) ||
-        (!isArbitro && activeView === "referee-carnets") ||
+        (!(isArbitro || isPendingReferee) && activeView === "referee-carnets") ||
         (!canManageAccess && activeView === "referee-carnet-directory") ||
         (!canManageAccess && activeView === "sheet-archive")) {
       setActiveView("home");
       setActiveTournament(null);
     }
-  }, [authReady, isAdmin, canManageTournaments, canViewStatistics, canViewRefereeStats, canManageAccess, canAccessClubManagement, isArbitro, activeView]);
+  }, [authReady, isAdmin, canManageTournaments, canViewStatistics, canViewRefereeStats, canManageAccess, canAccessClubManagement, isArbitro, isPendingReferee, activeView]);
 
   useEffect(() => {
     document.documentElement.dataset.tcTheme = "clash";
