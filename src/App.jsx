@@ -5488,7 +5488,7 @@ export function TournamenSportApp() {
           </section>
         </div>
       ) : activeView === "referee-carnets" && (isArbitro || isPendingReferee) ? (
-        <RefereeCarnets currentUser={currentUser} canManage={false} onBack={() => setActiveView("home")} />
+        <RefereeCarnets currentUser={currentUser} canManage={false} onSaved={() => setRefereeCarnetComplete(true)} onBack={() => setActiveView("home")} />
       ) : activeView === "referee-carnet-directory" && canManageAccess ? (
         <RefereeCarnets currentUser={currentUser} canManage={true} onBack={() => setActiveView("home")} />
       ) : activeView === "stats" && isAdmin ? (
