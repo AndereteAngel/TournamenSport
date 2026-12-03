@@ -2500,6 +2500,7 @@ export function TournamenSportApp() {
     resolveConfirmation,
   } = useTournamentNotice();
   const [currentUser, setCurrentUser] = useState(null);
+  const [refereeCarnetComplete, setRefereeCarnetComplete] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [pendingAccessRequests, setPendingAccessRequests] = useState([]);
   const [pendingPlayerApprovalsCount, setPendingPlayerApprovalsCount] = useState(0);
@@ -2554,6 +2555,40 @@ export function TournamenSportApp() {
   const isDirectivo = currentUser?.role === "directivo";
   const isArbitro = currentUser?.role === "arbitro";
   const isPendingReferee = currentUser?.role === "visitante" && currentUser?.requestedRole === "arbitro" && currentUser?.approvalStatus === "pendiente";
+  useEffect(() => {
+    let active = true;
+    if (!isArbitro || !currentUser?.id) {
+      setRefereeCarnetComplete(null);
+      return () => { active = false; };
+    }
+    setRefereeCarnetComplete(null);
+    supabase.rpc("get_fefutin_referee_carnets").then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        console.error("No se pudo verificar la ficha del árbitro:", error);
+        setRefereeCarnetComplete(false);
+        setActiveView("referee-carnets");
+        return;
+      }
+      const carnet = (data || []).find((item) => item.id === currentUser.id);
+      const complete = Boolean(
+        carnet?.first_name && carnet?.last_name && carnet?.locality &&
+        carnet?.birth_date && carnet?.photo_path && carnet?.referee_number
+      );
+      setRefereeCarnetComplete(complete);
+      if (!complete) setActiveView("referee-carnets");
+    });
+    return () => { active = false; };
+  }, [isArbitro, currentUser?.id]);
+
+  useEffect(() => {
+    if (isArbitro && refereeCarnetComplete === false && activeView !== "referee-carnets") {
+      setActiveView("referee-carnets");
+      setActiveTournament(null);
+    }
+  }, [isArbitro, refereeCarnetComplete, activeView]);
+
+
   const isReferente = currentUser?.role === "referente";
   const isPublicVisitor = !currentUser || currentUser?.role === "visitante";
   const canAccessClubManagement =
