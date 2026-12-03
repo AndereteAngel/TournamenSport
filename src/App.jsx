@@ -2926,19 +2926,15 @@ export function TournamenSportApp() {
   const loadActiveReferees = async () => {
     if (!canManageAccess) return;
     setLoadingActiveReferees(true);
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("id, username, email")
-      .eq("role", "arbitro")
-      .eq("approval_status", "aprobado")
-      .is("deactivated_at", null)
-      .order("username", { ascending: true });
-
+    const { data, error } = await supabase.rpc("get_fefutin_referee_carnets");
     if (error) {
-      console.error("Error al cargar árbitros activos:", error);
-      setAccessActionError("No se pudo cargar la lista de árbitros activos.");
+      console.error("Error al cargar árbitros con ficha completa:", error);
+      setAccessActionError(error.message || "No se pudo cargar la lista de árbitros activos.");
     } else {
-      setActiveReferees(data || []);
+      setActiveReferees((data || []).filter((item) =>
+        item.referee_number && item.first_name && item.last_name &&
+        item.locality && item.birth_date && item.photo_path
+      ));
     }
     setLoadingActiveReferees(false);
   };
