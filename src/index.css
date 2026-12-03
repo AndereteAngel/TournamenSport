@@ -84,6 +84,33 @@ textarea {
   min-width: 0;
 }
 
+/* Control único y compacto para todos los campos de fecha de FEFUTIN.
+   El límite evita que el selector nativo se expanda de más en iPhone. */
+input[type="date"] {
+  display: block;
+  width: 100% !important;
+  max-width: 190px !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  box-sizing: border-box !important;
+  padding: 0 .5rem !important;
+  font-size: 16px !important;
+  line-height: normal;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input[type="date"]::-webkit-date-and-time-value {
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  margin: 0;
+  padding: 0;
+}
+
 
 /* =========================================================
    CONTENEDOR PRINCIPAL
