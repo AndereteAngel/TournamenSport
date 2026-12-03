@@ -22,6 +22,7 @@ export function FefutinFinance({ currentUser, onBack }) {
   const [rows, setRows] = useState([]);
   const [clubList, setClubList] = useState([]);
   const [selectedClubId, setSelectedClubId] = useState("");
+  const [clubSearch, setClubSearch] = useState("");
   const [detailFrom, setDetailFrom] = useState("");
   const [detailTo, setDetailTo] = useState("");
   const [detailConcept, setDetailConcept] = useState("all");
@@ -176,6 +177,10 @@ export function FefutinFinance({ currentUser, onBack }) {
   const clubs = useMemo(() => [...new Set(rows.flatMap((row) => row.items.map((item) => item.club).filter((club) => club && club !== "Club no disponible")))].sort((a, b) => a.localeCompare(b, "es")), [rows]);
   const concepts = useMemo(() => [...new Set(rows.flatMap((row) => row.items.map((item) => item.concept).filter(Boolean)))].sort((a, b) => a.localeCompare(b, "es")), [rows]);
   const selectedClub = clubTotals.find((club) => club.id === selectedClubId) || null;
+  const visibleClubTotals = useMemo(() => {
+    const term = clubSearch.trim().toLocaleLowerCase("es");
+    return term ? clubTotals.filter((club) => club.name.toLocaleLowerCase("es").includes(term)) : clubTotals;
+  }, [clubTotals, clubSearch]);
   const selectedClubMovements = useMemo(() => {
     const term = detailSearch.trim().toLocaleLowerCase("es");
     return approvedRows.flatMap((row) => {
@@ -212,7 +217,10 @@ export function FefutinFinance({ currentUser, onBack }) {
   if (!["admin", "directivo"].includes(currentUser?.role)) return null;
 
   const panel = { background: "#171C27", border: "1px solid #343c4b", borderRadius: 16, padding: "1rem", color: "#fff", minWidth: 0 };
-  const field = { width: "100%", boxSizing: "border-box", border: "1px solid #4b5565", borderRadius: 9, padding: ".7rem", background: "#202938", color: "#fff", font: "inherit" };
+  const field = { width: "100%", minWidth: 0, maxWidth: "100%", height: 44, boxSizing: "border-box", border: "1px solid #4b5565", borderRadius: 9, padding: ".65rem .75rem", background: "#202938", color: "#fff", font: "inherit" };
+  const filterGrid = { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,205px),1fr))", gap: ".7rem", width: "100%", minWidth: 0 };
+  const filterLabel = { ...subText, display: "block", minWidth: 0, width: "100%" };
+  const filterControl = { ...field, display: "block", marginTop: ".35rem" };
   const sectionTitle = { margin: "0 0 .85rem", fontSize: "1rem", fontWeight: 900 };
   const subText = { color: "#aeb7c5", fontSize: ".76rem" };
 
@@ -247,8 +255,15 @@ export function FefutinFinance({ currentUser, onBack }) {
             </div>
             <span style={subText}>Seleccioná un equipo para ver sus movimientos</span>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,165px),1fr))", gap: ".65rem", marginTop: ".9rem" }}>
-            {clubTotals.map((club) => {
+          <div style={{ marginTop: ".9rem", marginBottom: ".75rem", display: "flex", alignItems: "center", gap: ".6rem", flexWrap: "wrap" }}>
+            <label style={{ ...filterLabel, flex: "1 1 240px" }}>Buscar club o equipo
+              <input value={clubSearch} onChange={(event) => setClubSearch(event.target.value)} placeholder="Escribí el nombre del club…" style={filterControl} />
+            </label>
+            <span style={{ ...subText, alignSelf: "end", paddingBottom: ".75rem" }}>{visibleClubTotals.length} de {clubTotals.length} clubes</span>
+            {clubSearch && <button type="button" onClick={() => setClubSearch("")} style={{ ...field, width: "auto", alignSelf: "end", padding: ".55rem .8rem" }}>Limpiar</button>}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,165px),1fr))", gap: ".65rem" }}>
+            {visibleClubTotals.map((club) => {
               const logoUrl = club.logoPath ? supabase.storage.from("fefutin-clubs").getPublicUrl(club.logoPath).data.publicUrl : "";
               const active = selectedClubId === club.id;
               return <button key={club.id} type="button" onClick={() => {
@@ -266,6 +281,7 @@ export function FefutinFinance({ currentUser, onBack }) {
               </button>;
             })}
             {!clubTotals.length && <span style={subText}>Todavía no hay clubes registrados.</span>}
+            {clubTotals.length > 0 && visibleClubTotals.length === 0 && <span style={subText}>No encontramos clubes con ese nombre.</span>}
           </div>
         </article>
 
@@ -296,11 +312,11 @@ export function FefutinFinance({ currentUser, onBack }) {
           </div>
           <button type="button" onClick={() => setSelectedClubId("")} style={{ ...field, width: "auto" }}>Cerrar detalle</button>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))", gap: ".65rem", marginBottom: "1rem" }}>
-          <label style={subText}>Desde<input type="date" value={detailFrom} onChange={(event) => setDetailFrom(event.target.value)} style={{ ...field, display: "block", marginTop: ".3rem" }} /></label>
-          <label style={subText}>Hasta<input type="date" value={detailTo} onChange={(event) => setDetailTo(event.target.value)} style={{ ...field, display: "block", marginTop: ".3rem" }} /></label>
-          <label style={subText}>Concepto<select value={detailConcept} onChange={(event) => setDetailConcept(event.target.value)} style={{ ...field, display: "block", marginTop: ".3rem" }}><option value="all">Todos los conceptos</option>{concepts.map((concept) => <option key={concept} value={concept}>{concept}</option>)}</select></label>
-          <label style={subText}>Buscar movimiento<input value={detailSearch} onChange={(event) => setDetailSearch(event.target.value)} placeholder="Quién pagó, jugador, concepto…" style={{ ...field, display: "block", marginTop: ".3rem" }} /></label>
+        <div style={{ ...filterGrid, marginBottom: "1rem" }}>
+          <label style={filterLabel}>Desde<input type="date" value={detailFrom} onChange={(event) => setDetailFrom(event.target.value)} style={filterControl} /></label>
+          <label style={filterLabel}>Hasta<input type="date" value={detailTo} onChange={(event) => setDetailTo(event.target.value)} style={filterControl} /></label>
+          <label style={filterLabel}>Concepto<select value={detailConcept} onChange={(event) => setDetailConcept(event.target.value)} style={filterControl}><option value="all">Todos los conceptos</option>{concepts.map((concept) => <option key={concept} value={concept}>{concept}</option>)}</select></label>
+          <label style={filterLabel}>Buscar movimiento<input value={detailSearch} onChange={(event) => setDetailSearch(event.target.value)} placeholder="Quién pagó, jugador, concepto…" style={filterControl} /></label>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".7rem", marginBottom: ".65rem" }}>
           <strong>Movimientos acreditados</strong>
@@ -333,12 +349,12 @@ export function FefutinFinance({ currentUser, onBack }) {
           <h2 style={sectionTitle}>Historial completo</h2>
           <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} style={{ ...field, width: "auto", display: "flex", alignItems: "center", gap: ".4rem", fontWeight: 800 }}><span aria-hidden="true">⌕</span> Buscar</button>
         </div>
-        {filtersOpen && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(165px,1fr))", gap: ".65rem", marginBottom: "1rem" }}>
-          <label style={{ ...subText }}>Fecha<input type="date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} style={{ ...field, display: "block", marginTop: ".3rem" }} /></label>
-          <label style={{ ...subText }}>Club o equipo<select value={clubFilter} onChange={(event) => setClubFilter(event.target.value)} style={{ ...field, display: "block", marginTop: ".3rem" }}><option value="all">Todos los clubes</option>{clubs.map((club) => <option key={club} value={club}>{club}</option>)}</select></label>
-          <label style={{ ...subText }}>Concepto<select value={conceptFilter} onChange={(event) => setConceptFilter(event.target.value)} style={{ ...field, display: "block", marginTop: ".3rem" }}><option value="all">Todos los conceptos</option>{concepts.map((concept) => <option key={concept} value={concept}>{concept}</option>)}</select></label>
-          <label style={{ ...subText }}>Buscar texto<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pagador, club o detalle…" style={{ ...field, display: "block", marginTop: ".3rem" }} /></label>
-          <button type="button" onClick={() => { setDateFilter(""); setClubFilter("all"); setConceptFilter("all"); setSearch(""); }} style={{ ...field, alignSelf: "end", fontWeight: 800 }}>Limpiar filtros</button>
+        {filtersOpen && <div style={{ ...filterGrid, marginBottom: "1rem" }}>
+          <label style={filterLabel}>Fecha<input type="date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} style={filterControl} /></label>
+          <label style={filterLabel}>Club o equipo<select value={clubFilter} onChange={(event) => setClubFilter(event.target.value)} style={filterControl}><option value="all">Todos los clubes</option>{clubs.map((club) => <option key={club} value={club}>{club}</option>)}</select></label>
+          <label style={filterLabel}>Concepto<select value={conceptFilter} onChange={(event) => setConceptFilter(event.target.value)} style={filterControl}><option value="all">Todos los conceptos</option>{concepts.map((concept) => <option key={concept} value={concept}>{concept}</option>)}</select></label>
+          <label style={filterLabel}>Buscar texto<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pagador, club o detalle…" style={filterControl} /></label>
+          <button type="button" onClick={() => { setDateFilter(""); setClubFilter("all"); setConceptFilter("all"); setSearch(""); }} style={{ ...field, width: "100%", alignSelf: "end", fontWeight: 800 }}>Limpiar filtros</button>
         </div>}
         {loading ? <p style={subText}>Cargando movimientos…</p> : filteredRows.length === 0 ? <p style={subText}>No hay movimientos para la búsqueda seleccionada.</p> : <div style={{ display: "grid", gap: ".7rem" }}>
           {filteredRows.map((row) => <article key={row.id} style={{ border: "1px solid #394456", background: "#202938", borderRadius: 11, padding: ".85rem" }}>
