@@ -51,7 +51,10 @@ export function RefereeCarnets({ currentUser, canManage, onBack }) {
   useEffect(() => { loadCarnets(); }, [currentUser?.id]);
 
   const selectedCarnet = carnets.find((item) => item.id === selectedId);
-  const editable = currentUser?.role === "arbitro" && selectedId === currentUser.id;
+  const editable = selectedId === currentUser?.id && (
+    (currentUser?.role === "arbitro" && currentUser?.approvalStatus === "aprobado")
+    || (currentUser?.role === "visitante" && currentUser?.requestedRole === "arbitro" && currentUser?.approvalStatus === "pendiente")
+  );
 
   useEffect(() => {
     let active = true;
@@ -97,16 +100,17 @@ export function RefereeCarnets({ currentUser, canManage, onBack }) {
           .upload(path, photoFile, { upsert: true, contentType: photoFile.type });
         if (uploadError) throw uploadError;
       }
+      if (!path) throw new Error("Tenés que cargar tu fotografía para enviar la ficha.");
       const { error: saveError } = await supabase.rpc("save_my_fefutin_referee_carnet", {
         p_first_name: form.first_name,
         p_last_name: form.last_name,
-        p_referee_number: form.referee_number,
+        p_referee_number: null,
         p_locality: form.locality,
         p_birth_date: form.birth_date || null,
         p_photo_path: path,
       });
       if (saveError) throw saveError;
-      setMessage("Carnet actualizado correctamente.");
+      setMessage(currentUser?.approvalStatus === "pendiente" ? "Ficha enviada a Gestión. La matrícula se asignará cuando aprueben tu solicitud." : "Datos del carnet actualizados correctamente.");
       await loadCarnets();
     } catch (saveError) {
       console.error("Error al guardar carnet:", saveError);
@@ -170,7 +174,7 @@ export function RefereeCarnets({ currentUser, canManage, onBack }) {
                   <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: ".55rem" }}>
                     <div style={{ minWidth: 0, borderBottom: "1px solid #454545", paddingBottom: ".4rem" }}>
                       <p style={{ color: "#aaa", fontSize: ".62rem", fontWeight: 800, letterSpacing: ".08em", margin: 0 }}>MATRÍCULA</p>
-                      <p style={{ color: "#fff", fontSize: ".88rem", fontWeight: 800, margin: ".15rem 0 0", overflowWrap: "anywhere" }}>{form.referee_number || "A completar"}</p>
+                      <p style={{ color: "#fff", fontSize: ".88rem", fontWeight: 800, margin: ".15rem 0 0", overflowWrap: "anywhere" }}>{form.referee_number || (currentUser?.approvalStatus === "pendiente" ? "Se asigna al aprobar" : "A completar")}</p>
                     </div>
                     <div style={{ minWidth: 0, borderBottom: "1px solid #454545", paddingBottom: ".4rem" }}>
                       <p style={{ color: "#aaa", fontSize: ".62rem", fontWeight: 800, letterSpacing: ".08em", margin: 0 }}>LOCALIDAD</p>
@@ -184,7 +188,7 @@ export function RefereeCarnets({ currentUser, canManage, onBack }) {
                 </div>
               </div>
               <div style={{ boxSizing: "border-box", width: "100%", padding: ".55rem 1rem", borderTop: "1px solid #b5122a", background: "#090909", display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem" }}>
-                <span style={{ color: "#ddd", fontSize: ".62rem", fontWeight: 800, letterSpacing: ".08em" }}>ÁRBITRO HABILITADO</span>
+                <span style={{ color: "#ddd", fontSize: ".62rem", fontWeight: 800, letterSpacing: ".08em" }}>{currentUser?.approvalStatus === "pendiente" ? "SOLICITUD EN REVISIÓN" : "ÁRBITRO HABILITADO"}</span>
                 <span style={{ color: "#e7a0aa", fontSize: ".6rem", fontWeight: 800 }}>CARNET DIGITAL · FEFUTIN</span>
               </div>
             </article>
@@ -202,14 +206,14 @@ export function RefereeCarnets({ currentUser, canManage, onBack }) {
 
             {editable ? (
               <form onSubmit={save} style={{ marginTop: "1.2rem", borderTop: "1px solid #444", paddingTop: "1rem" }}>
-                <h3 style={{ color: "#fff" }}>Mis datos</h3>
+                <h3 style={{ color: "#fff" }}>{currentUser?.approvalStatus === "pendiente" ? "Completar mi ficha de árbitro" : "Mis datos"}</h3>
+                {currentUser?.approvalStatus === "pendiente" && <p style={{ color: "#ccc", fontSize: ".84rem", lineHeight: 1.5 }}>Completá todos los datos y cargá tu fotografía. Gestión recibirá la ficha para revisarla. La matrícula será asignada automáticamente al aprobarte.</p>}
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: ".75rem" }}>
                   <label style={labelStyle}>Nombre<input required value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} style={fieldStyle} /></label>
                   <label style={labelStyle}>Apellido<input required value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} style={fieldStyle} /></label>
-                  <label style={labelStyle}>Número de árbitro / matrícula<input value={form.referee_number} onChange={(e) => setForm({ ...form, referee_number: e.target.value })} style={fieldStyle} /></label>
                   <label style={labelStyle}>Localidad<input value={form.locality} onChange={(e) => setForm({ ...form, locality: e.target.value })} style={fieldStyle} /></label>
-                  <label style={labelStyle}>Fecha de nacimiento<input type="date" value={form.birth_date} onChange={(e) => setForm({ ...form, birth_date: e.target.value })} style={{ ...fieldStyle, colorScheme: "dark" }} /></label>
-                  <label style={labelStyle}>Fotografía<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setPhotoFile(e.target.files?.[0] || null)} style={fieldStyle} /></label>
+                  <label style={labelStyle}>Fecha de nacimiento<input required type="date" value={form.birth_date} onChange={(e) => setForm({ ...form, birth_date: e.target.value })} style={{ ...fieldStyle, colorScheme: "dark" }} /></label>
+                  <label style={labelStyle}>Fotografía (JPG, PNG o WEBP · máx. 5 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setPhotoFile(e.target.files?.[0] || null)} style={fieldStyle} required={!form.photo_path} /></label>
                 </div>
                 <button type="submit" className="cr-btn-gold" disabled={saving} style={{ marginTop: ".5rem" }}>{saving ? "Guardando..." : "Guardar carnet"}</button>
               </form>
