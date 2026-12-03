@@ -51,10 +51,9 @@ export function RefereeCarnets({ currentUser, canManage, onBack }) {
   useEffect(() => { loadCarnets(); }, [currentUser?.id]);
 
   const selectedCarnet = carnets.find((item) => item.id === selectedId);
-  const editable = selectedId === currentUser?.id && (
-    (currentUser?.role === "arbitro" && currentUser?.approvalStatus === "aprobado")
-    || (currentUser?.role === "visitante" && currentUser?.requestedRole === "arbitro" && currentUser?.approvalStatus === "pendiente")
-  );
+  const editable = selectedId === currentUser?.id
+    && currentUser?.role === "arbitro"
+    && currentUser?.approvalStatus === "aprobado";
 
   useEffect(() => {
     let active = true;
@@ -113,7 +112,7 @@ export function RefereeCarnets({ currentUser, canManage, onBack }) {
         p_photo_path: path,
       });
       if (saveError) throw saveError;
-      setMessage(currentUser?.approvalStatus === "pendiente" ? "Ficha enviada a Gestión. La matrícula se asignará cuando aprueben tu solicitud." : "Datos del carnet actualizados correctamente.");
+      setMessage("Ficha guardada correctamente. Tu matrícula FEFUTIN fue asignada automáticamente.");
       await loadCarnets();
     } catch (saveError) {
       console.error("Error al guardar carnet:", saveError);
