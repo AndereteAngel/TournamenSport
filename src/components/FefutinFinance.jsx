@@ -218,11 +218,11 @@ export function FefutinFinance({ currentUser, onBack }) {
 
   const panel = { background: "#171C27", border: "1px solid #343c4b", borderRadius: 16, padding: "1rem", color: "#fff", minWidth: 0 };
   const field = { width: "100%", minWidth: 0, maxWidth: "100%", height: 44, boxSizing: "border-box", border: "1px solid #4b5565", borderRadius: 9, padding: ".65rem .75rem", background: "#202938", color: "#fff", font: "inherit" };
+  const subText = { color: "#aeb7c5", fontSize: ".76rem" };
   const filterGrid = { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,205px),1fr))", gap: ".7rem", width: "100%", minWidth: 0 };
   const filterLabel = { ...subText, display: "block", minWidth: 0, width: "100%" };
   const filterControl = { ...field, display: "block", marginTop: ".35rem" };
   const sectionTitle = { margin: "0 0 .85rem", fontSize: "1rem", fontWeight: 900 };
-  const subText = { color: "#aeb7c5", fontSize: ".76rem" };
 
   return (
     <main style={{ width: "100%", maxWidth: 1180, margin: "0 auto", padding: "1rem", color: "#fff", fontFamily: "'Montserrat', sans-serif" }}>
