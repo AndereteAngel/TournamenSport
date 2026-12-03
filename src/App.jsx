@@ -2506,7 +2506,6 @@ export function TournamenSportApp() {
   const [pendingClubTournamentRequestsCount, setPendingClubTournamentRequestsCount] = useState(0);
   const [loadingAccessRequests, setLoadingAccessRequests] = useState(false);
   const [accessActionError, setAccessActionError] = useState("");
-  const [refereeApprovalForms, setRefereeApprovalForms] = useState({});
   const [processingAccessId, setProcessingAccessId] = useState(null);
   const [activeClubs, setActiveClubs] = useState([]);
   const [loadingActiveClubs, setLoadingActiveClubs] = useState(false);
@@ -2936,13 +2935,6 @@ export function TournamenSportApp() {
     }
   };
 
-  const updateRefereeApprovalForm = (userId, field, value) => {
-    setRefereeApprovalForms((current) => ({
-      ...current,
-      [userId]: { ...(current[userId] || {}), [field]: value },
-    }));
-  };
-
   const handleAccessDecision = async (userId, decision, request = null) => {
     if (processingAccessId) return;
     setProcessingAccessId(userId);
@@ -2969,11 +2961,6 @@ export function TournamenSportApp() {
         const { error } = await supabase.rpc(rpcName, { p_user_id: userId });
         if (error) throw error;
       }
-      setRefereeApprovalForms((current) => {
-        const next = { ...current };
-        delete next[userId];
-        return next;
-      });
       await refreshPendingRequests();
       if (decision === "approve" && request?.requested_role === "arbitro") {
         await loadActiveReferees();
