@@ -12,6 +12,7 @@ export function Navbar({
   isAdmin = false,
   canManageAccess = false,
   isArbitro = false,
+  canEditRefereeCarnet = false,
   onGoMyCarnet,
   onGoCarnetDirectory,
   pendingAccessCount = 0,
@@ -258,7 +259,7 @@ export function Navbar({
           </button>
         )}
 
-        {isArbitro && (
+        {canEditRefereeCarnet && (
           <button type="button" onClick={onGoMyCarnet} style={medalButtonStyle}>
             <TCIcon name="user" size={16} /> <span>Mi carnet</span>
           </button>
@@ -415,7 +416,7 @@ export function Navbar({
             </button>
           )}
 
-          {isArbitro && (
+          {canEditRefereeCarnet && (
             <button type="button" onClick={() => { setMenuOpen(false); onGoMyCarnet?.(); }} style={{ ...medalButtonStyle, padding: "0.7rem", fontSize: "0.8rem" }}>
               <TCIcon name="user" size={16} /> <span>Mi carnet de árbitro</span>
             </button>
