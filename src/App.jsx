@@ -5383,32 +5383,22 @@ export function TournamenSportApp() {
                     </div>
                     {request.requested_role === "arbitro" && (
                       <div style={{ width: "100%", marginTop: ".9rem", padding: ".9rem", border: "1px solid #6d2632", borderRadius: "10px", background: "#1a1013" }}>
-                        <strong style={{ display: "block", color: "#ffb3bf", fontSize: ".78rem", letterSpacing: ".06em", marginBottom: ".7rem" }}>DATOS PARA CREAR EL CARNET</strong>
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,190px),1fr))", gap: ".65rem" }}>
-                          <label style={{ display: "grid", gap: ".25rem", color: "#eee", fontSize: ".76rem", fontWeight: 700 }}>Nombre
-                            <input required value={refereeApprovalForms[request.id]?.first_name || ""} onChange={(e) => updateRefereeApprovalForm(request.id, "first_name", e.target.value)} style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: ".65rem", borderRadius: "7px", border: "1px solid #555", background: "#090909", color: "#fff" }} />
-                          </label>
-                          <label style={{ display: "grid", gap: ".25rem", color: "#eee", fontSize: ".76rem", fontWeight: 700 }}>Apellido
-                            <input required value={refereeApprovalForms[request.id]?.last_name || ""} onChange={(e) => updateRefereeApprovalForm(request.id, "last_name", e.target.value)} style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: ".65rem", borderRadius: "7px", border: "1px solid #555", background: "#090909", color: "#fff" }} />
-                          </label>
-                          <label style={{ display: "grid", gap: ".25rem", color: "#eee", fontSize: ".76rem", fontWeight: 700 }}>Matrícula
-                            <input required value={refereeApprovalForms[request.id]?.referee_number || ""} onChange={(e) => updateRefereeApprovalForm(request.id, "referee_number", e.target.value)} style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: ".65rem", borderRadius: "7px", border: "1px solid #555", background: "#090909", color: "#fff" }} />
-                          </label>
-                          <label style={{ display: "grid", gap: ".25rem", color: "#eee", fontSize: ".76rem", fontWeight: 700 }}>Localidad
-                            <input required value={refereeApprovalForms[request.id]?.locality || ""} onChange={(e) => updateRefereeApprovalForm(request.id, "locality", e.target.value)} style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: ".65rem", borderRadius: "7px", border: "1px solid #555", background: "#090909", color: "#fff" }} />
-                          </label>
-                          <label style={{ display: "grid", gap: ".25rem", color: "#eee", fontSize: ".76rem", fontWeight: 700 }}>Fecha de nacimiento
-                            <input type="date" value={refereeApprovalForms[request.id]?.birth_date || ""} onChange={(e) => updateRefereeApprovalForm(request.id, "birth_date", e.target.value)} style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: ".65rem", borderRadius: "7px", border: "1px solid #555", background: "#090909", color: "#fff", colorScheme: "dark" }} />
-                          </label>
-                          <label style={{ display: "grid", gap: ".25rem", color: "#eee", fontSize: ".76rem", fontWeight: 700 }}>Fotografía (JPG, PNG o WEBP · máx. 5 MB)
-                            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => updateRefereeApprovalForm(request.id, "photo_file", e.target.files?.[0] || null)} style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: ".55rem", borderRadius: "7px", border: "1px solid #555", background: "#090909", color: "#fff" }} />
-                          </label>
+                        <strong style={{ display: "block", color: "#ffb3bf", fontSize: ".78rem", letterSpacing: ".06em", marginBottom: ".7rem" }}>FICHA COMPLETADA POR EL ÁRBITRO</strong>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,190px),1fr))", gap: ".65rem", alignItems: "center" }}>
+                          {request.photo_url ? <img src={request.photo_url} alt="Fotografía del árbitro" style={{ width: "92px", height: "116px", objectFit: "cover", borderRadius: "8px", border: "1px solid #b5122a" }} /> : <span style={{ color: "#fca5a5", fontSize: ".8rem" }}>Fotografía pendiente</span>}
+                          <div style={{ color: "#eee", fontSize: ".84rem", lineHeight: 1.8 }}>
+                            <div><strong>Nombre:</strong> {request.first_name || "Pendiente"}</div>
+                            <div><strong>Apellido:</strong> {request.last_name || "Pendiente"}</div>
+                            <div><strong>Localidad:</strong> {request.locality || "Pendiente"}</div>
+                            <div><strong>Fecha de nacimiento:</strong> {request.birth_date ? new Date(request.birth_date + "T12:00:00").toLocaleDateString("es-AR") : "Pendiente"}</div>
+                            <div><strong>Matrícula:</strong> Se asignará automáticamente al aprobar</div>
+                          </div>
                         </div>
-                        <small style={{ display: "block", color: "#aaa", marginTop: ".55rem" }}>El carnet se crea al aprobar. Nombre, apellido, matrícula y localidad son obligatorios; fecha y foto pueden completarse después.</small>
+                        <small style={{ display: "block", color: "#aaa", marginTop: ".65rem" }}>Los datos personales son completados por el propio árbitro. Gestión solo revisa y aprueba; no puede elegir ni editar la matrícula.</small>
                       </div>
                     )}
                     <div style={{ display: "flex", gap: "0.55rem", flexWrap: "wrap", marginTop: ".75rem" }}>
-                      <button type="button" className="cr-btn-gold" disabled={processingAccessId === request.id} onClick={() => handleAccessDecision(request.id, "approve", request)}>{processingAccessId === request.id ? "Procesando..." : request.requested_role === "arbitro" ? "Aprobar y crear carnet" : "Aprobar"}</button>
+                      <button type="button" className="cr-btn-gold" disabled={processingAccessId === request.id || (request.requested_role === "arbitro" && !(request.first_name && request.last_name && request.locality && request.birth_date && request.photo_path))} onClick={() => handleAccessDecision(request.id, "approve", request)}>{processingAccessId === request.id ? "Procesando..." : request.requested_role === "arbitro" ? "Aprobar y asignar matrícula" : "Aprobar"}</button>
                       <button type="button" className="tc-form-back" disabled={processingAccessId === request.id} onClick={() => handleAccessDecision(request.id, "reject", request)}>Desestimar</button>
                     </div>
                   </article>
