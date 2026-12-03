@@ -261,7 +261,7 @@ export function Navbar({
 
         {canEditRefereeCarnet && (
           <button type="button" onClick={onGoMyCarnet} style={medalButtonStyle}>
-            <TCIcon name="user" size={16} /> <span>Mi carnet</span>
+            <TCIcon name="user" size={16} /> <span>{currentUser?.approvalStatus === "pendiente" ? "Completar ficha de árbitro" : "Mi carnet"}</span>
           </button>
         )}
         {canManageAccess && (
@@ -418,7 +418,7 @@ export function Navbar({
 
           {canEditRefereeCarnet && (
             <button type="button" onClick={() => { setMenuOpen(false); onGoMyCarnet?.(); }} style={{ ...medalButtonStyle, padding: "0.7rem", fontSize: "0.8rem" }}>
-              <TCIcon name="user" size={16} /> <span>Mi carnet de árbitro</span>
+              <TCIcon name="user" size={16} /> <span>{currentUser?.approvalStatus === "pendiente" ? "Completar ficha de árbitro" : "Mi carnet de árbitro"}</span>
             </button>
           )}
           {canManageAccess && (
