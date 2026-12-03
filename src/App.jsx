@@ -115,19 +115,17 @@ function RefereePreJornada({ onBack }) {
       try {
         const [
           { data: turnRows, error: turnError },
-          { data: profiles, error: profileError },
+          { data: carnetRows, error: carnetError },
         ] = await Promise.all([
           supabase.rpc("get_fefutin_tournament_turn_ids"),
-          supabase.from("profiles")
-            .select("id, username, role, approval_status, deactivated_at")
-            .eq("role", "arbitro")
-            .order("username"),
+          supabase.rpc("get_fefutin_referee_carnets"),
         ]);
         if (turnError) throw turnError;
-        if (profileError) throw profileError;
+        if (carnetError) throw carnetError;
 
-        const activeReferees = (profiles || []).filter(
-          (profile) => profile.approval_status === "aprobado" && !profile.deactivated_at
+        const activeReferees = (carnetRows || []).filter(
+          (carnet) => carnet.referee_number && carnet.first_name && carnet.last_name &&
+            carnet.locality && carnet.birth_date && carnet.photo_path
         );
         const competitions = await Promise.all(
           (turnRows || []).map(async (turn) => {
