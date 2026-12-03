@@ -10,7 +10,7 @@ const emptyCarnet = {
   photo_path: "",
 };
 
-export function RefereeCarnets({ currentUser, canManage, onBack }) {
+export function RefereeCarnets({ currentUser, canManage, onBack, onSaved }) {
   const [carnets, setCarnets] = useState([]);
   const [selectedId, setSelectedId] = useState(currentUser?.id || "");
   const [form, setForm] = useState(emptyCarnet);
@@ -114,6 +114,7 @@ export function RefereeCarnets({ currentUser, canManage, onBack }) {
       if (saveError) throw saveError;
       setMessage("Ficha guardada correctamente. Tu matrícula FEFUTIN fue asignada automáticamente.");
       await loadCarnets();
+      onSaved?.();
     } catch (saveError) {
       console.error("Error al guardar carnet:", saveError);
       setError(saveError.message || "No se pudo guardar el carnet.");
