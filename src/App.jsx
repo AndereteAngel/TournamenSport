@@ -5390,7 +5390,7 @@ export function TournamenSportApp() {
                         <strong style={{ display: "block", color: "#ffb3bf", fontSize: ".78rem", letterSpacing: ".06em" }}>FICHA PERSONAL POSTERIOR A LA APROBACIÓN</strong>
                         <p style={{ color: "#ccc", fontSize: ".82rem", margin: ".45rem 0 0" }}>Una vez aprobado el ingreso, el árbitro podrá entrar a FEFUTIN y completar por única vez sus datos personales y fotografía. La matrícula se asignará automáticamente al guardar la ficha.</p>
                       </div>
-                    )}}
+                    )}
                     <div style={{ display: "flex", gap: "0.55rem", flexWrap: "wrap", marginTop: ".75rem" }}>
                       <button type="button" className="cr-btn-gold" disabled={processingAccessId === request.id} onClick={() => handleAccessDecision(request.id, "approve", request)}>{processingAccessId === request.id ? "Procesando..." : "Aprobar"}</button>
                       <button type="button" className="tc-form-back" disabled={processingAccessId === request.id} onClick={() => handleAccessDecision(request.id, "reject", request)}>Desestimar</button>
