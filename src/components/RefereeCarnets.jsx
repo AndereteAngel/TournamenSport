@@ -209,8 +209,8 @@ export function RefereeCarnets({ currentUser, canManage, onBack, onSaved }) {
 
             {editable ? (
               <form onSubmit={save} style={{ marginTop: "1.2rem", borderTop: "1px solid #444", paddingTop: "1rem" }}>
-                <h3 style={{ color: "#fff" }}>{currentUser?.approvalStatus === "pendiente" ? "Completar mi ficha de árbitro" : "Mis datos"}</h3>
-                {currentUser?.approvalStatus === "pendiente" && <p style={{ color: "#ccc", fontSize: ".84rem", lineHeight: 1.5 }}>Completá todos los datos y cargá tu fotografía. Gestión recibirá la ficha para revisarla. La matrícula será asignada automáticamente al aprobarte.</p>}
+                <h3 style={{ color: "#fff" }}>{form.referee_number ? "Mis datos" : "Completar mi ficha de árbitro"}</h3>
+                {!form.referee_number && <p style={{ color: "#ccc", fontSize: ".84rem", lineHeight: 1.5 }}>Completá tus datos y cargá tu fotografía. Al guardar, FEFUTIN registrará tu ficha y asignará automáticamente tu matrícula.</p>}
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: ".75rem" }}>
                   <label style={labelStyle}>Nombre<input required value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} style={fieldStyle} /></label>
                   <label style={labelStyle}>Apellido<input required value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} style={fieldStyle} /></label>
