@@ -151,6 +151,11 @@ export function FefutinFinance({ currentUser, onBack }) {
     });
     return [...totals.entries()].sort((a, b) => b[0].localeCompare(a[0]));
   }, [approvedRows]);
+  const currentDate = new Date();
+  const currentMonthKey = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, "0")}`;
+  const currentYearKey = String(currentDate.getFullYear());
+  const currentMonthTotal = monthlyTotals.find(([key]) => key === currentMonthKey)?.[1] || 0;
+  const currentYearTotal = annualTotals.find(([key]) => key === currentYearKey)?.[1] || 0;
 
   const clubs = useMemo(() => [...new Set(rows.flatMap((row) => row.items.map((item) => item.club).filter((club) => club && club !== "Club no disponible")))].sort((a, b) => a.localeCompare(b, "es")), [rows]);
   const concepts = useMemo(() => [...new Set(rows.flatMap((row) => row.items.map((item) => item.concept).filter(Boolean)))].sort((a, b) => a.localeCompare(b, "es")), [rows]);
@@ -210,7 +215,7 @@ export function FefutinFinance({ currentUser, onBack }) {
 
         <article style={panel}>
           <div style={{ fontSize: ".76rem", color: "#c4cad4", fontWeight: 800 }}>RECAUDACIÓN GENERAL · MENSUAL</div>
-          <div style={{ fontSize: "1.65rem", fontWeight: 900, marginTop: ".35rem", color: "#b7f0cf" }}>{money(totalCollected)}</div>
+          <div style={{ fontSize: "1.65rem", fontWeight: 900, marginTop: ".35rem", color: "#b7f0cf" }}>{money(currentMonthTotal)}</div>
           <div style={{ display: "grid", gap: ".45rem", marginTop: ".8rem" }}>
             {monthlyTotals.length ? monthlyTotals.slice(0, 6).map(([month, amount]) => <div key={month} style={{ display: "flex", justifyContent: "space-between", gap: ".7rem", borderBottom: "1px solid #394456", paddingBottom: ".4rem", fontSize: ".8rem" }}><span style={{ textTransform: "capitalize" }}>{monthLabel(month)}</span><strong>{money(amount)}</strong></div>) : <span style={subText}>Sin recaudación acreditada.</span>}
           </div>
@@ -218,7 +223,7 @@ export function FefutinFinance({ currentUser, onBack }) {
 
         <article style={panel}>
           <div style={{ fontSize: ".76rem", color: "#c4cad4", fontWeight: 800 }}>RECAUDACIÓN GENERAL · ANUAL</div>
-          <div style={{ fontSize: "1.65rem", fontWeight: 900, marginTop: ".35rem", color: "#b7f0cf" }}>{money(totalCollected)}</div>
+          <div style={{ fontSize: "1.65rem", fontWeight: 900, marginTop: ".35rem", color: "#b7f0cf" }}>{money(currentYearTotal)}</div>
           <div style={{ display: "grid", gap: ".45rem", marginTop: ".8rem" }}>
             {annualTotals.length ? annualTotals.map(([year, amount]) => <div key={year} style={{ display: "flex", justifyContent: "space-between", gap: ".7rem", borderBottom: "1px solid #394456", paddingBottom: ".4rem", fontSize: ".8rem" }}><span>{year}</span><strong>{money(amount)}</strong></div>) : <span style={subText}>Sin recaudación acreditada.</span>}
           </div>
