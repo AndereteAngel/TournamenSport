@@ -2554,6 +2554,7 @@ export function TournamenSportApp() {
   const isAdmin = currentUser?.role === "admin";
   const isDirectivo = currentUser?.role === "directivo";
   const isArbitro = currentUser?.role === "arbitro";
+  const isPendingReferee = currentUser?.role === "visitante" && currentUser?.requestedRole === "arbitro" && currentUser?.approvalStatus === "pendiente";
   const isReferente = currentUser?.role === "referente";
   const isPublicVisitor = !currentUser || currentUser?.role === "visitante";
   const canAccessClubManagement =
@@ -2838,17 +2839,34 @@ export function TournamenSportApp() {
       { data: accessRows, error: accessError },
       { data: pendingPlayers, error: pendingPlayersError },
       { data: pendingClubTournamentRequests, error: pendingClubTournamentRequestsError },
+      { data: pendingRefereeDetails, error: pendingRefereeDetailsError },
     ] = await Promise.all([
       supabase.rpc("get_fefutin_pending_requests"),
       supabase.rpc("get_fefutin_pending_players"),
       supabase.rpc("fefutin_nuevas_solicitudes_pendientes"),
+      supabase.rpc("get_fefutin_pending_referee_details"),
     ]);
 
     if (accessError) {
       console.error("Error al actualizar solicitudes de acceso:", accessError);
       setAccessActionError(accessError.message || "No se pudieron actualizar las solicitudes.");
     } else {
-      setPendingAccessRequests(accessRows || []);
+      const detailsById = new Map((pendingRefereeDetails || []).map((row) => [row.id, row]));
+      const enrichedRows = await Promise.all((accessRows || []).map(async (request) => {
+        const details = detailsById.get(request.id) || {};
+        let photoUrl = "";
+        if (details.photo_path) {
+          const { data: signedPhoto } = await supabase.storage.from("fefutin-carnets").createSignedUrl(details.photo_path, 300);
+          photoUrl = signedPhoto?.signedUrl || "";
+        }
+        return { ...request, ...details, photo_url: photoUrl };
+      }));
+      setPendingAccessRequests(enrichedRows);
+    }
+
+    if (pendingRefereeDetailsError) {
+      console.error("Error al consultar fichas de árbitros pendientes:", pendingRefereeDetailsError);
+      setAccessActionError((current) => current || pendingRefereeDetailsError.message || "No se pudieron cargar los datos de los árbitros.");
     }
 
     if (pendingPlayersError) {
@@ -2867,7 +2885,7 @@ export function TournamenSportApp() {
       setPendingClubTournamentRequestsCount(Array.isArray(pendingClubTournamentRequests) ? pendingClubTournamentRequests.length : 0);
     }
 
-    if (!accessError && !pendingPlayersError && !pendingClubTournamentRequestsError) setAccessActionError("");
+    if (!accessError && !pendingPlayersError && !pendingClubTournamentRequestsError && !pendingRefereeDetailsError) setAccessActionError("");
     setLoadingAccessRequests(false);
   };
 
@@ -2931,41 +2949,19 @@ export function TournamenSportApp() {
     setAccessActionError("");
     try {
       if (decision === "approve" && request?.requested_role === "arbitro") {
-        const data = refereeApprovalForms[userId] || {};
-        const firstName = String(data.first_name || "").trim();
-        const lastName = String(data.last_name || "").trim();
-        const refereeNumber = String(data.referee_number || "").trim();
-        const locality = String(data.locality || "").trim();
-        const birthDate = data.birth_date || null;
-        const photoFile = data.photo_file || null;
-
-        if (!firstName || !lastName || !refereeNumber || !locality) {
-          throw new Error("Completá nombre, apellido, matrícula y localidad antes de aprobar el alta.");
-        }
-        if (photoFile && photoFile.size > 5 * 1024 * 1024) {
-          throw new Error("La fotografía no puede superar los 5 MB.");
-        }
-        if (photoFile && !["image/jpeg", "image/png", "image/webp"].includes(photoFile.type)) {
-          throw new Error("La fotografía debe ser JPG, PNG o WEBP.");
-        }
-
-        let photoPath = null;
-        if (photoFile) {
-          photoPath = userId + "/photo";
-          const { error: uploadError } = await supabase.storage
-            .from("fefutin-carnets")
-            .upload(photoPath, photoFile, { upsert: true, contentType: photoFile.type });
-          if (uploadError) throw uploadError;
+        const complete = request.first_name && request.last_name && request.locality && request.birth_date && request.photo_path;
+        if (!complete) {
+          throw new Error("El árbitro todavía no completó nombre, apellido, localidad, fecha de nacimiento y fotografía desde su cuenta.");
         }
 
         const { error } = await supabase.rpc("approve_fefutin_referee_with_carnet", {
           p_user_id: userId,
-          p_first_name: firstName,
-          p_last_name: lastName,
-          p_referee_number: refereeNumber,
-          p_locality: locality,
-          p_birth_date: birthDate,
-          p_photo_path: photoPath,
+          p_first_name: null,
+          p_last_name: null,
+          p_referee_number: null,
+          p_locality: null,
+          p_birth_date: null,
+          p_photo_path: null,
         });
         if (error) throw error;
       } else {
@@ -5150,6 +5146,7 @@ export function TournamenSportApp() {
           canAccessFinance={["admin", "directivo"].includes(currentUser?.role)}
           onGoFinance={() => setActiveView("fefutin-finance")}
           isArbitro={isArbitro}
+          canEditRefereeCarnet={isArbitro || isPendingReferee}
           onGoMyCarnet={() => setActiveView("referee-carnets")}
           onGoCarnetDirectory={() => setActiveView("referee-carnet-directory")}
           onAdminClick={handleOpenAuth}
@@ -5506,7 +5503,7 @@ export function TournamenSportApp() {
             </>}
           </section>
         </div>
-      ) : activeView === "referee-carnets" && isArbitro ? (
+      ) : activeView === "referee-carnets" && (isArbitro || isPendingReferee) ? (
         <RefereeCarnets currentUser={currentUser} canManage={false} onBack={() => setActiveView("home")} />
       ) : activeView === "referee-carnet-directory" && canManageAccess ? (
         <RefereeCarnets currentUser={currentUser} canManage={true} onBack={() => setActiveView("home")} />
