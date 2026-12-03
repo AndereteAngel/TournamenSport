@@ -119,7 +119,6 @@ export function FefutinFinance({ currentUser, onBack }) {
   useEffect(() => { load(); }, [load]);
 
   const approvedRows = useMemo(() => rows.filter((row) => row.status === "approved"), [rows]);
-  const totalCollected = useMemo(() => approvedRows.reduce((sum, row) => sum + Number(row.amount || 0), 0), [approvedRows]);
 
   const clubTotals = useMemo(() => {
     const totals = new Map();
