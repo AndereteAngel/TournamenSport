@@ -252,7 +252,23 @@ export function FefutinFinance({ currentUser, onBack }) {
               <div><strong>{dateLabel(row.paid_at || row.initiated_at)}</strong><div style={{ ...subText, marginTop: ".25rem" }}>Pagó: {row.payer}</div><div style={{ ...subText, marginTop: ".15rem" }}>Operación {row.id.slice(0, 8)}</div></div>
               <div style={{ textAlign: "right" }}><strong style={{ fontSize: "1.05rem" }}>{money(row.amount)}</strong><div style={{ color: row.status === "approved" ? "#b7f0cf" : row.status === "pending" ? "#f6d58b" : "#ffd1d8", fontSize: ".72rem", fontWeight: 900 }}>{paymentStatus[row.status] || row.status}</div></div>
             </div>
-            {row.items.length ? <div style={{ marginTop: ".7rem", borderTop: "1px solid #394456", paddingTop: ".65rem", display: "grid", gap: ".55rem" }}>{row.items.map((item) => <div key={item.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".6rem", fontSize: ".8rem" }}><div><strong>{item.concept}</strong><div style={{ ...subText, marginTop: ".15rem" }}>{item.club}{item.player ? " · " + item.player : ""}{item.category ? " · " + item.category : ""}</div>{item.description && <div style={{ ...subText, marginTop: ".15rem" }}>{item.description}</div><div style={{ color: "#8f9bad", fontSize: ".7rem", marginTop: ".15rem" }}>Cargo registrado por: {item.createdBy}</div></div><strong>{money(item.amount)}</strong></div>)}</div> : <p style={{ ...subText, marginBottom: 0 }}>Sin detalle de concepto o club asociado.</p>}
+            {row.items.length ? (
+              <div style={{ marginTop: ".7rem", borderTop: "1px solid #394456", paddingTop: ".65rem", display: "grid", gap: ".55rem" }}>
+                {row.items.map((item) => (
+                  <div key={item.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".6rem", fontSize: ".8rem" }}>
+                    <div>
+                      <strong>{item.concept}</strong>
+                      <div style={{ ...subText, marginTop: ".15rem" }}>
+                        {item.club}{item.player ? " · " + item.player : ""}{item.category ? " · " + item.category : ""}
+                      </div>
+                      {item.description ? <div style={{ ...subText, marginTop: ".15rem" }}>{item.description}</div> : null}
+                      <div style={{ color: "#8f9bad", fontSize: ".7rem", marginTop: ".15rem" }}>Cargo registrado por: {item.createdBy}</div>
+                    </div>
+                    <strong>{money(item.amount)}</strong>
+                  </div>
+                ))}
+              </div>
+            ) : <p style={{ ...subText, marginBottom: 0 }}>Sin detalle de concepto o club asociado.</p>}
           </article>)}
         </div>}
         <p style={{ color: "#8f9bad", fontSize: ".7rem", margin: ".9rem 0 0" }}>Se muestran hasta 1.000 operaciones recientes. La recaudación suma únicamente pagos acreditados.</p>
