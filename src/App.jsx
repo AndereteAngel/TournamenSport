@@ -2940,31 +2940,13 @@ export function TournamenSportApp() {
     setProcessingAccessId(userId);
     setAccessActionError("");
     try {
-      if (decision === "approve" && request?.requested_role === "arbitro") {
-        const complete = request.first_name && request.last_name && request.locality && request.birth_date && request.photo_path;
-        if (!complete) {
-          throw new Error("El árbitro todavía no completó nombre, apellido, localidad, fecha de nacimiento y fotografía desde su cuenta.");
-        }
-
-        const { error } = await supabase.rpc("approve_fefutin_referee_with_carnet", {
-          p_user_id: userId,
-          p_first_name: null,
-          p_last_name: null,
-          p_referee_number: null,
-          p_locality: null,
-          p_birth_date: null,
-          p_photo_path: null,
-        });
-        if (error) throw error;
-      } else {
-        const rpcName = decision === "approve" ? "approve_fefutin_access" : "reject_fefutin_access";
-        const { error } = await supabase.rpc(rpcName, { p_user_id: userId });
-        if (error) throw error;
-      }
+      const rpcName = decision === "approve" ? "approve_fefutin_access" : "reject_fefutin_access";
+      const { error } = await supabase.rpc(rpcName, { p_user_id: userId });
+      if (error) throw error;
       await refreshPendingRequests();
       if (decision === "approve" && request?.requested_role === "arbitro") {
         await loadActiveReferees();
-        showNotice("Árbitro aprobado y carnet creado correctamente.");
+        showNotice("Árbitro aprobado. Ya puede ingresar y completar su ficha personal.");
       }
     } catch (error) {
       console.error("Error al procesar solicitud de acceso:", error);
@@ -5370,22 +5352,12 @@ export function TournamenSportApp() {
                     </div>
                     {request.requested_role === "arbitro" && (
                       <div style={{ width: "100%", marginTop: ".9rem", padding: ".9rem", border: "1px solid #6d2632", borderRadius: "10px", background: "#1a1013" }}>
-                        <strong style={{ display: "block", color: "#ffb3bf", fontSize: ".78rem", letterSpacing: ".06em", marginBottom: ".7rem" }}>FICHA COMPLETADA POR EL ÁRBITRO</strong>
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,190px),1fr))", gap: ".65rem", alignItems: "center" }}>
-                          {request.photo_url ? <img src={request.photo_url} alt="Fotografía del árbitro" style={{ width: "92px", height: "116px", objectFit: "cover", borderRadius: "8px", border: "1px solid #b5122a" }} /> : <span style={{ color: "#fca5a5", fontSize: ".8rem" }}>Fotografía pendiente</span>}
-                          <div style={{ color: "#eee", fontSize: ".84rem", lineHeight: 1.8 }}>
-                            <div><strong>Nombre:</strong> {request.first_name || "Pendiente"}</div>
-                            <div><strong>Apellido:</strong> {request.last_name || "Pendiente"}</div>
-                            <div><strong>Localidad:</strong> {request.locality || "Pendiente"}</div>
-                            <div><strong>Fecha de nacimiento:</strong> {request.birth_date ? new Date(request.birth_date + "T12:00:00").toLocaleDateString("es-AR") : "Pendiente"}</div>
-                            <div><strong>Matrícula:</strong> Se asignará automáticamente al aprobar</div>
-                          </div>
-                        </div>
-                        <small style={{ display: "block", color: "#aaa", marginTop: ".65rem" }}>Los datos personales son completados por el propio árbitro. Gestión solo revisa y aprueba; no puede elegir ni editar la matrícula.</small>
+                        <strong style={{ display: "block", color: "#ffb3bf", fontSize: ".78rem", letterSpacing: ".06em" }}>FICHA PERSONAL POSTERIOR A LA APROBACIÓN</strong>
+                        <p style={{ color: "#ccc", fontSize: ".82rem", margin: ".45rem 0 0" }}>Una vez aprobado el ingreso, el árbitro podrá entrar a FEFUTIN y completar por única vez sus datos personales y fotografía. La matrícula se asignará automáticamente al guardar la ficha.</p>
                       </div>
-                    )}
+                    )}}
                     <div style={{ display: "flex", gap: "0.55rem", flexWrap: "wrap", marginTop: ".75rem" }}>
-                      <button type="button" className="cr-btn-gold" disabled={processingAccessId === request.id || (request.requested_role === "arbitro" && !(request.first_name && request.last_name && request.locality && request.birth_date && request.photo_path))} onClick={() => handleAccessDecision(request.id, "approve", request)}>{processingAccessId === request.id ? "Procesando..." : request.requested_role === "arbitro" ? "Aprobar y asignar matrícula" : "Aprobar"}</button>
+                      <button type="button" className="cr-btn-gold" disabled={processingAccessId === request.id} onClick={() => handleAccessDecision(request.id, "approve", request)}>{processingAccessId === request.id ? "Procesando..." : "Aprobar"}</button>
                       <button type="button" className="tc-form-back" disabled={processingAccessId === request.id} onClick={() => handleAccessDecision(request.id, "reject", request)}>Desestimar</button>
                     </div>
                   </article>
