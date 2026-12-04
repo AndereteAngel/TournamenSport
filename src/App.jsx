@@ -2731,6 +2731,13 @@ export function TournamenSportApp() {
 
       if (mounted) {
         setCurrentUser(user);
+        if (user.role === "visitante") {
+          setActiveTournament(null);
+          setRefereeMatchToOpen(null);
+          setNormalizedMatchToOpen(null);
+          setEditingTournament(false);
+          setActiveView("home");
+        }
         setAuthReady(true);
       }
     };
@@ -2763,6 +2770,13 @@ export function TournamenSportApp() {
         const user = await buildCurrentUser(authUser);
         if (mounted) {
           setCurrentUser(user);
+          if (user?.role === "visitante") {
+            setActiveTournament(null);
+            setRefereeMatchToOpen(null);
+            setNormalizedMatchToOpen(null);
+            setEditingTournament(false);
+            setActiveView("home");
+          }
           setAuthReady(true);
         }
         if (!user && mounted) await supabase.auth.signOut();
@@ -3532,6 +3546,13 @@ export function TournamenSportApp() {
     }
 
     setCurrentUser(user);
+    if (user.role === "visitante") {
+      setActiveTournament(null);
+      setRefereeMatchToOpen(null);
+      setNormalizedMatchToOpen(null);
+      setEditingTournament(false);
+      setActiveView("home");
+    }
     if (user.approvalStatus === "pendiente") {
       showNotice("Tu solicitud de acceso está pendiente de aprobación. Mientras tanto podés consultar la plataforma pública.");
     } else if (user.approvalStatus === "desestimado") {
