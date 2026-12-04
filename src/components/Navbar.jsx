@@ -23,6 +23,7 @@ export function Navbar({
   canAccessFinance = false,
   onGoFinance,
   onAdminClick,
+  onGoRegistration,
   onLogout,
 }) {
   const [copied, setCopied] = useState(false);
@@ -154,6 +155,16 @@ export function Navbar({
           <span
             className="tc-navbar-user-role"
             title={currentUser?.role === "referente" ? (referenteClub?.club_name || "Referente") : undefined}
+            role={!currentUser || currentUser?.role === "visitante" ? "button" : undefined}
+            tabIndex={!currentUser || currentUser?.role === "visitante" ? 0 : undefined}
+            onClick={!currentUser || currentUser?.role === "visitante" ? onGoRegistration : undefined}
+            onKeyDown={(event) => {
+              if ((!currentUser || currentUser?.role === "visitante") && (event.key === "Enter" || event.key === " ")) {
+                event.preventDefault();
+                onGoRegistration?.();
+              }
+            }}
+            style={!currentUser || currentUser?.role === "visitante" ? { cursor: "pointer", textDecoration: "underline", textDecorationColor: "#b5122a", textUnderlineOffset: "3px" } : undefined}
           >
             {currentUser?.role === "admin"
               ? "Administrador"
@@ -163,7 +174,7 @@ export function Navbar({
                   ? "Árbitro"
                   : currentUser?.role === "referente"
                     ? (referenteClub?.club_name || "Referente")
-                    : "Visitante"}
+                    : "Registro"}
           </span>
           <span className="mobile-navbar-alias">
             <TCIcon name="user" size={11} /> {username}
