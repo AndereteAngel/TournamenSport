@@ -68,6 +68,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
   const [uploadingPhotoKey, setUploadingPhotoKey] = useState("");
   const [turnStandingsById, setTurnStandingsById] = useState({});
   const [turnStandingsErrors, setTurnStandingsErrors] = useState({});
+  const [clubLogosById, setClubLogosById] = useState({});
 
   const planillas = useMemo(() => (jornadas || []).map((jornada) => {
     const details = (jornada.detallesPartidos || [])
@@ -142,6 +143,36 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
       totalPointsTeam2,
     };
   }), [jornadas, currentUser?.id]);
+
+  useEffect(() => {
+    let active = true;
+    const clubIds = [...new Set((jornadas || []).flatMap((journey) =>
+      (journey.detallesPartidos || []).flatMap((detail) =>
+        [detail.local_club_id, detail.visitor_club_id].filter(Boolean).map(String)
+      )
+    ))];
+    if (!clubIds.length) {
+      setClubLogosById({});
+      return () => { active = false; };
+    }
+    supabase.from("fefutin_clubs").select("id,logo_path").in("id", clubIds)
+      .then(({ data, error: queryError }) => {
+        if (!active) return;
+        if (queryError) {
+          console.warn("No se pudieron cargar los escudos de los clubes:", queryError.message);
+          setClubLogosById({});
+          return;
+        }
+        const logos = {};
+        (data || []).forEach((club) => {
+          if (club.logo_path) {
+            logos[String(club.id)] = supabase.storage.from("fefutin-clubs").getPublicUrl(club.logo_path).data.publicUrl;
+          }
+        });
+        setClubLogosById(logos);
+      });
+    return () => { active = false; };
+  }, [jornadas]);
 
   useEffect(() => {
     let active = true;
@@ -499,10 +530,24 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                     return (
                       <div key={detail.matchId} style={{ display: "grid", gap: ".4rem", padding: ".7rem", background: "#080b10", border: "1px solid #343a40", borderRadius: "8px" }}>
                         <strong style={{ color: "#f3a0ad", fontSize: ".72rem" }}>{detail.categoria}</strong>
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", gap: ".45rem", textAlign: "center" }}>
-                          <strong style={{ fontSize: ".78rem", overflowWrap: "anywhere" }}>{detail.team1 || "—"}</strong>
-                          <strong style={{ color: "#fff", whiteSpace: "nowrap" }}>{detail.score1 == null ? "—" : detail.score1} - {detail.score2 == null ? "—" : detail.score2}</strong>
-                          <strong style={{ fontSize: ".78rem", overflowWrap: "anywhere" }}>{detail.team2 || "—"}</strong>
+                        <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto minmax(0,1fr)", alignItems: "center", gap: ".45rem", textAlign: "center" }}>
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: ".4rem", minWidth: 0 }}>
+                            {clubLogosById[String(detail.local_club_id || "")] ? (
+                              <img src={clubLogosById[String(detail.local_club_id)]} alt="" loading="lazy" style={{ width: "30px", height: "30px", objectFit: "contain", borderRadius: "6px", background: "#fff", flexShrink: 0 }} />
+                            ) : (
+                              <span aria-hidden="true" style={{ width: "30px", height: "30px", display: "grid", placeItems: "center", borderRadius: "6px", background: "#242a32", flexShrink: 0 }}>⚽</span>
+                            )}
+                            <strong style={{ fontSize: ".78rem", overflowWrap: "anywhere", minWidth: 0 }}>{detail.team1 || "—"}</strong>
+                          </div>
+                          <strong style={{ color: "#fff", whiteSpace: "nowrap", fontSize: ".78rem" }}>{detail.score1 == null ? "—" : detail.score1} - {detail.score2 == null ? "—" : detail.score2}</strong>
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: ".4rem", minWidth: 0 }}>
+                            <strong style={{ fontSize: ".78rem", overflowWrap: "anywhere", minWidth: 0 }}>{detail.team2 || "—"}</strong>
+                            {clubLogosById[String(detail.visitor_club_id || "")] ? (
+                              <img src={clubLogosById[String(detail.visitor_club_id)]} alt="" loading="lazy" style={{ width: "30px", height: "30px", objectFit: "contain", borderRadius: "6px", background: "#fff", flexShrink: 0 }} />
+                            ) : (
+                              <span aria-hidden="true" style={{ width: "30px", height: "30px", display: "grid", placeItems: "center", borderRadius: "6px", background: "#242a32", flexShrink: 0 }}>⚽</span>
+                            )}
+                          </div>
                         </div>
                         <small style={{ color: "#bbb", textAlign: "center" }}>
                           {detail.resultadoCargado ? `${winner} · ${detail.team1}: ${points1} pts · ${detail.team2}: ${points2} pts` : "Resultado pendiente"}
