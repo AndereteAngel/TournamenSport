@@ -476,11 +476,9 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
             {jornada.details[0]?.visitor_club_logo_path && (
               <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(jornada.details[0].visitor_club_logo_path).data.publicUrl} alt="Escudo visitante" loading="lazy" style={{ position: "absolute", top: "10px", right: "10px", width: "25%", height: "25%", maxWidth: "120px", maxHeight: "120px", objectFit: "contain", opacity: 0.42, zIndex: 0, pointerEvents: "none" }} />
             )}
+            <div style={{ position: "absolute", top: "calc(10px + 25%)", left: "10px", width: "25%", maxWidth: "120px", textAlign: "center", color: "#fff", opacity: 0.42, zIndex: 0, pointerEvents: "none", fontSize: ".78rem", lineHeight: 1.15, fontWeight: 900, overflowWrap: "anywhere", textShadow: "0 1px 3px #000" }}>{jornada.details[0]?.team1 || "LOCAL"}</div>
+            <div style={{ position: "absolute", top: "calc(10px + 25%)", right: "10px", width: "25%", maxWidth: "120px", textAlign: "center", color: "#fff", opacity: 0.42, zIndex: 0, pointerEvents: "none", fontSize: ".78rem", lineHeight: 1.15, fontWeight: 900, overflowWrap: "anywhere", textShadow: "0 1px 3px #000" }}>{jornada.details[0]?.team2 || "VISITANTE"}</div>
             <div style={{ position: "relative", zIndex: 1 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".75rem", marginBottom: ".45rem" }}>
-              <strong style={{ flex: "1 1 0", minWidth: 0, textAlign: "left", fontSize: ".82rem", lineHeight: 1.2, overflowWrap: "anywhere", textShadow: "0 1px 4px #000" }}>{jornada.details[0]?.team1 || "LOCAL"}</strong>
-              <strong style={{ flex: "1 1 0", minWidth: 0, textAlign: "right", fontSize: ".82rem", lineHeight: 1.2, overflowWrap: "anywhere", textShadow: "0 1px 4px #000" }}>{jornada.details[0]?.team2 || "VISITANTE"}</strong>
-            </div>
             <div style={{ textAlign: "center", color: "#f3a0ad", fontWeight: 900, letterSpacing: ".06em" }}>
               JORNADA {jornada.journeyNumber} · {dateLabel}
             </div>
