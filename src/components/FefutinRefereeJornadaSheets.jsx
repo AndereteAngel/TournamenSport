@@ -474,7 +474,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
               <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(jornada.details[0].local_club_logo_path).data.publicUrl} alt="Escudo local" loading="lazy" style={{ position: "absolute", top: "10px", left: "10px", width: "25%", height: "25%", maxWidth: "120px", maxHeight: "120px", objectFit: "contain", opacity: 0.42, zIndex: 0, pointerEvents: "none" }} />
             )}
             {jornada.details[0]?.visitor_club_logo_path && (
-              <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(jornada.details[0].visitor_club_logo_path).data.publicUrl} alt="Escudo visitante" loading="lazy" style={{ position: "absolute", top: "10px", right: "10px", width: "38px", height: "38px", objectFit: "contain", borderRadius: "6px", background: "#fff" }} />
+              <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(jornada.details[0].visitor_club_logo_path).data.publicUrl} alt="Escudo visitante" loading="lazy" style={{ position: "absolute", top: "10px", right: "10px", width: "25%", height: "25%", maxWidth: "120px", maxHeight: "120px", objectFit: "contain", opacity: 0.42, zIndex: 0, pointerEvents: "none" }} />
             )}
             <div style={{ position: "relative", zIndex: 1 }}>
             <div style={{ textAlign: "center", color: "#f3a0ad", fontWeight: 900, letterSpacing: ".06em" }}>
