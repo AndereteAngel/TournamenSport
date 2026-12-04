@@ -157,10 +157,14 @@ export function Navbar({
             title={currentUser?.role === "referente" ? (referenteClub?.club_name || "Referente") : undefined}
             role={!currentUser || currentUser?.role === "visitante" ? "button" : undefined}
             tabIndex={!currentUser || currentUser?.role === "visitante" ? 0 : undefined}
-            onClick={!currentUser || currentUser?.role === "visitante" ? onGoRegistration : undefined}
+            onClick={!currentUser || currentUser?.role === "visitante" ? (event) => {
+              event.stopPropagation();
+              onGoRegistration?.();
+            } : undefined}
             onKeyDown={(event) => {
               if ((!currentUser || currentUser?.role === "visitante") && (event.key === "Enter" || event.key === " ")) {
                 event.preventDefault();
+                event.stopPropagation();
                 onGoRegistration?.();
               }
             }}
