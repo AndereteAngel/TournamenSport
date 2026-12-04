@@ -2589,6 +2589,15 @@ export function TournamenSportApp() {
 
   const isReferente = currentUser?.role === "referente";
   const isPublicVisitor = !currentUser || currentUser?.role === "visitante";
+
+  // Al iniciar o restaurar una sesión visitante, mostrar siempre el inicio público.
+  // La navegación posterior hacia torneos queda libre: el efecto depende del cambio de sesión.
+  useEffect(() => {
+    if (!authReady || currentUser?.role !== "visitante") return;
+    setActiveTournament(null);
+    setActiveView("home");
+    setEditingTournament(false);
+  }, [authReady, currentUser?.id, currentUser?.role]);
   const canAccessClubManagement =
     isAdmin || isDirectivo ||
     (isReferente && currentUser?.approvalStatus === "aprobado");
@@ -5148,6 +5157,7 @@ export function TournamenSportApp() {
           onGoMyCarnet={() => setActiveView("referee-carnets")}
           onGoCarnetDirectory={() => setActiveView("referee-carnet-directory")}
           onAdminClick={handleOpenAuth}
+          onGoRegistration={handleOpenAuth}
           onLogout={handleLogout}
         />
 
