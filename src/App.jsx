@@ -374,32 +374,57 @@ function RefereePreJornada({ onBack }) {
               return <>
                 <p style={{ fontSize: ".85rem", color: "#d1d5db" }}>
                   {assignment.referee
-                    ? "🔒 Jornada designada. Árbitro: " + assignment.referee.username
+                    ? "Árbitro actualmente designado: " + (assignment.referee.first_name || "") + " " + (assignment.referee.last_name || assignment.referee.username) + ". Podés cambiarlo mientras los partidos no estén cerrados."
                     : assignment.parcial
                       ? "La jornada tiene asignaciones incompletas. Elegí un árbitro para unificar todos los partidos."
-                      : "La asignación se aplicará a todos los partidos de todas las categorías de esta jornada."}
+                      : "Elegí entre todos los árbitros habilitados. La asignación se aplicará a todos los partidos de esta jornada."}
                 </p>
                 {arbitros.length ? (
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(135px,1fr))", gap: ".6rem" }}>
-                    {arbitros.map((referee) => <button key={referee.id} type="button"
-                      disabled={guardando || Boolean(assignment.refereeId)}
-                      onClick={() => designarJornada(referee.id)}
-                      style={{
-                        background: assignment.refereeId === referee.id ? "#b5122a" : "#fff",
-                        color: assignment.refereeId === referee.id ? "#fff" : "#171c27",
-                        border: "1px solid #b5122a",
-                        borderRadius: "9px",
-                        padding: ".85rem",
-                        fontWeight: 800,
-                        cursor: guardando || assignment.refereeId ? "not-allowed" : "pointer",
-                        opacity: guardando || assignment.refereeId ? .65 : 1,
-                      }}>
-                      {guardando ? "Guardando…" : assignment.refereeId === referee.id
-                        ? "🔒 Jornada designada · " + referee.username
-                        : referee.username}
-                    </button>)}
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))", gap: ".7rem" }}>
+                    {arbitros.map((referee) => {
+                      const ultimaJornada = jornadas
+                        .filter((item) => item.key !== jornada.key && item.partidos.some(
+                          (match) => String(match.referee_id || "") === String(referee.id)
+                        ))
+                        .sort((a, b) => String(b.scheduled_date || "").localeCompare(String(a.scheduled_date || "")))[0];
+                      const nombre = [referee.first_name, referee.last_name].filter(Boolean).join(" ") || referee.username;
+                      const ultimaFecha = ultimaJornada?.scheduled_date
+                        ? new Date(ultimaJornada.scheduled_date + "T12:00:00").toLocaleDateString("es-AR")
+                        : "";
+                      const seleccionado = String(assignment.refereeId) === String(referee.id);
+                      return <button key={referee.id} type="button"
+                        disabled={guardando}
+                        onClick={() => designarJornada(referee.id)}
+                        style={{
+                          background: seleccionado ? "#b5122a" : "#fff",
+                          color: seleccionado ? "#fff" : "#171c27",
+                          border: seleccionado ? "2px solid #fff" : "1px solid #b5122a",
+                          borderRadius: "10px",
+                          padding: ".85rem",
+                          textAlign: "left",
+                          fontWeight: 700,
+                          cursor: guardando ? "wait" : "pointer",
+                          opacity: guardando ? .65 : 1,
+                        }}>
+                        <strong style={{ display: "block", fontSize: ".95rem" }}>{nombre}</strong>
+                        <span style={{ display: "block", marginTop: ".3rem", fontSize: ".8rem" }}>
+                          Matrícula: {referee.referee_number || "—"}
+                        </span>
+                        <span style={{ display: "block", fontSize: ".8rem" }}>
+                          Localidad: {referee.locality || "No informada"}
+                        </span>
+                        <span style={{ display: "block", marginTop: ".35rem", fontSize: ".76rem", opacity: .85 }}>
+                          Última jornada: {ultimaJornada
+                            ? "N.º " + (ultimaJornada.journey_number ?? "—") + (ultimaFecha ? " · " + ultimaFecha : "") + " · " + ultimaJornada.rama + " · " + ultimaJornada.turno
+                            : "Sin jornadas dirigidas registradas"}
+                        </span>
+                        <span style={{ display: "block", marginTop: ".55rem", fontSize: ".78rem", fontWeight: 900 }}>
+                          {guardando ? "Guardando…" : seleccionado ? "✓ ÁRBITRO DESIGNADO" : "SELECCIONAR ÁRBITRO"}
+                        </span>
+                      </button>;
+                    })}
                   </div>
-                ) : <p>No hay árbitros aprobados y activos para designar.</p>}
+                ) : <p>No hay árbitros aprobados, activos y con carnet completo para designar.</p>}
               </>;
             })()}
             <div style={{ marginTop: "1rem", textAlign: "left" }}>
