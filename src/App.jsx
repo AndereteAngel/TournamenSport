@@ -2602,7 +2602,13 @@ export function TournamenSportApp() {
   // También cubre al visitante público sin sesión: una URL de retorno de pago
   // no debe dejarlo en una pantalla privada ni caer por defecto en Playoffs.
   useEffect(() => {
-    if (!authReady || !isPublicVisitor || activeTournament || activeView === "home") return;
+    if (
+      !authReady ||
+      !isPublicVisitor ||
+      activeTournament ||
+      activeView === "home" ||
+      activeView === "admin-login"
+    ) return;
     setActiveView("home");
   }, [authReady, isPublicVisitor, activeTournament, activeView]);
   const canAccessClubManagement =
