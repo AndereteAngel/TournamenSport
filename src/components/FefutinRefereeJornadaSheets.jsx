@@ -469,7 +469,13 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
           matchup.details.push(detail);
         });
         return (
-          <article key={jornada.key} style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: ".9rem", border: "1px solid #b5122a", borderRadius: "12px", background: "linear-gradient(145deg, #171c27, #090a0e)", color: "#fff" }}>
+          <article key={jornada.key} style={{ position: "relative", width: "100%", minWidth: 0, boxSizing: "border-box", padding: ".9rem", border: "1px solid #b5122a", borderRadius: "12px", background: "linear-gradient(145deg, #171c27, #090a0e)", color: "#fff" }}>
+            {jornada.details[0]?.local_club_logo_path && (
+              <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(jornada.details[0].local_club_logo_path).data.publicUrl} alt="Escudo local" loading="lazy" style={{ position: "absolute", top: "10px", left: "10px", width: "38px", height: "38px", objectFit: "contain", borderRadius: "6px", background: "#fff" }} />
+            )}
+            {jornada.details[0]?.visitor_club_logo_path && (
+              <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(jornada.details[0].visitor_club_logo_path).data.publicUrl} alt="Escudo visitante" loading="lazy" style={{ position: "absolute", top: "10px", right: "10px", width: "38px", height: "38px", objectFit: "contain", borderRadius: "6px", background: "#fff" }} />
+            )}
             <div style={{ textAlign: "center", color: "#f3a0ad", fontWeight: 900, letterSpacing: ".06em" }}>
               JORNADA {jornada.journeyNumber} · {dateLabel}
             </div>
@@ -483,32 +489,6 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
             </div>
             <div style={{ color: archived ? "#86efac" : jornada.legacyPendingReview ? "#fca5a5" : jornada.allClosed ? "#86efac" : "#fcd34d", textAlign: "center", fontSize: ".72rem", fontWeight: 900, marginBottom: ".7rem" }}>
               {archived ? "PLANILLA GENERAL ARCHIVADA" : jornada.legacyPendingReview ? "HAY PARTIDOS ANTIGUOS PENDIENTES DE REVISIÓN" : jornada.allClosed ? "TODOS LOS ENCUENTROS CERRADOS" : `${jornada.assignedMatches.length} PARTIDO(S) ASIGNADO(S) A VOS`}
-            </div>
-            <div style={{ display: "grid", gap: ".45rem", margin: ".65rem 0" }}>
-              {jornada.details.map((detail) => {
-                const localLogo = detail.local_club_logo_path
-                  ? supabase.storage.from("fefutin-clubs").getPublicUrl(detail.local_club_logo_path).data.publicUrl
-                  : "";
-                const visitorLogo = detail.visitor_club_logo_path
-                  ? supabase.storage.from("fefutin-clubs").getPublicUrl(detail.visitor_club_logo_path).data.publicUrl
-                  : "";
-                return (
-                  <div key={"card-" + detail.matchId} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto minmax(0,1fr)", alignItems: "center", gap: ".4rem", padding: ".5rem .35rem", borderRadius: "8px", background: "#080b10", border: "1px solid #343a40", color: "#fff" }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: ".35rem", minWidth: 0 }}>
-                      {localLogo ? <img src={localLogo} alt="" style={{ width: "34px", height: "34px", objectFit: "contain", borderRadius: "5px", background: "#fff", flexShrink: 0 }} /> : <span style={{ width: "34px", height: "34px", display: "grid", placeItems: "center", flexShrink: 0 }}>⚽</span>}
-                      <strong style={{ fontSize: ".76rem", overflowWrap: "anywhere", minWidth: 0 }}>{detail.team1 || "—"}</strong>
-                    </div>
-                    <div style={{ textAlign: "center", minWidth: "42px" }}>
-                      <strong style={{ color: "#f3a0ad", fontSize: ".7rem" }}>VS</strong>
-                      <div style={{ color: "#aaa", fontSize: ".62rem" }}>{detail.categoria}</div>
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: ".35rem", minWidth: 0 }}>
-                      <strong style={{ fontSize: ".76rem", overflowWrap: "anywhere", minWidth: 0 }}>{detail.team2 || "—"}</strong>
-                      {visitorLogo ? <img src={visitorLogo} alt="" style={{ width: "34px", height: "34px", objectFit: "contain", borderRadius: "5px", background: "#fff", flexShrink: 0 }} /> : <span style={{ width: "34px", height: "34px", display: "grid", placeItems: "center", flexShrink: 0 }}>⚽</span>}
-                    </div>
-                  </div>
-                );
-              })}
             </div>
             <button type="button" onClick={() => setExpandedKey(expanded ? "" : jornada.jornadaKey)} aria-expanded={expanded} style={{ width: "100%", padding: ".75rem", border: "1px solid #e05a70", borderRadius: "8px", background: expanded ? "#171c27" : "#b5122a", color: "#fff", fontWeight: 900, letterSpacing: ".05em" }}>
               {expanded ? "OCULTAR PLANILLAS ▲" : "PLANILLAS · VER ENCUENTROS ▼"}
