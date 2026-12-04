@@ -176,6 +176,8 @@ export const obtenerJornadasDeArbitro = (torneos, refereeId) => {
       team2,
       local_club_id: match?.local_club_id || null,
       visitor_club_id: match?.visitor_club_id || null,
+      local_club_logo_path: match?.local_club_logo_path || null,
+      visitor_club_logo_path: match?.visitor_club_logo_path || null,
       score1: resultadoCargado ? score1 : null,
       score2: resultadoCargado ? score2 : null,
       resultadoCargado,
