@@ -2600,6 +2600,16 @@ export function TournamenSportApp() {
   const isReferente = currentUser?.role === "referente";
   const isPublicVisitor = !currentUser || currentUser?.role === "visitante";
 
+  // El parámetro de retorno de Mercado Pago se consume una sola vez.
+  // La vista ya se inicializó con él; quitarlo evita que recargas futuras
+  // vuelvan a abrir Pagos y compras al ingresar como administrador.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("fefutin_payment")) return;
+    url.searchParams.delete("fefutin_payment");
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  }, []);
+
   // Al iniciar o restaurar una sesión visitante, mostrar siempre el inicio público.
   // La navegación posterior hacia torneos queda libre: el efecto depende del cambio de sesión.
   useEffect(() => {
