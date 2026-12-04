@@ -380,7 +380,15 @@ function RefereePreJornada({ onBack }) {
                       : "Elegí entre todos los árbitros habilitados. La asignación se aplicará a todos los partidos de esta jornada."}
                 </p>
                 {arbitros.length ? (
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))", gap: ".7rem" }}>
+                  <select
+                    value={assignment.refereeId}
+                    disabled={guardando}
+                    onChange={(event) => {
+                      if (event.target.value) designarJornada(event.target.value);
+                    }}
+                    style={{ ...selector, marginTop: ".35rem", minHeight: "44px", opacity: guardando ? .65 : 1 }}
+                  >
+                    <option value="">Seleccionar árbitro…</option>
                     {arbitros.map((referee) => {
                       const ultimaJornada = jornadas
                         .filter((item) => item.key !== jornada.key && item.partidos.some(
@@ -391,39 +399,16 @@ function RefereePreJornada({ onBack }) {
                       const ultimaFecha = ultimaJornada?.scheduled_date
                         ? new Date(ultimaJornada.scheduled_date + "T12:00:00").toLocaleDateString("es-AR")
                         : "";
-                      const seleccionado = String(assignment.refereeId) === String(referee.id);
-                      return <button key={referee.id} type="button"
-                        disabled={guardando}
-                        onClick={() => designarJornada(referee.id)}
-                        style={{
-                          background: seleccionado ? "#b5122a" : "#fff",
-                          color: seleccionado ? "#fff" : "#171c27",
-                          border: seleccionado ? "2px solid #fff" : "1px solid #b5122a",
-                          borderRadius: "10px",
-                          padding: ".85rem",
-                          textAlign: "left",
-                          fontWeight: 700,
-                          cursor: guardando ? "wait" : "pointer",
-                          opacity: guardando ? .65 : 1,
-                        }}>
-                        <strong style={{ display: "block", fontSize: ".95rem" }}>{nombre}</strong>
-                        <span style={{ display: "block", marginTop: ".3rem", fontSize: ".8rem" }}>
-                          Matrícula: {referee.referee_number || "—"}
-                        </span>
-                        <span style={{ display: "block", fontSize: ".8rem" }}>
-                          Localidad: {referee.locality || "No informada"}
-                        </span>
-                        <span style={{ display: "block", marginTop: ".35rem", fontSize: ".76rem", opacity: .85 }}>
-                          Última jornada: {ultimaJornada
-                            ? "N.º " + (ultimaJornada.journey_number ?? "—") + (ultimaFecha ? " · " + ultimaFecha : "") + " · " + ultimaJornada.rama + " · " + ultimaJornada.turno
-                            : "Sin jornadas dirigidas registradas"}
-                        </span>
-                        <span style={{ display: "block", marginTop: ".55rem", fontSize: ".78rem", fontWeight: 900 }}>
-                          {guardando ? "Guardando…" : seleccionado ? "✓ ÁRBITRO DESIGNADO" : "SELECCIONAR ÁRBITRO"}
-                        </span>
-                      </button>;
+                      const ultima = ultimaJornada
+                        ? "Jornada " + (ultimaJornada.journey_number ?? "—") + (ultimaFecha ? " · " + ultimaFecha : "")
+                        : "Sin jornadas dirigidas";
+                      return (
+                        <option key={referee.id} value={referee.id}>
+                          {nombre} | {referee.locality || "Localidad no informada"} | {ultima}
+                        </option>
+                      );
                     })}
-                  </div>
+                  </select>
                 ) : <p>No hay árbitros aprobados, activos y con carnet completo para designar.</p>}
               </>;
             })()}
