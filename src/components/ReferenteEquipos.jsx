@@ -48,6 +48,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
   const [clubProfile, setClubProfile] = useState(null);
   const [clubTournamentSummaries, setClubTournamentSummaries] = useState([]);
   const [loadingClubTournamentSummaries, setLoadingClubTournamentSummaries] = useState(false);
+  const [clubTournamentRefreshKey, setClubTournamentRefreshKey] = useState(0);
   const [selectedSection, setSelectedSection] = useState(null);
   const [tournamentSearch, setTournamentSearch] = useState("");
   const [tournamentCategory, setTournamentCategory] = useState("todas");
@@ -63,8 +64,33 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
   const loadParticipations = useCallback(async () => {
     setLoading(true);
     setError("");
-    const rpcName = mode === "torneos" ? "get_fefutin_my_turn_teams" : "get_fefutin_my_permanent_rosters";
-    const { data, error: loadError } = await supabase.rpc(rpcName);
+    if (mode === "torneos") {
+      setParticipations([]);
+      setRowsByParticipation({});
+      if (currentUser?.role === "referente" && currentUser?.clubId) {
+        const { data: profileClub, error: clubError } = await supabase
+          .from("fefutin_clubs")
+          .select("id, name, affiliate_number, headquarters_address, logo_path")
+          .eq("id", currentUser.clubId)
+          .maybeSingle();
+        if (clubError) {
+          console.warn("No se pudo cargar la ficha del club referente:", clubError);
+        } else if (profileClub) {
+          setClubProfile({
+            club_id: profileClub.id,
+            club_name: profileClub.name,
+            affiliate_number: profileClub.affiliate_number,
+            headquarters_address: profileClub.headquarters_address,
+            logo_path: profileClub.logo_path,
+          });
+          setSelectedClubId(profileClub.id);
+        }
+      }
+      setLoading(false);
+      return;
+    }
+
+    const { data, error: loadError } = await supabase.rpc("get_fefutin_my_permanent_rosters");
     if (loadError) {
       console.error("Error al cargar fichas FEFUTIN:", loadError);
       setError(loadError.message || "No se pudieron cargar las categorías de tu club.");
@@ -263,16 +289,10 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
       jersey_number: player.jersey_number || "",
       photo_path: player.photo_path || "",
     }));
-    const { error: saveError } = mode === "torneos"
-      ? await supabase.rpc("save_fefutin_team_roster", {
-          p_club_tournament_id: item.club_tournament_id,
-          p_players: payload,
-          p_submit: submit,
-        })
-      : await supabase.rpc("save_fefutin_permanent_roster", {
-          p_roster_id: item.club_tournament_id,
-          p_players: payload.map(({ jersey_number, ...player }) => player),
-        });
+    const { error: saveError } = await supabase.rpc("save_fefutin_permanent_roster", {
+      p_roster_id: item.club_tournament_id,
+      p_players: payload.map(({ jersey_number, ...player }) => player),
+    });
 
     if (saveError) {
       console.error("Error al guardar lista de buena fe:", saveError);
@@ -281,9 +301,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
       return;
     }
 
-    setNotice(mode === "torneos"
-      ? (submit ? `Lista de ${getParticipationLabel(item)} presentada correctamente.` : `Borrador de ${getParticipationLabel(item)} guardado.`)
-      : `Plantel permanente de ${item.category_label} guardado correctamente.`);
+    setNotice(`Plantel permanente de ${item.category_label} guardado correctamente.`);
     await loadParticipations();
     setSavingId(null);
   };
@@ -324,7 +342,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
   useEffect(() => {
     let cancelled = false;
     const loadClubTournamentSummaries = async () => {
-      if (mode !== "equipos" || selectedSection !== "torneos" || !activeClubId) {
+      if (!activeClubId || (mode !== "torneos" && !(mode === "equipos" && selectedSection === "torneos"))) {
         setClubTournamentSummaries([]);
         setLoadingClubTournamentSummaries(false);
         return;
@@ -381,7 +399,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
 
     loadClubTournamentSummaries();
     return () => { cancelled = true; };
-  }, [mode, selectedSection, activeClubId]);
+  }, [mode, selectedSection, activeClubId, clubTournamentRefreshKey]);
   const club = selectedClub || participations[0] || clubProfile;
   const visibleParticipations = mode === "equipos" && activeClubId
     ? participations.filter((item) => item.club_id === activeClubId)
@@ -475,14 +493,70 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
 
         {loading ? (
           <p style={{ color: "#ddd", textAlign: "center", padding: "2rem" }}>Cargando clubes y categorías...</p>
-        ) : participations.length === 0 && !(mode === "equipos" && selectedSection === "torneos") && !(mode === "equipos" && selectedSection === "listas" && currentUser?.role === "referente" && ["menu", "inscripcion", "registrados"].includes(rosterView)) ? (
+        ) : mode !== "torneos" && participations.length === 0 && !(mode === "equipos" && selectedSection === "torneos") && !(mode === "equipos" && selectedSection === "listas" && currentUser?.role === "referente" && ["menu", "inscripcion", "registrados"].includes(rosterView)) ? (
           <div style={{ border: "1px dashed #555", borderRadius: "10px", padding: "1.5rem", textAlign: "center", color: "#ddd", marginTop: "1rem" }}>
             <strong>No hay categorías registradas todavía.</strong>
             <p style={{ color: "#aaa", marginBottom: 0 }}>Podés crear las categorías permanentes desde LISTAS DE BUENA FE. No necesitás estar inscripto en un torneo.</p>
           </div>
         ) : (
           <>
-            {mode === "equipos" && !activeClubId && !isRosterMenuScreen ? (
+            {mode === "torneos" ? (
+              <section style={{ display: "grid", gap: ".85rem", width: "100%", marginTop: "1.25rem" }}>
+                {club ? (
+                  <div style={{ display: "flex", alignItems: "center", gap: ".8rem", padding: ".85rem", border: "1px solid #444", borderRadius: "10px", background: "#171c27" }}>
+                    {club.logo_path && <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(club.logo_path).data.publicUrl} alt={`Escudo de ${club.club_name}`} style={{ width: "58px", height: "58px", objectFit: "contain", borderRadius: "8px", background: "#fff" }} />}
+                    <div style={{ minWidth: 0 }}>
+                      <strong style={{ color: "#fff", display: "block" }}>{club.club_name || "Mi club"}</strong>
+                      <span style={{ color: "#ccc", fontSize: ".78rem" }}>Categorías habilitadas en torneos FEFUTIN</span>
+                    </div>
+                  </div>
+                ) : null}
+                {loadingClubTournamentSummaries ? (
+                  <p style={{ color: "#ddd", textAlign: "center", padding: "1.5rem" }}>Cargando torneos y categorías habilitadas...</p>
+                ) : error ? (
+                  <p role="alert" style={{ color: "#fecaca", background: "#2b1116", border: "1px solid #ff0000", borderRadius: "8px", padding: ".85rem" }}>No se pudieron consultar las habilitaciones. El mensaje no significa que tu club no tenga categorías.</p>
+                ) : clubTournamentSummaries.length === 0 ? (
+                  <div style={{ border: "1px dashed #666", borderRadius: "10px", padding: "1.4rem 1rem", textAlign: "center", background: "#111" }}>
+                    <strong style={{ color: "#fff" }}>Tu club todavía no tiene categorías aprobadas en torneos</strong>
+                    <p style={{ color: "#bbb", margin: ".45rem 0 0", fontSize: ".84rem" }}>Cuando se apruebe su participación en una categoría y turno, aparecerá en esta sección. Las listas permanentes se administran desde LISTAS DE BUENA FE.</p>
+                  </div>
+                ) : (
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,250px),1fr))", gap: ".85rem" }}>
+                    {clubTournamentSummaries.map((item, index) => (
+                      <article key={`${item.tournament_id}-${item.branch_name}-${item.turno}-${index}`} style={{ minWidth: 0, border: "1px solid #ff0000", borderRadius: "12px", padding: "1rem", background: "linear-gradient(145deg,#202633 0%,#111 70%)", boxShadow: "0 5px 16px rgba(0,0,0,.2)" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: ".5rem" }}>
+                          <span style={{ color: "#ffb3bf", fontSize: ".68rem", fontWeight: 900, letterSpacing: ".08em" }}>TORNEO FEFUTIN</span>
+                          <span style={{ color: "#86efac", border: "1px solid #39734d", borderRadius: "20px", padding: ".2rem .45rem", fontSize: ".62rem", fontWeight: 900, whiteSpace: "nowrap" }}>HABILITADO</span>
+                        </div>
+                        <h3 style={{ color: "#fff", fontSize: "1.05rem", lineHeight: 1.25, margin: ".65rem 0" }}>{item.tournament_title}</h3>
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".5rem", marginBottom: ".8rem" }}>
+                          <div style={{ background: "#090d15", borderRadius: "8px", padding: ".55rem" }}>
+                            <span style={{ display: "block", color: "#aaa", fontSize: ".62rem", fontWeight: 800 }}>RAMA</span>
+                            <strong style={{ color: "#fff", fontSize: ".8rem" }}>{item.branch_name}</strong>
+                          </div>
+                          <div style={{ background: "#090d15", borderRadius: "8px", padding: ".55rem" }}>
+                            <span style={{ display: "block", color: "#aaa", fontSize: ".62rem", fontWeight: 800 }}>TURNO</span>
+                            <strong style={{ color: "#fff", fontSize: ".8rem" }}>{item.turno}</strong>
+                          </div>
+                        </div>
+                        <div style={{ borderTop: "1px solid #444", paddingTop: ".7rem" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", gap: ".5rem", alignItems: "center", marginBottom: ".45rem" }}>
+                            <strong style={{ color: "#ffb3bf", fontSize: ".72rem" }}>CATEGORÍAS HABILITADAS</strong>
+                            <span style={{ color: "#fff", background: "#ff0000", borderRadius: "20px", padding: ".15rem .45rem", fontSize: ".68rem", fontWeight: 900 }}>{item.categories.length}</span>
+                          </div>
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: ".4rem" }}>
+                            {item.categories.map((category) => <span key={category} style={{ color: "#fff", background: "#303744", border: "1px solid #505969", borderRadius: "7px", padding: ".35rem .5rem", fontSize: ".75rem", fontWeight: 700 }}>{category}</span>)}
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+                <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                  <button type="button" onClick={() => setClubTournamentRefreshKey((value) => value + 1)} disabled={loadingClubTournamentSummaries} style={buttonStyle}>↻ Actualizar</button>
+                </div>
+              </section>
+            ) : mode === "equipos" && !activeClubId && !isRosterMenuScreen ? (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(112px, 1fr))", gap: ".85rem", marginTop: "1.25rem" }}>
                 {clubs.map((item) => {
                   const logoUrl = item.logo_path ? supabase.storage.from("fefutin-clubs").getPublicUrl(item.logo_path).data.publicUrl : "";
