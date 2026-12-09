@@ -108,6 +108,7 @@ function RefereePreJornada({ onBack }) {
   const [jornadaKey, setJornadaKey] = useState("");
   const [mensaje, setMensaje] = useState("");
   const [guardando, setGuardando] = useState(false);
+  const [fechaJornada, setFechaJornada] = useState("");
 
   useEffect(() => {
     let activo = true;
@@ -222,6 +223,10 @@ function RefereePreJornada({ onBack }) {
   );
   const jornada = jornadasFiltradas.find((item) => item.key === jornadaKey) || null;
 
+  useEffect(() => {
+    setFechaJornada(jornada?.scheduled_date || "");
+  }, [jornada?.key, jornada?.scheduled_date]);
+
   const obtenerEstadoDesignacion = (item) => {
     const ids = [...new Set(item.partidos.map((match) => String(match.referee_id || "").trim()))];
     if (ids.length === 1 && ids[0]) {
@@ -261,6 +266,42 @@ function RefereePreJornada({ onBack }) {
       );
     } catch (error) {
       setMensaje("No se pudo completar la designación de la jornada: " + String(error?.message || error));
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const guardarFechaJornada = async () => {
+    if (!jornada || guardando || !fechaJornada) return;
+    setGuardando(true);
+    setMensaje("");
+    try {
+      const { data, error } = await supabase.rpc("set_fefutin_turn_journey_date", {
+        p_turn_journey_id: jornada.turn_journey_id,
+        p_scheduled_date: fechaJornada,
+      });
+      if (error) throw error;
+
+      setJornadas((current) => current.map((item) =>
+        item.key === jornada.key
+          ? {
+              ...item,
+              scheduled_date: fechaJornada,
+              partidos: item.partidos.map((match) => ({
+                ...match,
+                scheduled_date: fechaJornada,
+                match_date: fechaJornada,
+              })),
+            }
+          : item
+      ));
+      setMensaje(
+        "Fecha de competencia guardada para toda la jornada: " +
+        Number(data || jornada.partidos.length) + " partido(s) en " +
+        jornada.categorias.length + " categoría(s)."
+      );
+    } catch (error) {
+      setMensaje("No se pudo guardar la fecha de competencia: " + String(error?.message || error));
     } finally {
       setGuardando(false);
     }
@@ -369,6 +410,40 @@ function RefereePreJornada({ onBack }) {
                 ? new Date(jornada.scheduled_date + "T12:00:00").toLocaleDateString("es-AR")
                 : "Fecha pendiente"} · {jornada.partidos.length} partidos
             </p>
+            <div style={{ margin: "1rem auto 1.2rem", maxWidth: "360px", textAlign: "left" }}>
+              <label style={{ display: "block", fontWeight: 800 }}>
+                FECHA DE COMPETENCIA
+                <input
+                  type="date"
+                  value={fechaJornada}
+                  disabled={guardando}
+                  onChange={(event) => setFechaJornada(event.target.value)}
+                  style={{ ...selector, minHeight: "44px", maxWidth: "100%", boxSizing: "border-box" }}
+                />
+              </label>
+              <button
+                type="button"
+                disabled={guardando || !fechaJornada || fechaJornada === jornada.scheduled_date}
+                onClick={guardarFechaJornada}
+                style={{
+                  marginTop: ".55rem",
+                  width: "100%",
+                  minHeight: "42px",
+                  border: 0,
+                  borderRadius: "9px",
+                  background: "#ff0000",
+                  color: "#fff",
+                  fontWeight: 800,
+                  opacity: guardando || !fechaJornada || fechaJornada === jornada.scheduled_date ? .55 : 1,
+                  cursor: guardando || !fechaJornada || fechaJornada === jornada.scheduled_date ? "not-allowed" : "pointer",
+                }}
+              >
+                {guardando ? "GUARDANDO…" : "GUARDAR FECHA"}
+              </button>
+              <small style={{ display: "block", color: "#d1d5db", marginTop: ".45rem" }}>
+                La fecha se aplica a todos los partidos y categorías de esta jornada, sin cambiar el día configurado del torneo ni su número.
+              </small>
+            </div>
             <h4 style={{ margin: "0 0 .5rem" }}>DESIGNAR ÁRBITRO PARA TODA LA JORNADA</h4>
             {(() => {
               const assignment = obtenerEstadoDesignacion(jornada);
