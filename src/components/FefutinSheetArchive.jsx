@@ -288,10 +288,6 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
 
     if (photo.document_type === "category") return String(photo.match_sheet_id) === String(sheet.id);
 
-    if (photo.turn_journey_id || sheet.turn_journey_id) {
-      return Boolean(photo.turn_journey_id && sheet.turn_journey_id) &&
-        String(photo.turn_journey_id) === String(sheet.turn_journey_id);
-    }
     if (photo.turn_id && sheet.turn_id && String(photo.turn_id) !== String(sheet.turn_id)) return false;
     const photoJornada = String(photo.jornada_label || "").trim().toLocaleLowerCase("es");
     const sheetJornada = String(sheet.jornada || "").trim().toLocaleLowerCase("es");
@@ -317,6 +313,10 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
   }) : [];
 
   const photosForSheet = (sheet) => filteredPhotos.filter((photo) => isPhotoForSheet(photo, sheet));
+  const photosForJourney = (sheet) => filteredPhotos.filter((photo) =>
+    photo.document_type === "general" && photo.turn_journey_id && sheet.turn_journey_id &&
+    String(photo.turn_journey_id) === String(sheet.turn_journey_id)
+  );
 
   return (
     <main className="tc-form-screen" style={{ width: "100%", maxWidth: "100%", minWidth: 0, minHeight: "70vh", padding: "0", color: "#fff", boxSizing: "border-box" }}>
@@ -420,8 +420,15 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                               <div key={club}>
                                 <strong style={{ color: "#ff0000", fontSize: ".78rem" }}>{club}</strong>
                                 {players.filter((player) => String(player.club || "").trim().toLocaleLowerCase("es") === String(club || "").trim().toLocaleLowerCase("es")).map((player) => (
-                                  <div key={player.id} style={{ display: "flex", justifyContent: "space-between", gap: ".4rem", padding: ".25rem 0", borderBottom: "1px solid #333", color: "#eee", fontSize: ".76rem" }}>
-                                    <span>{player.apellido} {player.nombre}</span><strong>{Number(player.goles || 0)} gol(es)</strong>
+                                  <div key={player.id} style={{ padding: ".35rem 0", borderBottom: "1px solid #333", color: "#eee", fontSize: ".76rem" }}>
+                                    <div style={{ display: "flex", justifyContent: "space-between", gap: ".4rem" }}>
+                                      <span>#{player.numero_camiseta || "—"} · {player.apellido} {player.nombre}{player.es_capitan ? " · CAPITÁN" : ""}</span>
+                                      <strong>{Number(player.goles || 0)} gol(es)</strong>
+                                    </div>
+                                    <small style={{ display: "block", color: "#aaa", marginTop: ".15rem" }}>
+                                      {player.estado_habilitacion || "Estado sin registrar"} · Amarillas: {Number(player.tarjetas_amarillas || 0)} · Rojas: {Number(player.tarjetas_rojas || 0)}
+                                      {player.observaciones ? " · " + player.observaciones : ""}
+                                    </small>
                                   </div>
                                 ))}
                               </div>
@@ -464,9 +471,23 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                       ))}
                     </div>
                     <small style={{ display: "block", color: "#bbb", textAlign: "right", marginTop: ".5rem" }}>Cerrada el {formatDate(String(sheet.closed_at || sheet.jornada_date).slice(0, 10))}</small>
+                    {photosForJourney(sheet).length > 0 ? (
+                      <div style={{ display: "grid", gap: ".45rem", marginTop: ".75rem", paddingTop: ".65rem", borderTop: "1px solid #444" }}>
+                        <strong style={{ color: "#ff0000", fontSize: ".78rem" }}>PLANILLA FÍSICA GENERAL</strong>
+                        {photosForJourney(sheet).map((photo) => (
+                          <a key={photo.id} href={photo.signedUrl || undefined} target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", gap: ".65rem", color: "#fff", textDecoration: "none" }}>
+                            {photo.signedUrl && <img src={photo.signedUrl} alt="Planilla general firmada" style={{ width: "88px", height: "64px", objectFit: "cover", borderRadius: "6px" }} />}
+                            <span style={{ fontSize: ".76rem" }}>{photo.original_filename || "Abrir foto de planilla general"} · {formatDate(photo.jornada_date)} · {photo.referee_name || "Árbitro"}</span>
+                          </a>
+                        ))}
+                      </div>
+                    ) : <p style={{ color: "#aaa", fontSize: ".76rem", margin: ".6rem 0 0" }}>Foto física general pendiente de carga.</p>}
                   </article>
                 ))}
-                {filteredPhotos.filter((photo) => !sheets.some((sheet) => isPhotoForSheet(photo, sheet))).map((photo) => (
+                {filteredPhotos.filter((photo) =>
+                  !sheets.some((sheet) => isPhotoForSheet(photo, sheet)) &&
+                  !filteredJornadaSheets.some((sheet) => photosForJourney(sheet).some((item) => item.id === photo.id))
+                ).map((photo) => (
                   <article key={`photo-${photo.id}`} style={{ border: "1px solid #555", borderRadius: "10px", background: "#171c27", padding: ".85rem" }}>
                     <strong style={{ color: "#fff" }}>{getTournamentTitle(photo.tournament_id)} · {photo.jornada_label || "Jornada"}</strong>
                     <small style={{ display: "block", color: "#bbb", margin: ".25rem 0 .6rem" }}>{formatDate(photo.jornada_date)} · {photo.referee_name || "Árbitro sin identificar"}</small>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../supabaseClient";
 const normalizeTeamName = (value) => String(value || "").trim().toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -68,6 +68,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
   const [uploadingPhotoKey, setUploadingPhotoKey] = useState("");
   const [turnStandingsById, setTurnStandingsById] = useState({});
   const [turnStandingsErrors, setTurnStandingsErrors] = useState({});
+  const autoArchiveAttempted = useRef(new Set());
 
   const planillas = useMemo(() => (jornadas || []).map((jornada) => {
     const details = (jornada.detallesPartidos || [])
@@ -320,7 +321,10 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
           match_sheet_id: target.match_sheet_id,
           categoria: target.categoria,
         });
-        if (insertError) throw insertError;
+        if (insertError) {
+          await supabase.storage.from("fefutin-jornada-photos").remove([storagePath]);
+          throw insertError;
+        }
       }
 
       setPhotoBatch((current) => ({
@@ -329,12 +333,11 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
         files: [],
         assignments: {},
       }));
-      setMessage("Todas las fotos quedaron archivadas. Cerrando la jornada...");
-      await archiveJornada(jornada);
+      setMessage("Las fotos físicas quedaron archivadas. El resultado y el resumen digital ya están cerrados; las fotos son solo respaldo documental.");
     } catch (err) {
-      setError("La carga se detuvo para evitar cerrar una jornada incompleta: " +
+      setError("No se pudo completar la carga de fotos físicas: " +
         (err.message || "Error al guardar una foto.") +
-        " Si algunas fotos ya se guardaron, volvé a preparar la carga: el sistema las reconocerá y pedirá solo las faltantes.");
+        " Las fotos que ya se guardaron se conservan; volvé a preparar la carga para continuar con las faltantes.");
     } finally {
       setUploadingPhotoKey("");
     }
@@ -430,6 +433,18 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
     setSavedKeys((previous) => new Set([...previous, jornada.jornadaKey]));
     setMessage("Planilla general de la jornada cerrada y guardada en el archivo institucional.");
   };
+
+  useEffect(() => {
+    if (!archiveLoaded || !currentUser?.id || savingKey) return;
+    const ready = planillas.find((jornada) =>
+      jornada.allClosed && jornada.assignedMatches.length > 0 &&
+      !savedKeys.has(jornada.jornadaKey) &&
+      !autoArchiveAttempted.current.has(jornada.jornadaKey)
+    );
+    if (!ready) return;
+    autoArchiveAttempted.current.add(ready.jornadaKey);
+    archiveJornada(ready);
+  }, [archiveLoaded, currentUser?.id, planillas, savedKeys, savingKey]);
 
   if (!planillas.length) {
     return <section style={{ margin: "1rem 0", padding: "1rem", border: "1px solid #555", borderRadius: "10px", color: "#ddd" }}>
@@ -634,12 +649,20 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                   </div>
                 )}
 
-                {!archived && (
+                {jornada.allClosed && (
                   <section style={{ display: "grid", gap: ".6rem", padding: ".8rem", background: "#080b10", border: "1px solid #ff0000", borderRadius: "9px" }}>
-                    <strong style={{ color: "#ff0000", textAlign: "center", fontSize: ".78rem" }}>CIERRE INSTITUCIONAL · FOTOS DE LA JORNADA</strong>
+                    <strong style={{ color: "#ff0000", textAlign: "center", fontSize: ".78rem" }}>RESPALDO DOCUMENTAL · FOTOS FÍSICAS</strong>
                     <p style={{ margin: 0, color: "#ccc", fontSize: ".72rem", textAlign: "center" }}>
-                      Seleccioná juntas las fotos de cada planilla local y visitante, más la planilla general. Cada foto se vincula con su documento digital.
+                      El cierre digital ya actualizó los resultados y las tablas. Podés enviar ahora o más tarde las fotos físicas; no modifican los datos deportivos.
                     </p>
+                    {!archived ? (
+                      <button type="button" disabled={Boolean(savingKey)} onClick={() => archiveJornada(jornada)}
+                        style={{ width: "100%", padding: ".65rem", border: "1px solid #687386", borderRadius: "8px", background: "#242a32", color: "#fff", fontWeight: 900 }}>
+                        {savingKey === jornada.jornadaKey ? "ARCHIVANDO..." : "ARCHIVAR RESUMEN DIGITAL"}
+                      </button>
+                    ) : (
+                      <small style={{ color: "#86efac", textAlign: "center", fontWeight: 800 }}>RESUMEN DIGITAL ARCHIVADO PARA POST-JORNADA</small>
+                    )}
                     {photoBatch.jornadaKey !== jornada.jornadaKey ? (
                       <button type="button" disabled={!jornada.allClosed || !jornada.assignedMatches.length || preparingPhotoKey === jornada.jornadaKey}
                         onClick={() => preparePhotoBatch(jornada)}
@@ -681,13 +704,13 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                           </>
                         )}
                         <button type="button"
-                          disabled={Boolean(uploadingPhotoKey || savingKey) || (photoBatch.targets.some((target) => !target.uploaded) && photoBatch.targets.filter((target) => !target.uploaded).some((target) => photoBatch.assignments[target.key] == null || photoBatch.assignments[target.key] === ""))}
-                          onClick={() => photoBatch.targets.some((target) => !target.uploaded)
-                            ? uploadPhotoBatchAndClose(jornada)
-                            : archiveJornada(jornada)}
+                          disabled={Boolean(uploadingPhotoKey || savingKey) ||
+                            !photoBatch.targets.some((target) => !target.uploaded) ||
+                            photoBatch.targets.filter((target) => !target.uploaded).some((target) => photoBatch.assignments[target.key] == null || photoBatch.assignments[target.key] === "")}
+                          onClick={() => uploadPhotoBatchAndClose(jornada)}
                           style={{ width: "100%", padding: ".7rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
                           {uploadingPhotoKey === jornada.jornadaKey ? "SUBIENDO FOTOS..." :
-                            photoBatch.targets.some((target) => !target.uploaded) ? "SUBIR FOTOS Y CERRAR JORNADA" : "CERRAR JORNADA Y ARCHIVAR PLANILLA"}
+                            photoBatch.targets.some((target) => !target.uploaded) ? "SUBIR FOTOS FÍSICAS" : "FOTOS FÍSICAS ARCHIVADAS"}
                         </button>
                       </>
                     )}
