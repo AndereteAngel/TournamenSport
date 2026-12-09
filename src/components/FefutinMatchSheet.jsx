@@ -327,7 +327,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
   };
 
   const save = async () => {
-    if (!supabase || saving || match?.referee_closed) return false;
+    if (!supabase || !isReferee || saving || match?.referee_closed) return false;
     setSaving(true);
     setError("");
     setNotice("");
@@ -454,7 +454,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
       <td className="fefutin-player-name">
         <strong>{player.apellido}, {player.nombre}</strong>
         <small>{player.carnet_number || "Sin carnet"}</small>
-        <label className="fefutin-captain"><input type="checkbox" checked={Boolean(player.es_capitan)} disabled={Boolean(match?.referee_closed)} onChange={(event) => updatePlayer(side, player.player_id, "es_capitan", event.target.checked)} /> Capitán</label>
+        <label className="fefutin-captain"><input type="checkbox" checked={Boolean(player.es_capitan)} disabled={!isReferee || Boolean(match?.referee_closed)} onChange={(event) => updatePlayer(side, player.player_id, "es_capitan", event.target.checked)} /> Capitán</label>
       </td>
       <td className="fefutin-status" style={{ color:statusColor }}>{player.estado_habilitacion === "HABILITADO" ? "HABIL." : player.estado_habilitacion === "NO HABILITADO" ? "NO HABIL." : "PEND. VERIF."}</td>
       {isReferee ? <>
@@ -767,7 +767,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
             {[
               ["jornada","Jornada"],["sede","Sede / cancha"],["fecha_partido","Fecha del partido"],["arbitro_designado","Árbitro designado"],
             ].map(([field,label]) => <label key={field}>{label}
-              <input type={field==="fecha_partido"?"date":"text"} value={metadata[field]} disabled={field==="fecha_partido" || Boolean(match?.referee_closed)} readOnly={field==="fecha_partido"} onChange={(event)=>setMetadata((current)=>({...current,[field]:event.target.value}))}/>
+              <input type={field==="fecha_partido"?"date":"text"} value={metadata[field]} disabled={!isReferee || field==="fecha_partido" || Boolean(match?.referee_closed)} readOnly={field==="fecha_partido"} onChange={(event)=>setMetadata((current)=>({...current,[field]:event.target.value}))}/>
             </label>)}
           </div>
           <div className="fefutin-sheet-signatures">
@@ -803,13 +803,13 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
             <span>{visitorName}</span>
           </div>}
           <label className="fefutin-observations">OBSERVACIONES
-            <textarea value={metadata.observaciones} disabled={Boolean(match?.referee_closed)} onChange={(event)=>setMetadata((current)=>({...current,observaciones:event.target.value}))}/>
+            <textarea value={metadata.observaciones} disabled={!isReferee || Boolean(match?.referee_closed)} onChange={(event)=>setMetadata((current)=>({...current,observaciones:event.target.value}))}/>
           </label>
           {notice&&<p className="fefutin-no-print" style={{color:"#166534",fontWeight:700}}>{notice}</p>}
           {error&&<p className="fefutin-no-print" style={{color:"#ff0000"}}>{error}</p>}
           <div className="fefutin-sheet-actions fefutin-no-print">
             <button type="button" onClick={onClose} style={{background:"#ff0000",color:"#fff",borderColor:"#ff0000"}}>CERRAR</button>
-            {!match?.referee_closed && <button type="button" onClick={save} disabled={saving || closingMatch} style={{background:"#ff0000",color:"#fff",borderColor:"#ff0000"}}>{saving?"Guardando...":"GUARDAR PLANILLA"}</button>}
+            {isReferee && !match?.referee_closed && <button type="button" onClick={save} disabled={saving || closingMatch} style={{background:"#ff0000",color:"#fff",borderColor:"#ff0000"}}>{saving?"Guardando...":"GUARDAR PLANILLA"}</button>}
             {isReferee && !match?.referee_closed && <button type="button" onClick={closeMatch} disabled={saving || closingMatch} style={{background:"#166534",color:"#fff",borderColor:"#166534"}}>{closingMatch?"CERRANDO...":"CERRAR PARTIDO"}</button>}
             {match?.referee_closed && <strong style={{color:"#166534",alignSelf:"center"}}>✓ PARTIDO CERRADO · SOLO LECTURA</strong>}
             <button type="button" onClick={()=>window.print()} style={{background:"#ff0000",color:"#fff",borderColor:"#ff0000"}}>IMPRIMIR / GUARDAR PDF</button>

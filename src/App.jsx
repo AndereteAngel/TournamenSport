@@ -4524,7 +4524,7 @@ export function TournamenSportApp() {
   };
 
   const handleCloseMatch = async ({ phase, groupIndex, roundIndex, matchId, normalizedMatchId }) => {
-    if ((!isArbitro && !isAdmin && !isDirectivo) || !activeTournament?.id) {
+    if (!isArbitro || !activeTournament?.id) {
       showNotice("No tenés permisos para cerrar partidos.");
       return false;
     }

@@ -29,7 +29,7 @@ const makeStandings = (sheets, selectedCategory, clubEntries) => {
   sheets.forEach((sheet) => {
     (Array.isArray(sheet.detalles) ? sheet.detalles : []).forEach((detail, index) => {
       if (selectedCategory && normalize(String(detail?.categoria || "")) !== normalize(selectedCategory)) return;
-      if (detail?.score1 == null || detail?.score2 == null) return;
+      if (!detail?.referee_closed || detail?.score1 == null || detail?.score2 == null) return;
       const matchKey = String(sheet.jornada_key || sheet.id) + "::" + String(detail.id || detail.clave || index);
       if (processed.has(matchKey)) return;
       processed.add(matchKey);
@@ -81,7 +81,7 @@ const getArchivedMatches = (sheets, selectedCategory) => {
       const key = String(sheet.jornada_key || sheet.id) + "::" + String(detail?.id || detail?.clave || index);
       if (processed.has(key)) return;
       processed.add(key);
-      const played = detail?.score1 != null && detail?.score2 != null &&
+      const played = Boolean(detail?.referee_closed) && detail?.score1 != null && detail?.score2 != null &&
         Number.isFinite(Number(detail.score1)) && Number.isFinite(Number(detail.score2));
       matches.push({
         key,
