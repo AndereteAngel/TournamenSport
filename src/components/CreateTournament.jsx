@@ -3,12 +3,12 @@ import { TCIcon } from "./TCIcon";
 import { supabase } from "../supabaseClient";
 import { TournamentNotice, useTournamentNotice } from "./TournamentNotice";
 
-const TOURNAMENT_BRANCHES = ["Baby fútbol", "Femenino", "Sénior", "Futsal"];
+const TOURNAMENT_BRANCHES = ["Baby fútbol", "Sénior", "Futsal", "Femenino"];
 const CATEGORY_OPTIONS = {
-  "Baby fútbol": ["Cat. 2014", "Cat. 2015", "Cat. 2016", "Cat. 2017", "Cat. 2018", "Cat. 2019", "Cat. 2020", "Cat. 2021"],
-  Femenino: ["+30", "Libre"],
-  "Sénior": ["+30", "Libre"],
-  Futsal: ["U15", "U17", "Primera"],
+  "Baby fútbol": ["Cat. 2013", "Cat. 2014", "Cat. 2015", "Cat. 2016", "Cat. 2017", "Cat. 2018", "Cat. 2019", "Cat. 2020/21"],
+  "Sénior": ["+30", "+35", "+40", "+45"],
+  Futsal: ["Primera", "Reserva", "3ra", "4ta", "5ta", "6ta", "7ma", "8va", "9na"],
+  Femenino: ["Primera", "Reserva", "Sub 15", "Sub 18", "Libre", "Reinas +30"],
 };
 const normalizeDivision = (value) => ({
   Infantil: "Baby fútbol",

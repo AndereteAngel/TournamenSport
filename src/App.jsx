@@ -3688,7 +3688,7 @@ export function TournamenSportApp() {
         categories: [
           ...new Set(
             (Array.isArray(branch.categories) ? branch.categories : [])
-              .map((category) => String(category || "").replace(/^Cat\.\s*/i, "").trim())
+              .map((category) => String(category || "").trim())
               .filter(Boolean)
           ),
         ],
