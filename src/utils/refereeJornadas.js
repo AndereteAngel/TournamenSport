@@ -37,10 +37,13 @@ const normalizarRama = (valor) => {
 
 const obtenerTurno = (tournament) => {
   const explicit = String(tournament?.fefutin_turno || "").trim();
-  if (explicit === "Semanal" || explicit === "Fin de semana") return explicit;
+  const days = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo", "entre semana", "fin de semana"];
+  if (days.includes(explicit.toLocaleLowerCase("es"))) return explicit.toLocaleLowerCase("es");
+  if (explicit.toLocaleLowerCase("es") === "semanal") return "entre semana";
   const parts = String(tournament?.game || "").split("·").map((part) => part.trim().toLocaleLowerCase("es"));
-  if (parts.some((part) => /fin de semana/.test(part))) return "Fin de semana";
-  if (parts.some((part) => /^semanal$/.test(part))) return "Semanal";
+  const storedDay = parts.find((part) => days.includes(part));
+  if (storedDay) return storedDay;
+  if (parts.some((part) => /^semanal$/.test(part))) return "entre semana";
   return null;
 };
 
@@ -70,7 +73,7 @@ export const obtenerJornadasDeArbitro = (torneos, refereeId) => {
 
     const rama = obtenerRama(tournament);
     const propietario = String(tournament?.created_by_user_id || tournament?.created_by || "").trim().toLocaleLowerCase("es");
-    const turno = obtenerTurno(tournament) || "Turno sin identificar";
+    const turno = obtenerTurno(tournament) || "Día sin identificar";
     const competencia = [
       String(tournament?.id || tournament?.title || "Torneo sin nombre").trim().toLocaleLowerCase("es"),
       String(tournament?.title || "Torneo sin nombre").trim().toLocaleLowerCase("es"),
@@ -234,7 +237,7 @@ export const obtenerJornadasDeArbitro = (torneos, refereeId) => {
         String(tournament?.title || "Torneo sin nombre").trim().toLocaleLowerCase("es"),
         String(tournament?.created_by_user_id || tournament?.created_by || "").trim().toLocaleLowerCase("es"),
         obtenerRama(tournament).toLocaleLowerCase("es"),
-        (obtenerTurno(tournament) || "Turno sin identificar").toLocaleLowerCase("es"),
+        (obtenerTurno(tournament) || "Día sin identificar").toLocaleLowerCase("es"),
       ].join("|");
       const competenciaJornada = [
         String(jornada.tournament_id || jornada.torneo || "Torneo sin nombre").trim().toLocaleLowerCase("es"),
@@ -365,7 +368,7 @@ export const normalizarJornadasDeTurno = (rows, refereeId) => {
       tournament_id: row.tournament_id,
       torneo: row.tournament_title || "Torneo FEFUTIN",
       rama: row.branch_name || "Sin rama",
-      turno: row.turno || "Sin turno",
+      turno: row.turno || "Sin día",
       journey_number: row.journey_number,
       scheduled_date: row.scheduled_date || null,
       etapa: "Jornada general",

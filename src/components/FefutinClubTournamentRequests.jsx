@@ -56,7 +56,7 @@ export function ReferenteTorneoSolicitudes({ tournaments = [], currentUser, onBa
       console.error("Error al solicitar participación en el nuevo torneo:", requestError);
       setError(requestError.message || "No se pudo enviar la solicitud.");
     } else {
-      setNotice(`Solicitud enviada para ${tournament.title || tournament.nombre || "el torneo"} · ${turn.turno}. Incluye las categorías activas de ese turno y quedó pendiente de aprobación.`);
+      setNotice(`Solicitud enviada para ${tournament.title || tournament.nombre || "el torneo"} · ${turn.turno}. Incluye las categorías activas de ese día y quedó pendiente de aprobación.`);
       await loadData();
       onSubmitted?.();
     }
@@ -72,7 +72,7 @@ export function ReferenteTorneoSolicitudes({ tournaments = [], currentUser, onBa
         <p style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em", fontSize: ".72rem", margin: "1.25rem 0 .35rem" }}>ÁREA DEL REFERENTE</p>
         <h2 className="cr-title" style={{ color: "#fff", margin: "0 0 .5rem" }}>SOLICITAR PARTICIPACIÓN</h2>
         <p style={{ color: "#d1d5db", lineHeight: 1.55, marginTop: 0 }}>
-          Elegí el torneo y el turno. Una sola solicitud incluye todas las categorías activas de ese turno; cada categoría tendrá su competencia y plantel independiente.
+          Elegí el torneo y el día. Una sola solicitud incluye todas las categorías activas de ese día; cada categoría tendrá su competencia y plantel independiente.
         </p>
         {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", borderRadius: "8px", padding: ".75rem", whiteSpace: "pre-wrap" }}>{error}</p>}
         {notice && <p role="status" style={{ color: "#bbf7d0", background: "#052e16", border: "1px solid #166534", borderRadius: "8px", padding: ".75rem" }}>{notice}</p>}
@@ -80,7 +80,7 @@ export function ReferenteTorneoSolicitudes({ tournaments = [], currentUser, onBa
         <section style={{ ...panelStyle, borderColor: "#444", marginTop: "1rem" }}>
           <h3 style={{ color: "#fff", margin: 0 }}>TORNEOS DISPONIBLES</h3>
           <p style={{ color: "#aaa", fontSize: ".82rem", margin: ".3rem 0 0" }}>
-            La inscripción se solicita por turno, no categoría por categoría.
+            La inscripción se solicita por día, no categoría por categoría.
           </p>
           {loading ? <p style={{ color: "#ccc" }}>Cargando torneos e inscripciones...</p> : (
             <div style={{ display: "grid", gap: ".85rem", width: "100%", marginTop: "1rem" }}>
@@ -167,7 +167,7 @@ export function FefutinClubTournamentRequests({ onChanged }) {
     if (processingId) return;
     const confirmed = window.confirm(
       approve
-        ? `¿Aprobar la participación de ${request.club_name} en "${request.tournament_title}"? Se habilitará en todas las categorías activas de ese turno.`
+        ? `¿Aprobar la participación de ${request.club_name} en "${request.tournament_title}"? Se habilitará en todas las categorías activas de ese día.`
         : `¿Desestimar la solicitud de ${request.club_name} para "${request.tournament_title}"?`
     );
     if (!confirmed) return;
@@ -192,7 +192,7 @@ export function FefutinClubTournamentRequests({ onChanged }) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".75rem", flexWrap: "wrap", marginBottom: ".9rem" }}>
         <div>
           <h3 style={{ color: "#fff", margin: 0 }}>SOLICITUDES DE PARTICIPACIÓN EN TORNEOS</h3>
-          <p style={{ color: "#aaa", fontSize: ".82rem", margin: ".3rem 0 0" }}>Las aprobaciones habilitan al club en cada competencia activa del turno solicitado.</p>
+          <p style={{ color: "#aaa", fontSize: ".82rem", margin: ".3rem 0 0" }}>Las aprobaciones habilitan al club en cada competencia activa del día solicitado.</p>
         </div>
         <button type="button" className="tc-form-back" onClick={loadRequests} disabled={loading}>↻ Actualizar solicitudes</button>
       </div>
@@ -212,7 +212,7 @@ export function FefutinClubTournamentRequests({ onChanged }) {
               <span style={{ color: "#ccc", display: "block", fontSize: ".8rem", marginTop: ".2rem" }}>Referente: {request.referente_name || "Sin nombre"} · {request.referente_email || "Sin email"}</span>
               <div style={{ margin: ".7rem 0", padding: ".7rem", background: "#1b1b1b", borderRadius: "8px" }}>
                 <strong style={{ color: "#ffb3bf" }}>{request.tournament_title}</strong>
-                <span style={{ display: "block", color: "#ffb3bf", fontSize: ".82rem", marginTop: ".2rem" }}>{request.turno || "Turno sin identificar"}</span>
+                <span style={{ display: "block", color: "#ffb3bf", fontSize: ".82rem", marginTop: ".2rem" }}>{request.turno || "Día sin identificar"}</span>
                 <span style={{ display: "block", color: "#ddd", fontSize: ".78rem", marginTop: ".2rem" }}>{request.category_label}</span>
               </div>
               <small style={{ color: "#aaa" }}>Solicitada: {request.created_at ? new Date(request.created_at).toLocaleString("es-AR") : "—"}</small>

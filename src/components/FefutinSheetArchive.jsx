@@ -45,7 +45,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
           tournamentId: item.tournament.id,
           turnId: item.turn_id || null,
           turnJourneyId: item.turn_journey_id || null,
-          turno: item.turno || (String(item.tournament.game || "").toLocaleLowerCase("es").includes("fin de semana") ? "Fin de semana" : String(item.tournament.game || "").toLocaleLowerCase("es").includes("semanal") ? "Semanal" : "Turno sin identificar"),
+          turno: item.turno || (String(item.tournament.game || "").toLocaleLowerCase("es").includes("fin de semana") ? "fin de semana" : String(item.tournament.game || "").toLocaleLowerCase("es").includes("semanal") ? "entre semana" : "Día sin identificar"),
           journeyNumber: item.journey_number || item.round || null,
           scheduledDate: item.scheduled_date || null,
           title: item.tournamentTitle || item.tournament.title || "Torneo FEFUTIN",
@@ -167,7 +167,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
     const extension = photoFile.name.split(".").pop()?.toLowerCase() || "jpg";
     const storagePath = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
     const selectedJourney = assignedJourneys.find((item) => item.key === selectedTournamentId);
-    if (!selectedJourney) { setError("No se pudo identificar el turno y la jornada de la foto."); setUploading(false); return; }
+    if (!selectedJourney) { setError("No se pudo identificar el día y la jornada de la foto."); setUploading(false); return; }
     const tournament = tournaments.find((item) => item.id === selectedJourney.tournamentId);
 
     try {
@@ -214,7 +214,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
   });
 
   const [filterBranch, setFilterBranch] = useState("");
-  const [filterTurn, setFilterTurn] = useState("Semanal");
+  const [filterTurn, setFilterTurn] = useState("");
   const [documentViewBySheet, setDocumentViewBySheet] = useState({});
 
   const normalizeBranch = (value) => {
@@ -239,8 +239,10 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
   };
   const getTournamentTurn = (tournament) => {
     const parts = String(tournament?.game || "").split("·").map((part) => part.trim().toLocaleLowerCase("es"));
-    if (parts.includes("fin de semana")) return "Fin de semana";
-    if (parts.includes("semanal")) return "Semanal";
+    const days = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo", "entre semana", "fin de semana"];
+    const storedDay = parts.find((part) => days.includes(part));
+    if (storedDay) return storedDay;
+    if (parts.includes("semanal")) return "entre semana";
     return null;
   };
   const getSheetTurn = (sheet) =>
@@ -355,7 +357,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
             <button type="submit" disabled={uploading || !assignedJourneys.length} style={{ padding: ".8rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, cursor: "pointer", opacity: uploading ? .65 : 1 }}>
               {uploading ? "GUARDANDO FOTO..." : "GUARDAR FOTO DE LA JORNADA"}
             </button>
-            {!assignedJourneys.length && <p style={{ color: "#ff0000", fontSize: ".8rem" }}>No tenés jornadas designadas que permitan asociar la foto a un turno y una fecha.</p>}
+            {!assignedJourneys.length && <p style={{ color: "#ff0000", fontSize: ".8rem" }}>No tenés jornadas designadas que permitan asociar la foto a un día y una fecha.</p>}
           </form>
         ) : (
           <>
@@ -369,10 +371,10 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
               </label>
               {filterBranch && (
                 <label style={{ display: "grid", gap: ".3rem", color: "#eee", fontSize: ".76rem", fontWeight: 800 }}>
-                  2. TURNO
+                  2. DÍA
                   <select value={filterTurn} onChange={(event) => setFilterTurn(event.target.value)} style={{ minWidth: 0, padding: ".7rem", borderRadius: "8px", background: "#fff", color: "#171c27", border: "1px solid #777" }}>
-                    <option value="Semanal">Semanal</option>
-                    <option value="Fin de semana">Fin de semana</option>
+                    <option value="">Todos los días</option>
+                    {["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo", "entre semana", "fin de semana"].map((dia) => <option key={dia} value={dia}>{dia.charAt(0).toLocaleUpperCase("es") + dia.slice(1)}</option>)}
                   </select>
                 </label>
               )}
@@ -449,7 +451,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                       {sheet.team_local} · {sheet.puntos_local} pts <span style={{ color: "#ff0000" }}>VS.</span> {sheet.team_visitante} · {sheet.puntos_visitante} pts
                     </strong>
                     <small style={{ display: "block", color: "#bbb", marginTop: ".35rem", textAlign: "center" }}>
-                      {sheet.tournament_title} · {sheet.rama} · {sheet.turno || "Turno histórico"} · Jornada {sheet.journey_number || "—"} · {formatDate(sheet.jornada_date)} · {sheet.referee_name || "Árbitro sin identificar"}
+                      {sheet.tournament_title} · {sheet.rama} · {sheet.turno || "Día histórico"} · Jornada {sheet.journey_number || "—"} · {formatDate(sheet.jornada_date)} · {sheet.referee_name || "Árbitro sin identificar"}
                     </small>
                     <div style={{ display: "grid", gap: ".4rem", marginTop: ".75rem" }}>
                       {(Array.isArray(sheet.detalles) ? sheet.detalles : []).map((detail, index) => (

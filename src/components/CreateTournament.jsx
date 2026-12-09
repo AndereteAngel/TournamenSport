@@ -3,6 +3,7 @@ import { TCIcon } from "./TCIcon";
 import { supabase } from "../supabaseClient";
 import { TournamentNotice, useTournamentNotice } from "./TournamentNotice";
 
+const FEFUTIN_DAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo", "entre semana", "fin de semana"];
 const TOURNAMENT_BRANCHES = ["Baby fútbol", "Sénior", "Futsal", "Femenino"];
 const CATEGORY_OPTIONS = {
   "Baby fútbol": ["Cat. 2013", "Cat. 2014", "Cat. 2015", "Cat. 2016", "Cat. 2017", "Cat. 2018", "Cat. 2019", "Cat. 2020/21"],
@@ -54,8 +55,8 @@ export function CreateTournament({
         categoryType: "Categoría",
         categoryDetail: "",
         categoryConfig: [],
-        turno: "Fin de semana",
-        turnos: ["Fin de semana"],
+        turno: "fin de semana",
+        turnos: ["fin de semana"],
         format: "league",
         numGroups: 2,
         qualifiersPerGroup: 2,
@@ -75,7 +76,9 @@ export function CreateTournament({
     const gameParts = storedGame.split(" · ").map((part) => part.trim());
     const storedDivision = gameParts.find((part) => ["Infantil", "Femenino", "Mayores", "Baby fútbol", "Sénior", "Futsal"].includes(part)) || "Baby fútbol";
     const divisionFromStoredGame = normalizeDivision(storedDivision);
-    const turnoFromStoredGame = gameParts.find((part) => ["Semanal", "Fin de semana"].includes(part)) || "Semanal";
+    const storedParts = gameParts.map((part) => part.toLocaleLowerCase("es"));
+    const storedDay = storedParts.find((part) => FEFUTIN_DAYS.includes(part) || part === "semanal") || "entre semana";
+    const turnoFromStoredGame = storedDay === "semanal" ? "entre semana" : storedDay;
     const categoryIndex = gameParts.length - 1;
     const detailFromStoredGame = categoryIndex > 0 ? gameParts[categoryIndex] : "";
     const normalizedDetail = /^Cat\.\s*20\d{2}$/i.test(detailFromStoredGame)
@@ -304,10 +307,10 @@ export function CreateTournament({
     }
 
     const validTurnos = isEditing
-      ? [formData.turno || "Semanal"]
-      : [...new Set((formData.turnos || []).filter((turno) => ["Semanal", "Fin de semana"].includes(turno)))];
+      ? [String(formData.turno || "entre semana").toLocaleLowerCase("es") === "semanal" ? "entre semana" : String(formData.turno || "entre semana").toLocaleLowerCase("es")]
+      : [...new Set((formData.turnos || []).map((day) => String(day).toLocaleLowerCase("es") === "semanal" ? "entre semana" : String(day).toLocaleLowerCase("es")).filter((day) => FEFUTIN_DAYS.includes(day)))];
     if (!validTurnos.length) {
-      showNotice("Seleccioná al menos un turno: Semanal o Fin de semana.");
+      showNotice("Seleccioná al menos un día de competencia.");
       return;
     }
 
@@ -415,7 +418,7 @@ export function CreateTournament({
           />
           {!isEditing && (
             <span className="sports-help">
-              Si seleccionás más de un turno, se creará un torneo independiente por cada turno con este nombre.
+              Cada día seleccionado tendrá sus propias inscripciones, jornadas y partidos.
             </span>
           )}
         </div>
@@ -423,7 +426,7 @@ export function CreateTournament({
         {/* RAMAS Y CATEGORÍAS HABILITADAS */}
         <div style={{ padding: "0.9rem", border: "1px solid rgba(255,0,0,0.55)", borderRadius: "10px", background: "rgba(255,0,0,0.08)" }}>
           <label className="sports-label">Ramas y categorías del torneo</label>
-          <p className="sports-help">Seleccioná las ramas y categorías. Se creará un torneo por rama; cada turno tendrá sus propias inscripciones, jornadas y partidos.</p>
+          <p className="sports-help">Seleccioná las ramas y categorías. Cada día tendrá sus propias inscripciones, jornadas y partidos.</p>
           <div style={{ display: "grid", gap: "0.65rem", marginTop: "0.75rem" }}>
             {TOURNAMENT_BRANCHES.map((division) => {
               const branch = (formData.categoryConfig || []).find((item) => item.division === division);
@@ -463,27 +466,26 @@ export function CreateTournament({
 
         {/* Las ramas y categorías se administran exclusivamente en el bloque superior. */}
 
-        {/* TURNOS INDEPENDIENTES DENTRO DE CADA RAMA */}
+        {/* DÍAS DE COMPETENCIA INDEPENDIENTES DENTRO DE CADA RAMA */}
         <div>
           <label style={{ display: "block", fontSize: "0.75rem", fontWeight: "bold", textTransform: "uppercase", color: "#d1d5db", marginBottom: "0.45rem" }}>
-            {isEditing ? "Turno del torneo" : "Turnos habilitados"}
+            {isEditing ? "Día del torneo" : "Días de competencia"}
           </label>
           {isEditing ? (
-            <select value={formData.turno || "Semanal"} onChange={(e) => setFormData({ ...formData, turno: e.target.value })} className="cr-input" style={{ cursor: "pointer" }}>
-              <option value="Semanal">Semanal</option>
-              <option value="Fin de semana">Fin de semana</option>
+            <select value={formData.turno || "entre semana"} onChange={(e) => setFormData({ ...formData, turno: e.target.value })} className="cr-input" style={{ cursor: "pointer" }}>
+              {FEFUTIN_DAYS.map((dia) => <option key={dia} value={dia}>{dia.charAt(0).toLocaleUpperCase("es") + dia.slice(1)}</option>)}
             </select>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: ".55rem" }}>
-              {["Semanal", "Fin de semana"].map((turno) => (
-                <label key={turno} style={{ display: "flex", alignItems: "center", gap: ".5rem", padding: ".7rem", border: "1px solid #555", borderRadius: "8px", color: "#fff", background: (formData.turnos || []).includes(turno) ? "rgba(255,0,0,.18)" : "#111", cursor: "pointer" }}>
-                  <input type="checkbox" checked={(formData.turnos || []).includes(turno)} onChange={(e) => toggleTurn(turno, e.target.checked)} />
-                  <strong>{turno}</strong>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(135px, 1fr))", gap: ".55rem" }}>
+              {FEFUTIN_DAYS.map((dia) => (
+                <label key={dia} style={{ display: "flex", alignItems: "center", gap: ".5rem", padding: ".7rem", border: "1px solid #555", borderRadius: "8px", color: "#fff", background: (formData.turnos || []).includes(dia) ? "rgba(255,0,0,.18)" : "#111", cursor: "pointer" }}>
+                  <input type="checkbox" checked={(formData.turnos || []).includes(dia)} onChange={(e) => toggleTurn(dia, e.target.checked)} />
+                  <strong>{dia.charAt(0).toLocaleUpperCase("es") + dia.slice(1)}</strong>
                 </label>
               ))}
             </div>
           )}
-          {!isEditing && <span className="sports-help">Podés habilitar ambos. Cada turno tendrá su inscripción y su tabla general independiente.</span>}
+          {!isEditing && <span className="sports-help">Podés habilitar uno o varios días. Cada día tendrá sus inscripciones y su tabla general independiente.</span>}
         </div>
 
         {/* FORMATO DE COMPETENCIA */}

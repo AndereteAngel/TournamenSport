@@ -127,7 +127,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
         .concat(jornada.tournament_id ? [jornada.tournament_id] : []))],
       tournamentTitle: jornada.torneo || "Torneo FEFUTIN",
       branch: jornada.rama || "Rama sin identificar",
-      turno: jornada.turno || "Turno sin identificar",
+      turno: jornada.turno || "Día sin identificar",
       journeyNumber: jornada.journey_number || details[0]?.round || "—",
       scheduledDate: jornada.scheduled_date || details.find((detail) => detail.scheduled_date)?.scheduled_date || null,
       categories: jornada.categorias || [...new Set(details.map((detail) => detail.categoria))],
@@ -369,7 +369,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
       : "Fecha a confirmar";
     const signatures = isGeneral ? "<div class=\"signatures\"><div>Firma de árbitro/s<br><br>____________________________</div><div>Firma de responsable de jornada<br><br>____________________________</div></div>" : "";
     const generalBlock = isGeneral
-      ? "<h2>TABLA GENERAL ACUMULADA · " + escapeHtml(jornada.branch) + " · " + escapeHtml(jornada.turno) + "</h2><div class=\"meta\">Acumulado de todos los partidos finalizados de todas las categorías y jornadas de este turno.</div><table><thead><tr><th>Pos.</th><th>Club</th><th>PTS</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DIF</th></tr></thead><tbody>" + (standingsRows || "<tr><td colspan=\"10\">Todavía no hay resultados acumulados.</td></tr>") + "</tbody></table>" + (turnStandingsErrors[String(jornada.turnId)] ? "<p>" + escapeHtml(turnStandingsErrors[String(jornada.turnId)]) + "</p>" : "") + signatures
+      ? "<h2>TABLA GENERAL ACUMULADA · " + escapeHtml(jornada.branch) + " · " + escapeHtml(jornada.turno) + "</h2><div class=\"meta\">Acumulado de todos los partidos finalizados de todas las categorías y jornadas de este día.</div><table><thead><tr><th>Pos.</th><th>Club</th><th>PTS</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DIF</th></tr></thead><tbody>" + (standingsRows || "<tr><td colspan=\"10\">Todavía no hay resultados acumulados.</td></tr>") + "</tbody></table>" + (turnStandingsErrors[String(jornada.turnId)] ? "<p>" + escapeHtml(turnStandingsErrors[String(jornada.turnId)]) + "</p>" : "") + signatures
       : "";
     popup.document.open();
     popup.document.write("<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>" + (isGeneral ? "Planilla general digital" : "Resumen de jornada") + " FEFUTIN</title><style>" +
@@ -379,7 +379,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
       "table{width:100%;border-collapse:collapse;margin-top:8px;font-size:8px}th{background:#171c27;color:#fff;text-align:left;padding:7px 5px}td{padding:6px 5px;border-bottom:1px solid #cfd3da}.score{text-align:center;font-weight:900;white-space:nowrap}" +
       ".signatures{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px;text-align:center;font-size:10px;page-break-inside:avoid}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}" +
       "</style></head><body><header><div class=\"brand\">FEFUTIN</div><h1>" + (isGeneral ? "PLANILLA DIGITAL GENERAL DE JORNADA" : "RESUMEN DE JORNADA") + "</h1>" +
-      "<div class=\"meta\">" + escapeHtml(jornada.tournamentTitle) + " · Rama " + escapeHtml(jornada.branch) + " · Turno " + escapeHtml(jornada.turno) + "</div>" +
+      "<div class=\"meta\">" + escapeHtml(jornada.tournamentTitle) + " · Rama " + escapeHtml(jornada.branch) + " · Día " + escapeHtml(jornada.turno) + "</div>" +
       "<div class=\"journey\">JORNADA " + escapeHtml(jornada.journeyNumber) + " · " + escapeHtml(dateLabel) + "</div><div class=\"meta\">" + jornada.matchCount + " encuentros · " + escapeHtml(jornada.categories.join(" · ")) + " · " + jornada.partidosJugados + " partidos con resultado</div></header>" +
       "<h2>ENCUENTROS DE LA JORNADA</h2><table><thead><tr><th>Categoría</th><th>Local</th><th>Resultado</th><th>Visitante</th><th>Ganador</th><th>Puntos por equipo</th><th>Árbitro</th></tr></thead><tbody>" + rows + "</tbody></table>" + generalBlock + "</body></html>");
     popup.document.close();
@@ -389,7 +389,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
     if (!currentUser?.id || !jornada?.allClosed || !jornada.assignedMatches.length ||
         savedKeys.has(jornada.jornadaKey) || savingKey) return;
     if (!jornada.tournamentId) {
-      setError("No se pudo identificar la rama, el turno o la jornada. No se archivó para evitar guardar información incompleta.");
+      setError("No se pudo identificar la rama, el día o la jornada. No se archivó para evitar guardar información incompleta.");
       return;
     }
     setSavingKey(jornada.jornadaKey);
@@ -441,7 +441,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
   return (
     <section style={{ display: "grid", gap: ".75rem", margin: "1rem 0", width: "100%", minWidth: 0, boxSizing: "border-box" }}>
       <h3 style={{ margin: ".2rem 0", color: "#fff", fontSize: ".9rem", letterSpacing: ".05em" }}>PLANILLAS GENERALES POR JORNADA</h3>
-      <p style={{ color: "#bbb", fontSize: ".78rem", margin: 0 }}>Cada planilla reúne todos los encuentros de la misma jornada y turno, aunque pertenezcan a categorías distintas. Cada partido conserva su planilla individual.</p>
+      <p style={{ color: "#bbb", fontSize: ".78rem", margin: 0 }}>Cada planilla reúne todos los encuentros de la misma jornada y día, aunque pertenezcan a categorías distintas. Cada partido conserva su planilla individual.</p>
       {planillas.map((jornada) => {
         const archived = savedKeys.has(jornada.jornadaKey);
         const expanded = expandedKey === jornada.jornadaKey;

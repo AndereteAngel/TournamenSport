@@ -140,7 +140,7 @@ export function FefutinTurnCompetition({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [startDate, setStartDate] = useState(getLocalDateValue);
-  const [daysBetween, setDaysBetween] = useState(turn?.turno === "Semanal" ? 7 : 7);
+  const [daysBetween, setDaysBetween] = useState(7);
 
   const canManage = isAdmin || isDirectivo;
   const loadCompetition = useCallback(async () => {
@@ -151,7 +151,7 @@ export function FefutinTurnCompetition({
       p_turn_id: turn.turn_id,
     });
     if (queryError) {
-      setError(queryError.message || "No se pudo cargar el turno.");
+      setError(queryError.message || "No se pudo cargar el día.");
       setCompetition(null);
       setStandingsError("");
       setTopScorers([]);
@@ -213,12 +213,12 @@ export function FefutinTurnCompetition({
       p_turn_id: turn.turn_id,
     });
     if (finishError) {
-      setError(finishError.message || "No se pudo finalizar el turno.");
+      setError(finishError.message || "No se pudo finalizar el día.");
       return;
     }
     setNotice(data?.all_turns_finished
-      ? "Turno finalizado. Todas las competencias de esta rama están finalizadas."
-      : "Turno finalizado. El otro turno de la rama permanece independiente.");
+      ? "Día finalizado. Todas las competencias de esta rama están finalizadas."
+      : "Día finalizado. Los demás días de la rama permanecen independientes.");
     await loadCompetition();
   };
 
@@ -233,23 +233,23 @@ export function FefutinTurnCompetition({
       p_days_between: Number(daysBetween) || 7,
     });
     if (startError) {
-      setError(startError.message || "No se pudo iniciar el turno.");
+      setError(startError.message || "No se pudo iniciar el día.");
     } else {
-      setNotice(`Turno iniciado: ${data?.categories_started || 0} categorías, ${data?.journeys_generated || 0} jornadas y ${data?.matches_generated || 0} partidos.`);
+      setNotice(`Día iniciado: ${data?.categories_started || 0} categorías, ${data?.journeys_generated || 0} jornadas y ${data?.matches_generated || 0} partidos.`);
       await loadCompetition();
     }
     setStarting(false);
   };
 
   if (loading && !competition) {
-    return <section className="tc-form-screen" style={{ padding: "1rem", color: "#fff" }}>Cargando turno y fixture...</section>;
+    return <section className="tc-form-screen" style={{ padding: "1rem", color: "#fff" }}>Cargando día y fixture...</section>;
   }
 
   return (
     <section className="tc-form-screen tc-fefutin-competition-screen" style={{ width: "100%", maxWidth: "100%", padding: 0, boxSizing: "border-box", color: "#fff" }}>
       <header className="tc-fefutin-screen-hero" style={{ margin: "1rem 0", padding: "1rem", background: "#101010", border: "1px solid #ff0000", borderRadius: "12px", textAlign: "center" }}>
         <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em" }}>FEFUTIN · {competition?.branch_name || turn?.branch_name || ""}</small>
-        <h2 style={{ margin: ".35rem 0", color: "#fff" }}>{competition?.tournament_title || tournament?.title || "Torneo"} · {competition?.turno || turn?.turno}</h2>
+        <h2 style={{ margin: ".35rem 0", color: "#fff" }}>{competition?.tournament_title || tournament?.title || "Torneo"} · {(competition?.turno || turn?.turno || "").toLocaleUpperCase("es")}</h2>
         {(competition?.turn_status || turn?.turn_status) === "en_curso" ? (
           <span style={{ display: "inline-block", marginTop: ".25rem", padding: ".3rem .7rem", border: "1px solid #166534", borderRadius: "999px", background: "#12351f", color: "#4ade80", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".06em" }}>EN COMPETENCIA</span>
         ) : (
@@ -263,16 +263,16 @@ export function FefutinTurnCompetition({
       {(competition?.turn_status || turn?.turn_status) === "inscripcion" && canManage && (
         <section style={{ display: "grid", gap: ".7rem", padding: "1rem", border: "1px solid #555", borderRadius: "10px", background: "#171c27" }}>
           <strong>INICIAR {competition?.turno?.toLocaleUpperCase("es") || turn?.turno?.toLocaleUpperCase("es")}</strong>
-          <p style={{ color: "#ccc", fontSize: ".8rem", margin: 0 }}>El fixture se genera por separado para cada categoría y todos los partidos de la misma fecha quedan dentro de una jornada general del turno.</p>
+          <p style={{ color: "#ccc", fontSize: ".8rem", margin: 0 }}>El fixture se genera por separado para cada categoría y todos los partidos de la misma fecha quedan dentro de una jornada general del día.</p>
           <label style={{ display: "grid", gap: ".3rem", fontSize: ".78rem" }}>Primera fecha
             <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} style={{ padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }} />
           </label>
           <label style={{ display: "grid", gap: ".3rem", fontSize: ".78rem" }}>Días entre jornadas
             <input type="number" min="1" max="60" value={daysBetween} onChange={(event) => setDaysBetween(event.target.value)} style={{ padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }} />
           </label>
-          {!allFormatsSupported && <p style={{ color: "#fcd34d", fontSize: ".78rem", margin: 0 }}>Este turno contiene formatos distintos de todos-contra-todos. No se iniciará parcialmente.</p>}
+          {!allFormatsSupported && <p style={{ color: "#fcd34d", fontSize: ".78rem", margin: 0 }}>Este día contiene formatos distintos de todos-contra-todos. No se iniciará parcialmente.</p>}
           <button type="button" onClick={startTurn} disabled={starting || !categories.length || !allFormatsSupported} style={{ padding: ".8rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, opacity: starting || !categories.length || !allFormatsSupported ? .55 : 1 }}>
-            {starting ? "GENERANDO FIXTURE..." : "CERRAR INSCRIPCIÓN E INICIAR TURNO"}
+            {starting ? "GENERANDO FIXTURE..." : "CERRAR INSCRIPCIÓN E INICIAR DÍA"}
           </button>
         </section>
       )}
@@ -283,7 +283,7 @@ export function FefutinTurnCompetition({
             {allMatchesClosed ? "TODOS LOS PARTIDOS ESTÁN CERRADOS" : `${allMatches.filter((match) => !match.referee_closed).length} PARTIDO(S) PENDIENTE(S) DE CIERRE`}
           </span>
           <button type="button" onClick={finishTurn} disabled={!allMatchesClosed} style={{ padding: ".65rem .85rem", border: "1px solid #ff0000", borderRadius: "8px", background: allMatchesClosed ? "#ff0000" : "#444", color: "#fff", fontWeight: 900, opacity: allMatchesClosed ? 1 : .55 }}>
-            FINALIZAR TURNO
+            FINALIZAR DÍA
           </button>
         </section>
       )}
@@ -309,10 +309,10 @@ export function FefutinTurnCompetition({
           <header style={{ textAlign: "center" }}>
             <strong style={{ display: "block", color: "#fff", letterSpacing: ".05em" }}>TABLA GENERAL · {competition?.branch_name?.toLocaleUpperCase("es") || ""}</strong>
             <small style={{ color: "#ff0000" }}>{competition?.turno?.toLocaleUpperCase("es") || ""} · TODAS LAS CATEGORÍAS</small>
-            <p style={{ color: "#bbb", fontSize: ".74rem", margin: ".4rem 0 0" }}>Cada club suma los puntos obtenidos en todas sus categorías dentro de esta rama y este turno. Los demás turnos se calculan por separado.</p>
+            <p style={{ color: "#bbb", fontSize: ".74rem", margin: ".4rem 0 0" }}>Cada club suma los puntos obtenidos en todas sus categorías dentro de esta rama y este día. Los demás días se calculan por separado.</p>
           </header>
           {!generalStandings.length ? (
-            <p style={{ color: "#ddd", textAlign: "center", margin: ".5rem 0" }}>Todavía no hay clubes inscriptos en este turno.</p>
+            <p style={{ color: "#ddd", textAlign: "center", margin: ".5rem 0" }}>Todavía no hay clubes inscriptos en este día.</p>
           ) : (
             <div className={`tc-fefutin-general-table ${standingsExpanded ? "is-expanded" : "is-compact"}`} style={{ overflowX: "auto", width: "100%", WebkitOverflowScrolling: "touch" }}>
               <table style={{ width: "100%", minWidth: "650px", borderCollapse: "collapse", color: "#fff", fontSize: ".74rem" }}>
@@ -449,7 +449,7 @@ export function FefutinTurnCompetition({
             </button>
             {topScorersExpanded && (
               <div className="tc-fefutin-scorers-content">
-                <small style={{ color: "#aeb8c7", fontSize: ".7rem", lineHeight: 1.45, padding: ".55rem .65rem", borderRadius: "7px", background: "rgba(255,255,255,.035)", border: "1px solid rgba(255,255,255,.07)" }}>Se actualiza con los goles de las planillas digitales cerradas de este turno. No incluye registros de torneos anteriores.</small>
+                <small style={{ color: "#aeb8c7", fontSize: ".7rem", lineHeight: 1.45, padding: ".55rem .65rem", borderRadius: "7px", background: "rgba(255,255,255,.035)", border: "1px solid rgba(255,255,255,.07)" }}>Se actualiza con los goles de las planillas digitales cerradas de este día. No incluye registros de torneos anteriores.</small>
                 {topScorersError ? (
                   <p role="alert" style={{ color: "#ff0000", fontSize: ".76rem", margin: 0 }}>{topScorersError}</p>
                 ) : (
@@ -523,12 +523,12 @@ export function FefutinTurnCompetition({
         </div>
       )}
 
-      {!categories.length && <p style={{ color: "#bbb", textAlign: "center" }}>Este turno todavía no tiene categorías configuradas.</p>}
+      {!categories.length && <p style={{ color: "#bbb", textAlign: "center" }}>Este día todavía no tiene categorías configuradas.</p>}
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "1rem" }}>
-        <button type="button" onClick={loadCompetition} disabled={loading} className="tc-form-back">↻ Actualizar turno</button>
+        <button type="button" onClick={loadCompetition} disabled={loading} className="tc-form-back">↻ Actualizar día</button>
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: ".65rem", paddingBottom: ".5rem" }}>
-        <button type="button" className="tc-form-back" onClick={onBack} style={{ width: "auto", minWidth: "0", padding: ".58rem .9rem", borderRadius: "8px", fontSize: ".76rem" }}>← Volver a los turnos</button>
+        <button type="button" className="tc-form-back" onClick={onBack} style={{ width: "auto", minWidth: "0", padding: ".58rem .9rem", borderRadius: "8px", fontSize: ".76rem" }}>← Volver a los días</button>
       </div>
     </section>
   );

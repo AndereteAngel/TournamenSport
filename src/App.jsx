@@ -27,6 +27,8 @@ import { FefutinTurnCompetition } from "./components/FefutinTurnCompetition";
 import { supabase } from "./supabaseClient";
 import { obtenerJornadasDeArbitro, normalizarJornadasDeTurno } from "./utils/refereeJornadas";
 
+const FEFUTIN_DAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo", "entre semana", "fin de semana"];
+
 // La categoría se guarda dentro de "game" al crear el torneo (ej.: "Fútbol · 2012").
 // También leemos las columnas específicas si existen en torneos anteriores/nuevos.
 const getTournamentCategory = (tournament) => {
@@ -102,7 +104,7 @@ function RefereePreJornada({ onBack }) {
   const [arbitros, setArbitros] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [ramaSeleccionada, setRamaSeleccionada] = useState("");
-  const [turnoSeleccionado, setTurnoSeleccionado] = useState("Fin de semana");
+  const [turnoSeleccionado, setTurnoSeleccionado] = useState("fin de semana");
   const [jornadaKey, setJornadaKey] = useState("");
   const [mensaje, setMensaje] = useState("");
   const [guardando, setGuardando] = useState(false);
@@ -157,7 +159,7 @@ function RefereePreJornada({ onBack }) {
                   tournament_id: competition.tournament_id,
                   torneo: competition.tournament_title || "Torneo FEFUTIN",
                   rama: competition.branch_name || "Rama sin identificar",
-                  turno: competition.turno || "Turno sin identificar",
+                  turno: competition.turno || "Día sin identificar",
                   journey_number: round.round_number ?? null,
                   scheduled_date: round.scheduled_date || null,
                   partidos: [],
@@ -303,14 +305,13 @@ function RefereePreJornada({ onBack }) {
           {ramas.map((rama) => <option key={rama} value={rama}>{rama}</option>)}
         </select>
       </label>
-      {ramaSeleccionada && <label style={{ display: "block", marginTop: ".8rem" }}>2. Turno
+      {ramaSeleccionada && <label style={{ display: "block", marginTop: ".8rem" }}>2. Día
         <select value={turnoSeleccionado} onChange={(event) => {
           setTurnoSeleccionado(event.target.value);
           setJornadaKey("");
           setMensaje("");
         }} style={selector}>
-          <option value="Semanal">Semanal</option>
-          <option value="Fin de semana">Fin de semana</option>
+          {FEFUTIN_DAYS.map((dia) => <option key={dia} value={dia}>{dia.charAt(0).toLocaleUpperCase("es") + dia.slice(1)}</option>)}
         </select>
       </label>}
     </section>
@@ -3416,7 +3417,7 @@ export function TournamenSportApp() {
           setEditingTournament(false);
         }
         showNotice(
-          "Torneo de rama eliminado correctamente junto con sus turnos y categorías asociados."
+          "Torneo de rama eliminado correctamente junto con sus días y categorías asociados."
         );
         return;
       }
@@ -3700,13 +3701,13 @@ export function TournamenSportApp() {
         (
           Array.isArray(config.turnos) && config.turnos.length
             ? config.turnos
-            : [config.turno || "Semanal"]
-        ).filter((turn) => ["Semanal", "Fin de semana"].includes(turn))
+            : [config.turno || "entre semana"]
+        ).map((day) => String(day).toLocaleLowerCase("es") === "semanal" ? "entre semana" : String(day).toLocaleLowerCase("es")).filter((day) => FEFUTIN_DAYS.includes(day))
       ),
     ];
 
     if (!branchesToCreate.length || !selectedTurns.length) {
-      showNotice("Seleccioná al menos una rama, una categoría y un turno.");
+      showNotice("Seleccioná al menos una rama, una categoría y un día.");
       return;
     }
 
@@ -3855,7 +3856,7 @@ export function TournamenSportApp() {
       0
     );
     showNotice(
-      `Se crearon ${createdRows.length} torneo(s) de rama, con ${selectedTurns.length} turno(s) y ${totalCategories} categoría(s) por rama. Cada categoría tiene su competencia independiente.`
+      `Se crearon ${createdRows.length} torneo(s) de rama, con ${selectedTurns.length} día(s) y ${totalCategories} categoría(s) por rama. Cada categoría tiene su competencia independiente.`
     );
   };
 
@@ -4232,7 +4233,7 @@ export function TournamenSportApp() {
         .from("tournaments")
         .update({
           title: updatedTournament.title,
-          game: `Fútbol · ${config.category_config?.[0]?.division || getTournamentDivision(activeTournament)} · ${config.turno || "Semanal"} · ${config.category_config?.[0]?.categories?.[0] || getTournamentCategory(activeTournament)}` ,
+          game: `Fútbol · ${config.category_config?.[0]?.division || getTournamentDivision(activeTournament)} · ${config.turno || "entre semana"} · ${config.category_config?.[0]?.categories?.[0] || getTournamentCategory(activeTournament)}` ,
           format: updatedTournament.format,
           qualifiers_per_group: updatedTournament.qualifiers_per_group,
           is_public: updatedTournament.is_public,
@@ -5076,12 +5077,12 @@ export function TournamenSportApp() {
         p_tournament_id: tournament.id,
       });
       if (error) {
-        showNotice(error.message || "No se pudieron cargar los turnos de esta rama.");
+        showNotice(error.message || "No se pudieron cargar los días de esta rama.");
         setFefutinTurnsForActiveTournament([]);
       } else {
         setFefutinTurnsForActiveTournament(data || []);
         if (!(data || []).length) {
-          showNotice("Esta competencia todavía no tiene turnos y categorías conectados. Aplicá la migración de conexión de torneos FEFUTIN y volvé a ingresar.");
+          showNotice("Esta competencia todavía no tiene días y categorías conectados. Revisá la configuración FEFUTIN y volvé a ingresar.");
         }
       }
       setActiveView("fefutin-turns");
@@ -5592,47 +5593,47 @@ export function TournamenSportApp() {
           <header className="tc-fefutin-screen-hero" style={{ margin: "1rem 0", padding: "1.1rem", background: "#101010", border: "1px solid #ff0000", borderRadius: "12px", textAlign: "center" }}>
             <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em" }}>FEFUTIN · {getTournamentDivision(activeTournament).toLocaleUpperCase("es")}</small>
             <h2 style={{ color: "#fff", margin: ".4rem 0", letterSpacing: ".04em" }}>TORNEOS DE {getTournamentDivision(activeTournament).toLocaleUpperCase("es")}</h2>
-            <p style={{ color: "#bbb", margin: 0, fontSize: ".86rem" }}>Seleccioná el turno para continuar.</p>
+            <p style={{ color: "#bbb", margin: 0, fontSize: ".86rem" }}>Seleccioná el día para continuar.</p>
           </header>
           <div className="tc-fefutin-turn-grid" style={{ display: "grid", gap: ".7rem" }}>
-            {canManageTournaments && ["Semanal", "Fin de semana"]
-              .filter((turno) => !fefutinTurnsForActiveTournament.some((turn) => turn.turno === turno))
-              .map((turno) => (
+            {canManageTournaments && FEFUTIN_DAYS
+              .filter((dia) => !fefutinTurnsForActiveTournament.some((turn) => turn.turno === dia))
+              .map((dia) => (
                 <button
-                  key={turno}
+                  key={dia}
                   type="button"
                   onClick={async () => {
-                    const { error: createTurnError } = await supabase.rpc("create_fefutin_tournament_turn", {
+                    const { error: createTurnError } = await supabase.rpc("create_fefutin_tournament_day", {
                       p_tournament_id: activeTournament.id,
-                      p_turno: turno,
+                      p_day: dia,
                     });
                     if (createTurnError) {
-                      showNotice(createTurnError.message || "No se pudo crear el turno.");
+                      showNotice(createTurnError.message || "No se pudo crear el día.");
                       return;
                     }
                     const { data, error: refreshError } = await supabase.rpc("get_fefutin_tournament_turns", {
                       p_tournament_id: activeTournament.id,
                     });
                     if (refreshError) {
-                      showNotice(refreshError.message || "El turno se creó, pero no se pudo actualizar la lista.");
+                      showNotice(refreshError.message || "El día se creó, pero no se pudo actualizar la lista.");
                       return;
                     }
                     setFefutinTurnsForActiveTournament(data || []);
-                    showNotice(`Se creó el turno ${turno} con las categorías de la rama. Las inscripciones comienzan vacías.`);
+                    showNotice(`Se creó el día ${dia} con las categorías de la rama. Las inscripciones comienzan vacías.`);
                   }}
                   className="tc-fefutin-create-turn" style={{ padding: ".8rem", border: "1px dashed #ff0000", borderRadius: "9px", background: "#111", color: "#ffb3bf", fontWeight: 900 }}
                 >
-                  + CREAR TURNO {turno.toLocaleUpperCase("es")}
+                  + CREAR DÍA {dia.toLocaleUpperCase("es")}
                 </button>
               ))}
             {fefutinTurnsForActiveTournament.map((turn) => (
               <button key={turn.turn_id} type="button" className="tc-fefutin-turn-card" onClick={() => { setActiveFefutinTurn(turn); setActiveView("fefutin-turn-competition"); }} style={{ display: "grid", gap: ".4rem", padding: "1rem", border: "1px solid #ff0000", borderRadius: "10px", background: "#171c27", color: "#fff", textAlign: "left" }}>
-                <strong style={{ color: "#ff0000", fontSize: "1rem" }}>{turn.turno}</strong>
+                <strong style={{ color: "#ff0000", fontSize: "1rem" }}>{turn.turno.charAt(0).toLocaleUpperCase("es") + turn.turno.slice(1)}</strong>
                 <span style={{ color: "#ddd", fontSize: ".82rem" }}>{(turn.categories || []).map((category) => category.name).join(" · ") || "Sin categorías configuradas"}</span>
                 <small style={{ color: "#aaa" }}>Estado: {turn.turn_status}</small>
               </button>
             ))}
-            {!fefutinTurnsForActiveTournament.length && <p style={{ color: "#bbb", textAlign: "center" }}>Esta rama todavía no tiene turnos configurados. Revisá la configuración de la competencia.</p>}
+            {!fefutinTurnsForActiveTournament.length && <p style={{ color: "#bbb", textAlign: "center" }}>Esta rama todavía no tiene días configurados. Revisá la configuración de la competencia.</p>}
           </div>
         </section>
         </>
