@@ -380,6 +380,11 @@ function RefereePreJornada({ onBack }) {
               const roundCount = new Set(categories.flatMap((category) =>
                 (Array.isArray(category.rounds) ? category.rounds : [])
                   .map((round) => round.turn_journey_id).filter(Boolean))).size;
+              const categoryDetails = categories.map((category) => {
+                const clubs = (Array.isArray(category.clubs) ? category.clubs : [])
+                  .map((club) => club.club_name).filter(Boolean);
+                return category.name + (clubs.length ? ": " + clubs.join(", ") : ": sin clubes aprobados");
+              }).join(" | ");
               return (
                 <article key={turn.turn_id} style={{ ...estilo, textAlign: "left" }}>
                   <strong style={{ display: "block", fontSize: ".98rem" }}>{turn.tournament_title || "Torneo FEFUTIN"}</strong>
@@ -387,7 +392,7 @@ function RefereePreJornada({ onBack }) {
                     {categories.length} categoría(s) · {turn.turn_status || "Sin estado"}
                   </span>
                   <p style={{ color: "#fff", fontSize: ".82rem", lineHeight: 1.5, margin: ".55rem 0" }}>
-                    {categories.length ? categories.map((category) => category.name).join(" · ") : "Todavía no hay categorías cargadas para este día."}
+                    {categories.length ? categoryDetails : "Todavía no hay categorías cargadas para este día."}
                   </p>
                   <span style={{ display: "block", color: "#d1d5db", fontSize: ".78rem" }}>
                     {roundCount} jornada(s) · {matchCount} partido(s)
