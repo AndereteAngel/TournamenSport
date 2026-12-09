@@ -3294,24 +3294,11 @@ export function TournamenSportApp() {
   }, [currentUser]);
 
   useEffect(() => {
-    let cancelled = false;
-    const loadReferenteParticipations = async () => {
-      if (!isReferente) {
-        setReferenteParticipations([]);
-        setReferenteMatchClubs([]);
-        return;
-      }
-      const { data, error } = await supabase.rpc("get_fefutin_my_turn_teams");
-      if (cancelled) return;
-      if (error) {
-        console.error("Error al cargar las inscripciones del referente:", error);
-        setReferenteParticipations([]);
-      } else {
-        setReferenteParticipations(data || []);
-      }
-    };
-    loadReferenteParticipations();
-    return () => { cancelled = true; };
+    // Las participaciones normalizadas se consultan desde las relaciones de torneo vigentes.
+    // Este estado solo alimentaba el recorrido legacy, que no debe volver a consultar
+    // get_fefutin_my_turn_teams ni las tablas antiguas de equipos.
+    setReferenteParticipations([]);
+    if (!isReferente) setReferenteMatchClubs([]);
   }, [isReferente, currentUser?.id]);
 
   useEffect(() => {
