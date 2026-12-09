@@ -247,8 +247,8 @@ export function FefutinTurnCompetition({
 
   return (
     <section className="tc-form-screen tc-fefutin-competition-screen" style={{ width: "100%", maxWidth: "100%", padding: 0, boxSizing: "border-box", color: "#fff" }}>
-      <header className="tc-fefutin-screen-hero" style={{ margin: "1rem 0", padding: "1rem", background: "#101010", border: "1px solid #b5122a", borderRadius: "12px", textAlign: "center" }}>
-        <small style={{ color: "#f3a0ad", fontWeight: 900, letterSpacing: ".12em" }}>FEFUTIN · {competition?.branch_name || turn?.branch_name || ""}</small>
+      <header className="tc-fefutin-screen-hero" style={{ margin: "1rem 0", padding: "1rem", background: "#101010", border: "1px solid #ff0000", borderRadius: "12px", textAlign: "center" }}>
+        <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em" }}>FEFUTIN · {competition?.branch_name || turn?.branch_name || ""}</small>
         <h2 style={{ margin: ".35rem 0", color: "#fff" }}>{competition?.tournament_title || tournament?.title || "Torneo"} · {competition?.turno || turn?.turno}</h2>
         {(competition?.turn_status || turn?.turn_status) === "en_curso" ? (
           <span style={{ display: "inline-block", marginTop: ".25rem", padding: ".3rem .7rem", border: "1px solid #166534", borderRadius: "999px", background: "#12351f", color: "#4ade80", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".06em" }}>EN COMPETENCIA</span>
@@ -257,7 +257,7 @@ export function FefutinTurnCompetition({
         )}
       </header>
 
-      {error && <p role="alert" style={{ color: "#fecaca", background: "#450a0a", border: "1px solid #b5122a", borderRadius: "8px", padding: ".75rem" }}>{error}</p>}
+      {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", borderRadius: "8px", padding: ".75rem" }}>{error}</p>}
       {notice && <p role="status" style={{ color: "#bbf7d0", background: "#052e16", border: "1px solid #166534", borderRadius: "8px", padding: ".75rem" }}>{notice}</p>}
 
       {(competition?.turn_status || turn?.turn_status) === "inscripcion" && canManage && (
@@ -271,7 +271,7 @@ export function FefutinTurnCompetition({
             <input type="number" min="1" max="60" value={daysBetween} onChange={(event) => setDaysBetween(event.target.value)} style={{ padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }} />
           </label>
           {!allFormatsSupported && <p style={{ color: "#fcd34d", fontSize: ".78rem", margin: 0 }}>Este turno contiene formatos distintos de todos-contra-todos. No se iniciará parcialmente.</p>}
-          <button type="button" onClick={startTurn} disabled={starting || !categories.length || !allFormatsSupported} style={{ padding: ".8rem", border: 0, borderRadius: "8px", background: "#b5122a", color: "#fff", fontWeight: 900, opacity: starting || !categories.length || !allFormatsSupported ? .55 : 1 }}>
+          <button type="button" onClick={startTurn} disabled={starting || !categories.length || !allFormatsSupported} style={{ padding: ".8rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, opacity: starting || !categories.length || !allFormatsSupported ? .55 : 1 }}>
             {starting ? "GENERANDO FIXTURE..." : "CERRAR INSCRIPCIÓN E INICIAR TURNO"}
           </button>
         </section>
@@ -282,7 +282,7 @@ export function FefutinTurnCompetition({
           <span style={{ color: allMatchesClosed ? "#86efac" : "#fcd34d", fontSize: ".78rem", fontWeight: 800 }}>
             {allMatchesClosed ? "TODOS LOS PARTIDOS ESTÁN CERRADOS" : `${allMatches.filter((match) => !match.referee_closed).length} PARTIDO(S) PENDIENTE(S) DE CIERRE`}
           </span>
-          <button type="button" onClick={finishTurn} disabled={!allMatchesClosed} style={{ padding: ".65rem .85rem", border: "1px solid #b5122a", borderRadius: "8px", background: allMatchesClosed ? "#b5122a" : "#444", color: "#fff", fontWeight: 900, opacity: allMatchesClosed ? 1 : .55 }}>
+          <button type="button" onClick={finishTurn} disabled={!allMatchesClosed} style={{ padding: ".65rem .85rem", border: "1px solid #ff0000", borderRadius: "8px", background: allMatchesClosed ? "#ff0000" : "#444", color: "#fff", fontWeight: 900, opacity: allMatchesClosed ? 1 : .55 }}>
             FINALIZAR TURNO
           </button>
         </section>
@@ -292,12 +292,12 @@ export function FefutinTurnCompetition({
         <nav className="tc-fefutin-competition-tabs" aria-label="Tablas de la competencia" style={{ display: "flex", gap: ".5rem", overflowX: "auto", padding: ".7rem 0" }}>
           <button type="button" onClick={() => { setSelectedView("general"); setSelectedTeamName(""); }}
             aria-pressed={selectedView === "general"}
-            style={{ flex: "0 0 auto", padding: ".65rem .9rem", border: "1px solid #b5122a", borderRadius: "8px", background: selectedView === "general" ? "#b5122a" : "#171c27", color: "#fff", fontWeight: 900 }}>
+            style={{ flex: "0 0 auto", padding: ".65rem .9rem", border: "1px solid #ff0000", borderRadius: "8px", background: selectedView === "general" ? "#ff0000" : "#171c27", color: "#fff", fontWeight: 900 }}>
             TABLA GRAL.
           </button>
           {categories.map((category) => (
             <button key={category.tournament_category_id} type="button" onClick={() => { setSelectedView("category"); setSelectedCategoryId(category.tournament_category_id); setSelectedTeamName(""); setTeamMatchesView("pending"); setTopScorersExpanded(false); }} aria-pressed={selectedView === "category" && activeCategory?.tournament_category_id === category.tournament_category_id}
-              style={{ flex: "0 0 auto", padding: ".65rem .9rem", border: "1px solid #b5122a", borderRadius: "8px", background: selectedView === "category" && activeCategory?.tournament_category_id === category.tournament_category_id ? "#b5122a" : "#171c27", color: "#fff", fontWeight: 900 }}>
+              style={{ flex: "0 0 auto", padding: ".65rem .9rem", border: "1px solid #ff0000", borderRadius: "8px", background: selectedView === "category" && activeCategory?.tournament_category_id === category.tournament_category_id ? "#ff0000" : "#171c27", color: "#fff", fontWeight: 900 }}>
               {category.name}
             </button>
           ))}
@@ -305,10 +305,10 @@ export function FefutinTurnCompetition({
       )}
 
       {selectedView === "general" && (
-        <section className="tc-fefutin-general-standings" style={{ display: "grid", gap: ".7rem", padding: ".9rem", background: "#171c27", border: "1px solid #b5122a", borderRadius: "10px", color: "#fff" }}>
+        <section className="tc-fefutin-general-standings" style={{ display: "grid", gap: ".7rem", padding: ".9rem", background: "#171c27", border: "1px solid #ff0000", borderRadius: "10px", color: "#fff" }}>
           <header style={{ textAlign: "center" }}>
             <strong style={{ display: "block", color: "#fff", letterSpacing: ".05em" }}>TABLA GENERAL · {competition?.branch_name?.toLocaleUpperCase("es") || ""}</strong>
-            <small style={{ color: "#f3a0ad" }}>{competition?.turno?.toLocaleUpperCase("es") || ""} · TODAS LAS CATEGORÍAS</small>
+            <small style={{ color: "#ff0000" }}>{competition?.turno?.toLocaleUpperCase("es") || ""} · TODAS LAS CATEGORÍAS</small>
             <p style={{ color: "#bbb", fontSize: ".74rem", margin: ".4rem 0 0" }}>Cada club suma los puntos obtenidos en todas sus categorías dentro de esta rama y este turno. Los demás turnos se calculan por separado.</p>
           </header>
           {!generalStandings.length ? (
@@ -316,7 +316,7 @@ export function FefutinTurnCompetition({
           ) : (
             <div className={`tc-fefutin-general-table ${standingsExpanded ? "is-expanded" : "is-compact"}`} style={{ overflowX: "auto", width: "100%", WebkitOverflowScrolling: "touch" }}>
               <table style={{ width: "100%", minWidth: "650px", borderCollapse: "collapse", color: "#fff", fontSize: ".74rem" }}>
-                <thead><tr style={{ background: "#b5122a" }}>
+                <thead><tr style={{ background: "#ff0000" }}>
                   {["POS", "CLUB", "PTS", "PJ", "PG", "PE", "PP", "GF", "GC", "DIF"].map((heading) => (
                     <th key={heading} style={{ padding: ".55rem .4rem", textAlign: heading === "CLUB" ? "left" : "center", whiteSpace: "nowrap" }}>{heading}</th>
                   ))}
@@ -331,7 +331,7 @@ export function FefutinTurnCompetition({
                       </span>
                     </td>
                     {[team.points, team.played, team.wins, team.draws, team.losses, team.goalsFor, team.goalsAgainst, team.goalDifference].map((value, i) => (
-                      <td key={i} style={{ padding: ".55rem .4rem", textAlign: "center", whiteSpace: "nowrap", color: i === 0 ? "#f3a0ad" : "#fff", fontWeight: i === 0 ? 900 : 600 }}>{value}</td>
+                      <td key={i} style={{ padding: ".55rem .4rem", textAlign: "center", whiteSpace: "nowrap", color: i === 0 ? "#ff0000" : "#fff", fontWeight: i === 0 ? 900 : 600 }}>{value}</td>
                     ))}
                   </tr>
                 ))}</tbody>
@@ -347,7 +347,7 @@ export function FefutinTurnCompetition({
           <section className="tc-fefutin-category-standings" style={{ display: "grid", gridColumn: "1 / -1", justifySelf: "stretch", width: "100%", maxWidth: "none", minWidth: 0, padding: ".9rem", boxSizing: "border-box", overflow: "hidden", background: "#171c27", border: "1px solid #444", borderRadius: "10px" }}>
             <strong style={{ display: "block", color: "#fff" }}>{activeCategory.name} · {activeCategory.format === "league" ? "TODOS CONTRA TODOS" : activeCategory.format}</strong>
             <small style={{ color: "#bbb" }}>{activeCategory.clubs?.length || 0} clubes inscriptos</small>
-            {standingsError && <p role="alert" style={{ color: "#fca5a5", fontSize: ".76rem" }}>{standingsError}</p>}
+            {standingsError && <p role="alert" style={{ color: "#ff0000", fontSize: ".76rem" }}>{standingsError}</p>}
             {!standingsError && !standings.length && <p style={{ color: "#bbb", fontSize: ".76rem", textAlign: "center" }}>La tabla se actualiza con los resultados de los partidos normalizados al cerrarse digitalmente cada encuentro.</p>}
             {standings.length > 0 && (
               <>
@@ -360,7 +360,7 @@ export function FefutinTurnCompetition({
                 }
               `}</style>
               <div style={{ display: "flex", justifyContent: "flex-end", marginTop: ".35rem" }}>
-                <button type="button" onClick={() => setStandingsExpanded((expanded) => !expanded)} aria-expanded={standingsExpanded} style={{ display: "inline-flex", alignItems: "center", gap: ".25rem", padding: ".2rem .35rem", border: "1px solid #71303b", borderRadius: "5px", background: "transparent", color: "#f3a0ad", fontSize: ".58rem", fontWeight: 800, letterSpacing: ".025em", textAlign: "right", cursor: "pointer" }}>
+                <button type="button" onClick={() => setStandingsExpanded((expanded) => !expanded)} aria-expanded={standingsExpanded} style={{ display: "inline-flex", alignItems: "center", gap: ".25rem", padding: ".2rem .35rem", border: "1px solid #ff0000", borderRadius: "5px", background: "transparent", color: "#ff0000", fontSize: ".58rem", fontWeight: 800, letterSpacing: ".025em", textAlign: "right", cursor: "pointer" }}>
                   <span>{standingsExpanded ? "OCULTAR ESTADÍSTICAS" : "VER TABLA COMPLETA"}</span>
                   <span aria-hidden="true">{standingsExpanded ? "▲" : "▼"}</span>
                 </button>
@@ -387,7 +387,7 @@ export function FefutinTurnCompetition({
               >
                 <table style={{ width: "100%", minWidth: "100%", borderCollapse: "collapse", tableLayout: "auto", fontSize: ".74rem", color: "#fff" }}>
                   <thead>
-                    <tr style={{ background: "#b5122a" }}>
+                    <tr style={{ background: "#ff0000" }}>
                       {["POS", "CLUB", "PTS", "PJ", "PG", "PE", "PP", "GF", "GC", "DIF"].map((name) => (
                         <th
                           key={name}
@@ -420,13 +420,13 @@ export function FefutinTurnCompetition({
                                 style={{ width: "24px", height: "24px", objectFit: "contain", borderRadius: "5px", background: "transparent", flexShrink: 0 }}
                               />
                             ) : (
-                              <span aria-hidden="true" style={{ width: "24px", height: "24px", display: "grid", placeItems: "center", borderRadius: "5px", background: "#2a1117", color: "#fff", fontSize: ".85rem", flexShrink: 0 }}>⚽</span>
+                              <span aria-hidden="true" style={{ width: "24px", height: "24px", display: "grid", placeItems: "center", borderRadius: "5px", background: "#ff0000", color: "#fff", fontSize: ".85rem", flexShrink: 0 }}>⚽</span>
                             )}
                             <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: team.name.length > 18 ? ".62rem" : team.name.length > 14 ? ".68rem" : ".76rem", fontWeight: 800, letterSpacing: ".005em" }}>{team.name}</span>
                           </span>
                         </td>
                         {[team.points, team.played, team.wins, team.draws, team.losses, team.goalsFor, team.goalsAgainst, team.goalDifference].map((value, i) => (
-                          <td key={i} style={{ padding: ".55rem .4rem", textAlign: "center", whiteSpace: "nowrap", color: i === 0 ? "#f3a0ad" : "#fff", fontWeight: i === 0 ? 900 : 600, background: index % 2 ? "#202633" : "#11151d" }}>{value}</td>
+                          <td key={i} style={{ padding: ".55rem .4rem", textAlign: "center", whiteSpace: "nowrap", color: i === 0 ? "#ff0000" : "#fff", fontWeight: i === 0 ? 900 : 600, background: index % 2 ? "#202633" : "#11151d" }}>{value}</td>
                         ))}
                       </tr>
                     ))}
@@ -437,31 +437,31 @@ export function FefutinTurnCompetition({
             )}
           </section>
 
-          <style>{".tc-fefutin-competition-screen .tc-fefutin-scorers{background:linear-gradient(145deg,#202938 0%,#171c27 58%,#111720 100%)!important;border:1px solid rgba(174,184,199,.2)!important;border-left:3px solid #b5122a!important;box-shadow:0 12px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.045)!important}.tc-fefutin-competition-screen .tc-fefutin-scorers>button{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:.55rem!important;min-height:62px;padding:.25rem .1rem!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;text-align:left!important;transition:opacity .2s ease,transform .2s ease!important}.tc-fefutin-competition-screen .tc-fefutin-scorers>button:hover{background:transparent!important;filter:brightness(1.12);transform:translateX(2px)}.tc-fefutin-competition-screen .tc-fefutin-scorers>button>span:first-child{flex:1 1 auto;min-width:0}.tc-fefutin-competition-screen .tc-fefutin-scorers>button>span:last-child{flex:0 0 auto;white-space:nowrap}.tc-fefutin-scorers-content{display:grid;gap:.65rem;animation:fefutin-scorers-reveal .32s cubic-bezier(.2,.75,.25,1) both;transform-origin:top}.tc-fefutin-competition-tabs button{position:relative;min-height:44px;padding:.62rem .9rem!important;border:1px solid rgba(255,255,255,.16)!important;border-bottom:2px solid rgba(181,18,42,.55)!important;border-radius:10px!important;background:linear-gradient(145deg,#222b3a,#151b26)!important;color:#dce2eb!important;box-shadow:0 5px 12px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.06)!important;transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease!important}.tc-fefutin-competition-tabs button[aria-pressed=true]{border-color:rgba(243,160,173,.62)!important;border-bottom-color:#b5122a!important;background:linear-gradient(145deg,#7f1428,#4a101d)!important;color:#fff!important;box-shadow:0 7px 17px rgba(0,0,0,.28),0 0 18px rgba(181,18,42,.13),inset 0 1px rgba(255,255,255,.12)!important}.tc-fefutin-competition-tabs button:hover{transform:translateY(-2px)}.tc-fefutin-table-actions button{border:1px solid rgba(243,160,173,.48)!important;border-bottom:2px solid #8f1429!important;border-radius:9px!important;background:linear-gradient(145deg,#303a4b,#1b2330)!important;color:#f5d9de!important;box-shadow:0 5px 12px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.06);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important}.tc-fefutin-table-actions button:hover{transform:translateY(-2px);border-color:#d76b7d!important;box-shadow:0 8px 16px rgba(0,0,0,.26),0 0 14px rgba(181,18,42,.12)}.tc-fefutin-category-standings,.tc-fefutin-scorers,.tc-fefutin-team-filter,.tc-fefutin-round{animation:fefutin-section-arrive .38s ease both}.tc-fefutin-match-card{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease!important}.tc-fefutin-match-card:hover{transform:translateY(-2px);border-color:rgba(243,160,173,.38)!important;box-shadow:0 9px 20px rgba(0,0,0,.28)!important}.tc-fefutin-scorers-content>div>div{animation:fefutin-row-arrive .28s ease both}@keyframes fefutin-scorers-reveal{from{opacity:0;transform:translateY(-7px) scaleY(.97)}to{opacity:1;transform:translateY(0) scaleY(1)}}@keyframes fefutin-section-arrive{from{opacity:.65;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}@keyframes fefutin-row-arrive{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}@media(max-width:600px){.tc-fefutin-competition-screen .tc-fefutin-scorers>button{min-height:58px}.tc-fefutin-competition-tabs button{font-size:.72rem!important}}@media(prefers-reduced-motion:reduce){.tc-fefutin-competition-screen *,.tc-fefutin-competition-screen *:before,.tc-fefutin-competition-screen *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.tc-fefutin-competition-screen .tc-fefutin-match-card:hover,.tc-fefutin-competition-tabs button:hover{transform:none!important}}"}</style>
-          <section className="tc-fefutin-scorers" style={{ position: "relative", display: "grid", gap: ".75rem", padding: ".9rem", background: "linear-gradient(145deg, #202938 0%, #171c27 52%, #111720 100%)", border: "1px solid #3b4657", borderLeft: "3px solid #b5122a", borderRadius: "12px", boxShadow: "0 8px 22px rgba(0,0,0,.18)", overflow: "hidden" }}>
+          <style>{".tc-fefutin-competition-screen .tc-fefutin-scorers{background:linear-gradient(145deg,#202938 0%,#171c27 58%,#111720 100%)!important;border:1px solid rgba(174,184,199,.2)!important;border-left:3px solid #ff0000!important;box-shadow:0 12px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.045)!important}.tc-fefutin-competition-screen .tc-fefutin-scorers>button{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:.55rem!important;min-height:62px;padding:.25rem .1rem!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;text-align:left!important;transition:opacity .2s ease,transform .2s ease!important}.tc-fefutin-competition-screen .tc-fefutin-scorers>button:hover{background:transparent!important;filter:brightness(1.12);transform:translateX(2px)}.tc-fefutin-competition-screen .tc-fefutin-scorers>button>span:first-child{flex:1 1 auto;min-width:0}.tc-fefutin-competition-screen .tc-fefutin-scorers>button>span:last-child{flex:0 0 auto;white-space:nowrap}.tc-fefutin-scorers-content{display:grid;gap:.65rem;animation:fefutin-scorers-reveal .32s cubic-bezier(.2,.75,.25,1) both;transform-origin:top}.tc-fefutin-competition-tabs button{position:relative;min-height:44px;padding:.62rem .9rem!important;border:1px solid rgba(255,255,255,.16)!important;border-bottom:2px solid rgba(255,0,0,.55)!important;border-radius:10px!important;background:linear-gradient(145deg,#222b3a,#151b26)!important;color:#dce2eb!important;box-shadow:0 5px 12px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.06)!important;transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease!important}.tc-fefutin-competition-tabs button[aria-pressed=true]{border-color:rgba(255,0,0,.62)!important;border-bottom-color:#ff0000!important;background:linear-gradient(145deg,#ff0000,#ff0000)!important;color:#fff!important;box-shadow:0 7px 17px rgba(0,0,0,.28),0 0 18px rgba(255,0,0,.13),inset 0 1px rgba(255,255,255,.12)!important}.tc-fefutin-competition-tabs button:hover{transform:translateY(-2px)}.tc-fefutin-table-actions button{border:1px solid rgba(255,0,0,.48)!important;border-bottom:2px solid #ff0000!important;border-radius:9px!important;background:linear-gradient(145deg,#303a4b,#1b2330)!important;color:#f5d9de!important;box-shadow:0 5px 12px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.06);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important}.tc-fefutin-table-actions button:hover{transform:translateY(-2px);border-color:#ff0000!important;box-shadow:0 8px 16px rgba(0,0,0,.26),0 0 14px rgba(255,0,0,.12)}.tc-fefutin-category-standings,.tc-fefutin-scorers,.tc-fefutin-team-filter,.tc-fefutin-round{animation:fefutin-section-arrive .38s ease both}.tc-fefutin-match-card{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease!important}.tc-fefutin-match-card:hover{transform:translateY(-2px);border-color:rgba(255,0,0,.38)!important;box-shadow:0 9px 20px rgba(0,0,0,.28)!important}.tc-fefutin-scorers-content>div>div{animation:fefutin-row-arrive .28s ease both}@keyframes fefutin-scorers-reveal{from{opacity:0;transform:translateY(-7px) scaleY(.97)}to{opacity:1;transform:translateY(0) scaleY(1)}}@keyframes fefutin-section-arrive{from{opacity:.65;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}@keyframes fefutin-row-arrive{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}@media(max-width:600px){.tc-fefutin-competition-screen .tc-fefutin-scorers>button{min-height:58px}.tc-fefutin-competition-tabs button{font-size:.72rem!important}}@media(prefers-reduced-motion:reduce){.tc-fefutin-competition-screen *,.tc-fefutin-competition-screen *:before,.tc-fefutin-competition-screen *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.tc-fefutin-competition-screen .tc-fefutin-match-card:hover,.tc-fefutin-competition-tabs button:hover{transform:none!important}}"}</style>
+          <section className="tc-fefutin-scorers" style={{ position: "relative", display: "grid", gap: ".75rem", padding: ".9rem", background: "linear-gradient(145deg, #202938 0%, #171c27 52%, #111720 100%)", border: "1px solid #3b4657", borderLeft: "3px solid #ff0000", borderRadius: "12px", boxShadow: "0 8px 22px rgba(0,0,0,.18)", overflow: "hidden" }}>
             <button className="tc-fefutin-scorers-toggle" type="button" onClick={() => setTopScorersExpanded((expanded) => !expanded)} aria-expanded={topScorersExpanded} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".7rem", width: "100%", padding: ".15rem 0", border: 0, background: "transparent", color: "#fff", textAlign: "left", cursor: "pointer" }}>
               <span style={{ display: "grid", gap: ".22rem", minWidth: 0 }}>
-                <span style={{ color: "#f3a0ad", fontSize: ".62rem", fontWeight: 900, letterSpacing: ".14em" }}>GOLES · RENDIMIENTO INDIVIDUAL</span>
+                <span style={{ color: "#ff0000", fontSize: ".62rem", fontWeight: 900, letterSpacing: ".14em" }}>GOLES · RENDIMIENTO INDIVIDUAL</span>
                 <strong style={{ fontSize: ".88rem", letterSpacing: ".025em" }}>TABLA DE GOLEADORES</strong>
                 <small style={{ color: "#aeb8c7", fontSize: ".7rem", fontWeight: 600 }}>{activeCategory.name.toLocaleUpperCase("es")}</small>
               </span>
-              <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: ".35rem", padding: ".48rem .62rem", border: "1px solid #75404a", borderRadius: "7px", background: "rgba(181,18,42,.12)", color: "#f3a0ad", fontSize: ".65rem", fontWeight: 900, letterSpacing: ".035em" }}>{topScorersExpanded ? "MINIMIZAR ▲" : "VER GOLEADORES ▼"}</span>
+              <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: ".35rem", padding: ".48rem .62rem", border: "1px solid #ff0000", borderRadius: "7px", background: "rgba(255,0,0,.12)", color: "#ff0000", fontSize: ".65rem", fontWeight: 900, letterSpacing: ".035em" }}>{topScorersExpanded ? "MINIMIZAR ▲" : "VER GOLEADORES ▼"}</span>
             </button>
             {topScorersExpanded && (
               <div className="tc-fefutin-scorers-content">
                 <small style={{ color: "#aeb8c7", fontSize: ".7rem", lineHeight: 1.45, padding: ".55rem .65rem", borderRadius: "7px", background: "rgba(255,255,255,.035)", border: "1px solid rgba(255,255,255,.07)" }}>Se actualiza con los goles de las planillas digitales cerradas de este turno. No incluye registros de torneos anteriores.</small>
                 {topScorersError ? (
-                  <p role="alert" style={{ color: "#fca5a5", fontSize: ".76rem", margin: 0 }}>{topScorersError}</p>
+                  <p role="alert" style={{ color: "#ff0000", fontSize: ".76rem", margin: 0 }}>{topScorersError}</p>
                 ) : (
                   <div style={{ display: "grid", gap: ".4rem" }}>
                     {topScorers.filter((item) => normalize(item.categoria) === normalize(activeCategory.name)).map((item, index) => (
-                      <div key={item.player_id + "-" + (item.club || "")} style={{ display: "grid", gridTemplateColumns: "32px minmax(0,1fr) 48px", alignItems: "center", gap: ".6rem", padding: ".65rem .7rem", border: index === 0 ? "1px solid #8b6d3d" : "1px solid rgba(174,184,199,.16)", borderRadius: "9px", background: index === 0 ? "linear-gradient(100deg, rgba(181,18,42,.16), rgba(32,41,56,.92) 48%)" : "rgba(10,14,21,.58)" }}>
-                        <strong style={{ display: "grid", placeItems: "center", width: "27px", height: "27px", margin: "auto", borderRadius: "8px", background: index === 0 ? "#b5122a" : "rgba(174,184,199,.1)", color: index === 0 ? "#fff" : "#c4ccd8", fontSize: ".78rem", textAlign: "center" }}>{index + 1}</strong>
+                      <div key={item.player_id + "-" + (item.club || "")} style={{ display: "grid", gridTemplateColumns: "32px minmax(0,1fr) 48px", alignItems: "center", gap: ".6rem", padding: ".65rem .7rem", border: index === 0 ? "1px solid #8b6d3d" : "1px solid rgba(174,184,199,.16)", borderRadius: "9px", background: index === 0 ? "linear-gradient(100deg, rgba(255,0,0,.16), rgba(32,41,56,.92) 48%)" : "rgba(10,14,21,.58)" }}>
+                        <strong style={{ display: "grid", placeItems: "center", width: "27px", height: "27px", margin: "auto", borderRadius: "8px", background: index === 0 ? "#ff0000" : "rgba(174,184,199,.1)", color: index === 0 ? "#fff" : "#c4ccd8", fontSize: ".78rem", textAlign: "center" }}>{index + 1}</strong>
                         <div style={{ minWidth: 0 }}>
                           <strong style={{ display: "block", color: "#fff", fontSize: ".8rem", overflowWrap: "anywhere" }}>{item.jugador || "Jugador"}</strong>
                           <small style={{ color: "#aaa", fontSize: ".7rem" }}>{item.club || "Sin club"}</small>
                         </div>
-                        <strong style={{ display: "grid", placeItems: "center", minHeight: "34px", borderRadius: "8px", background: "rgba(181,18,42,.16)", color: "#fff", border: "1px solid rgba(181,18,42,.38)", textAlign: "center", fontSize: "1rem" }}>{item.goles}<small style={{ color: "#f3a0ad", fontSize: ".52rem", letterSpacing: ".08em" }}>GOLES</small></strong>
+                        <strong style={{ display: "grid", placeItems: "center", minHeight: "34px", borderRadius: "8px", background: "rgba(255,0,0,.16)", color: "#fff", border: "1px solid rgba(255,0,0,.38)", textAlign: "center", fontSize: "1rem" }}>{item.goles}<small style={{ color: "#ff0000", fontSize: ".52rem", letterSpacing: ".08em" }}>GOLES</small></strong>
                       </div>
                     ))}
                     {!topScorers.some((item) => normalize(item.categoria) === normalize(activeCategory.name)) && (
@@ -474,7 +474,7 @@ export function FefutinTurnCompetition({
           </section>
 
           <section className="tc-fefutin-team-filter" style={{ display: "grid", gap: ".65rem", padding: ".85rem", background: "#101010", border: "1px solid #444", borderRadius: "10px" }}>
-            <strong style={{ color: "#f3a0ad", fontSize: ".82rem" }}>CONSULTAR PARTIDOS POR EQUIPO</strong>
+            <strong style={{ color: "#ff0000", fontSize: ".82rem" }}>CONSULTAR PARTIDOS POR EQUIPO</strong>
             <select value={selectedTeamName} onChange={(event) => setSelectedTeamName(event.target.value)} aria-label="Elegir equipo para filtrar sus partidos" style={{ width: "100%", boxSizing: "border-box", padding: ".7rem", borderRadius: "8px", background: "#fff", color: "#171c27", fontWeight: 700 }}>
               <option value="">Todos los equipos · ver fixture completo</option>
               {(activeCategory.clubs || []).map((club) => <option key={club.club_id || club.club_name} value={club.club_name}>{club.club_name}</option>)}
@@ -493,7 +493,7 @@ export function FefutinTurnCompetition({
           {selectedTeamName && filteredRounds.length === 0 && <p style={{ color: "#bbb", textAlign: "center" }}>{teamMatchesView === "pending" ? "Este equipo no tiene partidos pendientes." : "Este equipo todavía no tiene partidos disputados."}</p>}
           {filteredRounds.map((round) => (
             <section key={round.round_id} className="tc-fefutin-round" style={{ padding: ".85rem", background: "#101010", border: "1px solid #444", borderRadius: "10px" }}>
-              <strong style={{ color: "#f3a0ad" }}>JORNADA {round.round_number} · {round.scheduled_date ? new Date(`${round.scheduled_date}T12:00:00`).toLocaleDateString("es-AR") : "Fecha a confirmar"}</strong>
+              <strong style={{ color: "#ff0000" }}>JORNADA {round.round_number} · {round.scheduled_date ? new Date(`${round.scheduled_date}T12:00:00`).toLocaleDateString("es-AR") : "Fecha a confirmar"}</strong>
               <div style={{ display: "grid", gap: ".5rem", marginTop: ".6rem" }}>
                 {(round.matches || []).map((match) => {
                   const homeClub = (activeCategory.clubs || []).find((club) => normalize(club.club_name) === normalize(match.team1));
@@ -507,7 +507,7 @@ export function FefutinTurnCompetition({
                         {homeLogo ? <img src={homeLogo} alt={`Escudo de ${match.team1}`} loading="lazy" style={{ width: "30px", height: "30px", objectFit: "contain", flexShrink: 0 }} /> : <span aria-hidden="true" style={{ width: "30px", textAlign: "center", flexShrink: 0 }}>⚽</span>}
                         <strong style={{ fontSize: ".78rem", lineHeight: 1.2, overflowWrap: "anywhere" }}>{match.team1}</strong>
                       </div>
-                      <strong style={{ minWidth: "54px", textAlign: "center", color: hasResult ? "#fff" : "#f3a0ad", fontSize: "1rem", fontWeight: 900, whiteSpace: "nowrap" }}>{hasResult ? `${match.score1} - ${match.score2}` : "VS"}</strong>
+                      <strong style={{ minWidth: "54px", textAlign: "center", color: hasResult ? "#fff" : "#ff0000", fontSize: "1rem", fontWeight: 900, whiteSpace: "nowrap" }}>{hasResult ? `${match.score1} - ${match.score2}` : "VS"}</strong>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: ".4rem", minWidth: 0 }}>
                         <strong style={{ fontSize: ".78rem", lineHeight: 1.2, textAlign: "right", overflowWrap: "anywhere" }}>{match.team2}</strong>
                         {awayLogo ? <img src={awayLogo} alt={`Escudo de ${match.team2}`} loading="lazy" style={{ width: "30px", height: "30px", objectFit: "contain", flexShrink: 0 }} /> : <span aria-hidden="true" style={{ width: "30px", textAlign: "center", flexShrink: 0 }}>⚽</span>}

@@ -26,7 +26,7 @@ const inputStyle = {
 };
 
 const buttonStyle = {
-  border: "1px solid #b5122a",
+  border: "1px solid #ff0000",
   borderRadius: "8px",
   padding: "0.65rem 0.9rem",
   background: "#171c27",
@@ -425,7 +425,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
 
   return (
     <div className="tc-form-screen" style={{ width: "100%", maxWidth: "100%", padding: 0, minHeight: "70vh", boxSizing: "border-box" }}>
-      <section className="cr-card" style={{ width: "100%", maxWidth: "100%", margin: "auto", padding: "clamp(1rem, 3vw, 2rem)", boxSizing: "border-box", background: "#080808", color: "#fff", border: "1px solid #b5122a" }}>
+      <section className="cr-card" style={{ width: "100%", maxWidth: "100%", margin: "auto", padding: "clamp(1rem, 3vw, 2rem)", boxSizing: "border-box", background: "#080808", color: "#fff", border: "1px solid #ff0000" }}>
         {!isRegistrationScreen && !isRosterMenuScreen && <>
         <button
           type="button"
@@ -446,7 +446,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
           {mode === "equipos" && selectedSection ? currentUser?.role === "referente" ? "← Volver a MI CLUB" : "← Volver a la ficha del club" : mode === "equipos" && activeClubId && currentUser?.role !== "referente" ? "← Volver a clubes" : "← Volver al inicio"}
         </button>
         <>
-        <p style={{ color: "#b5122a", fontWeight: 900, letterSpacing: ".12em", fontSize: ".72rem", margin: "1.25rem 0 .35rem" }}>
+        <p style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em", fontSize: ".72rem", margin: "1.25rem 0 .35rem" }}>
           {isManager ? "GESTIÓN DE CLUBES" : "ÁREA DEL REFERENTE"}
         </p>
         <h2 className="cr-title" style={{ color: "#fff", margin: "0 0 .5rem" }}>
@@ -470,7 +470,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                       : currentUser?.role === "referente" ? "Consultá la información institucional de tu club." : "Seleccioná tu club para consultar su información."}
         </p>
 
-        {error && <p role="alert" style={{ color: "#fecaca", background: "#450a0a", border: "1px solid #b5122a", borderRadius: "8px", padding: ".75rem" }}>{error}</p>}
+        {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", borderRadius: "8px", padding: ".75rem" }}>{error}</p>}
         {notice && <p role="status" style={{ color: "#bbf7d0", background: "#052e16", border: "1px solid #166534", borderRadius: "8px", padding: ".75rem" }}>{notice}</p>}
 
         {loading ? (
@@ -492,7 +492,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                       type="button"
                       onClick={() => setSelectedClubId(item.club_id)}
                       title={item.club_name}
-                      style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: ".55rem", minWidth: 0, minHeight: "132px", padding: ".8rem .45rem", border: "1px solid #b5122a", borderRadius: "10px", background: "#111", color: "#fff", cursor: "pointer" }}
+                      style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: ".55rem", minWidth: 0, minHeight: "132px", padding: ".8rem .45rem", border: "1px solid #ff0000", borderRadius: "10px", background: "#111", color: "#fff", cursor: "pointer" }}
                     >
                       <span style={{ width: "76px", height: "76px", display: "grid", placeItems: "center", overflow: "hidden", borderRadius: "9px", background: "#fff" }}>
                         {logoUrl ? <img src={logoUrl} alt="" style={{ width: "84%", height: "84%", objectFit: "contain", display: "block" }} /> : <span style={{ color: "#171c27", fontSize: ".62rem", fontWeight: 900 }}>SIN ESCUDO</span>}
@@ -504,8 +504,8 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
               </div>
             ) : mode === "equipos" && activeClubId && !selectedSection && !isManager ? (
               <div style={{ display: "grid", gap: "1rem", marginTop: "1.25rem" }}>
-                <article style={{ overflow: "hidden", border: "2px solid #b5122a", borderRadius: "18px", background: "linear-gradient(135deg,#292929 0%,#111 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)", maxWidth: "100%", width: "100%", margin: 0 }}>
-                  <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".8rem", padding: ".9rem 1rem", background: "#b5122a" }}>
+                <article style={{ overflow: "hidden", border: "2px solid #ff0000", borderRadius: "18px", background: "linear-gradient(135deg,#292929 0%,#111 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)", maxWidth: "100%", width: "100%", margin: 0 }}>
+                  <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".8rem", padding: ".9rem 1rem", background: "#ff0000" }}>
                     <div>
                       <p style={{ margin: 0, color: "#fff", fontWeight: 900, letterSpacing: ".12em" }}>FEFUTIN</p>
                       <p style={{ margin: ".2rem 0 0", color: "#fff", fontSize: ".65rem", fontWeight: 800, letterSpacing: ".06em" }}>CREDENCIAL INSTITUCIONAL</p>
@@ -513,7 +513,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                     <span style={{ fontSize: "1.8rem" }}>🏅</span>
                   </header>
                   <div style={{ display: "grid", gridTemplateColumns: "clamp(105px,28%,160px) minmax(0,1fr)", gap: "clamp(.8rem,3vw,1.2rem)", alignItems: "center", padding: "clamp(.9rem,3vw,1.3rem)" }}>
-                    <div style={{ aspectRatio: "1", display: "grid", placeItems: "center", overflow: "hidden", border: "2px solid #b5122a", borderRadius: "12px", background: "#fff" }}>
+                    <div style={{ aspectRatio: "1", display: "grid", placeItems: "center", overflow: "hidden", border: "2px solid #ff0000", borderRadius: "12px", background: "#fff" }}>
                       {club?.logo_path ? <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(club.logo_path).data.publicUrl} alt={"Escudo de " + club.club_name} style={{ width: "82%", height: "82%", objectFit: "contain", display: "block" }} /> : <span style={{ color: "#171c27", fontWeight: 900, fontSize: ".7rem" }}>SIN ESCUDO</span>}
                     </div>
                     <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
@@ -522,14 +522,14 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                       <p style={{ margin: ".2rem 0 0", color: "#fff", fontSize: "1.15rem", fontWeight: 900, letterSpacing: ".06em" }}>{club?.affiliate_number || "PENDIENTE DE ASIGNACIÓN"}</p>
                     </div>
                   </div>
-                  <footer style={{ padding: ".65rem 1rem", borderTop: "1px solid #b5122a", background: "#090909", color: "#ddd", fontSize: ".65rem", fontWeight: 800, letterSpacing: ".08em" }}>CLUB REGISTRADO EN FEFUTIN · CARNET DIGITAL</footer>
+                  <footer style={{ padding: ".65rem 1rem", borderTop: "1px solid #ff0000", background: "#090909", color: "#ddd", fontSize: ".65rem", fontWeight: 800, letterSpacing: ".08em" }}>CLUB REGISTRADO EN FEFUTIN · CARNET DIGITAL</footer>
                 </article>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: ".85rem" }}>
                   {[
                     { id: "listas", title: "LISTA DE BUENA FE", description: "Jugadores, fichas y estado de habilitación", symbol: "📋" },
                     { id: "datos", title: "DATOS DEL CLUB", description: "Información institucional y datos de contacto", symbol: "🏟️" },
                   ].map((section) => (
-                    <button key={section.id} type="button" onClick={() => setSelectedSection(section.id)} style={{ minHeight: "140px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: ".65rem", padding: "1.1rem", border: "1px solid #b5122a", borderRadius: "12px", background: "#111", color: "#fff", cursor: "pointer", textAlign: "center" }}>
+                    <button key={section.id} type="button" onClick={() => setSelectedSection(section.id)} style={{ minHeight: "140px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: ".65rem", padding: "1.1rem", border: "1px solid #ff0000", borderRadius: "12px", background: "#111", color: "#fff", cursor: "pointer", textAlign: "center" }}>
                       <span style={{ fontSize: "2rem" }}>{section.symbol}</span>
                       <strong style={{ fontSize: ".95rem", letterSpacing: ".04em" }}>{section.title}</strong>
                       <span style={{ color: "#ccc", fontSize: ".78rem", lineHeight: 1.4 }}>{section.description}</span>
@@ -544,7 +544,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                   { id: "datos", title: "DATOS DEL CLUB", description: "Información institucional y escudo", symbol: "🏟️" },
                   { id: "carnets", title: "CARNETS", description: "Credenciales digitales de los jugadores", symbol: "🪪" },
                 ].map((section) => (
-                  <button key={section.id} type="button" onClick={() => setSelectedSection(section.id)} style={{ minHeight: "155px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: ".65rem", padding: "1.1rem", border: "1px solid #b5122a", borderRadius: "12px", background: "#111", color: "#fff", cursor: "pointer", textAlign: "center" }}>
+                  <button key={section.id} type="button" onClick={() => setSelectedSection(section.id)} style={{ minHeight: "155px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: ".65rem", padding: "1.1rem", border: "1px solid #ff0000", borderRadius: "12px", background: "#111", color: "#fff", cursor: "pointer", textAlign: "center" }}>
                     <span style={{ fontSize: "2rem" }}>{section.symbol}</span>
                     <strong style={{ fontSize: ".95rem", letterSpacing: ".04em" }}>{section.title}</strong>
                     <span style={{ color: "#ccc", fontSize: ".78rem", lineHeight: 1.4 }}>{section.description}</span>
@@ -570,7 +570,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                 ) : (
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,250px),1fr))", gap: ".85rem" }}>
                     {clubTournamentSummaries.map((item, index) => (
-                      <article key={`${item.tournament_id}-${item.branch_name}-${item.turno}-${index}`} style={{ minWidth: 0, border: "1px solid #b5122a", borderRadius: "12px", padding: "1rem", background: "linear-gradient(145deg,#202633 0%,#111 70%)", boxShadow: "0 5px 16px rgba(0,0,0,.2)" }}>
+                      <article key={`${item.tournament_id}-${item.branch_name}-${item.turno}-${index}`} style={{ minWidth: 0, border: "1px solid #ff0000", borderRadius: "12px", padding: "1rem", background: "linear-gradient(145deg,#202633 0%,#111 70%)", boxShadow: "0 5px 16px rgba(0,0,0,.2)" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: ".5rem" }}>
                           <span style={{ color: "#ffb3bf", fontSize: ".68rem", fontWeight: 900, letterSpacing: ".08em" }}>TORNEO FEFUTIN</span>
                           <span style={{ color: "#86efac", border: "1px solid #39734d", borderRadius: "20px", padding: ".2rem .45rem", fontSize: ".62rem", fontWeight: 900, whiteSpace: "nowrap" }}>PARTICIPA</span>
@@ -589,7 +589,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                         <div style={{ borderTop: "1px solid #444", paddingTop: ".7rem" }}>
                           <div style={{ display: "flex", justifyContent: "space-between", gap: ".5rem", alignItems: "center", marginBottom: ".45rem" }}>
                             <strong style={{ color: "#ffb3bf", fontSize: ".72rem" }}>CATEGORÍAS INSCRIPTAS</strong>
-                            <span style={{ color: "#fff", background: "#b5122a", borderRadius: "20px", padding: ".15rem .45rem", fontSize: ".68rem", fontWeight: 900 }}>{item.categories.length}</span>
+                            <span style={{ color: "#fff", background: "#ff0000", borderRadius: "20px", padding: ".15rem .45rem", fontSize: ".68rem", fontWeight: 900 }}>{item.categories.length}</span>
                           </div>
                           <div style={{ display: "flex", flexWrap: "wrap", gap: ".4rem" }}>
                             {item.categories.map((category) => <span key={category} style={{ color: "#fff", background: "#303744", border: "1px solid #505969", borderRadius: "7px", padding: ".35rem .5rem", fontSize: ".75rem", fontWeight: 700 }}>{category}</span>)}
@@ -606,8 +606,8 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
               </div>
             ) : mode === "equipos" && selectedSection === "datos" ? (
               <div style={{ display: "grid", width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", alignSelf: "stretch", gap: "1.1rem", marginTop: "1.25rem" }}>
-                <section style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", border: "1px solid #b5122a", borderRadius: "12px", background: "#111", padding: "1rem" }}>
-                  <p style={{ color: "#b5122a", fontSize: ".7rem", fontWeight: 900, letterSpacing: ".1em", margin: "0 0 .8rem" }}>DATOS INSTITUCIONALES Y DE CONTACTO</p>
+                <section style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", border: "1px solid #ff0000", borderRadius: "12px", background: "#111", padding: "1rem" }}>
+                  <p style={{ color: "#ff0000", fontSize: ".7rem", fontWeight: 900, letterSpacing: ".1em", margin: "0 0 .8rem" }}>DATOS INSTITUCIONALES Y DE CONTACTO</p>
                   <h3 style={{ color: "#fff", margin: "0 0 1rem", overflowWrap: "anywhere" }}>{club?.club_name}</h3>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: ".9rem" }}>
                     {[
@@ -635,7 +635,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                 )}
 
                 {mode === "equipos" && selectedSection === "listas" && currentUser?.role === "referente" && rosterView === "inscripcion" && (
-                  <section style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".6rem", alignItems: "end", padding: ".9rem", marginTop: "1rem", border: "1px solid #b5122a", borderRadius: "10px", background: "#171717" }}>
+                  <section style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".6rem", alignItems: "end", padding: ".9rem", marginTop: "1rem", border: "1px solid #ff0000", borderRadius: "10px", background: "#171717" }}>
                     <label style={{ display: "grid", gap: ".35rem", color: "#fff", fontSize: ".78rem", fontWeight: 800 }}>
                       AGREGAR CATEGORÍA PERMANENTE
                       <input value={newCategoryName} onChange={(event) => setNewCategoryName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") createPermanentCategory(); }} placeholder="Ej.: Infantil 2018, Femenino..." style={filterInputStyle} maxLength={80} />
@@ -646,8 +646,8 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
 
                 {mode === "equipos" && selectedSection === "listas" && currentUser?.role === "referente" && rosterView === "menu" && (
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: ".75rem", marginTop: "1rem" }}>
-                    <button type="button" onClick={() => { setRosterView("registrados"); setEditingPlayer(null); }} style={{ ...buttonStyle, minHeight: "76px", background: rosterView === "registrados" ? "#b5122a" : "#171c27" }}>👥 JUGADORES REGISTRADOS</button>
-                    <button type="button" onClick={() => { setRosterView("inscripcion"); setEditingPlayer(null); }} style={{ ...buttonStyle, minHeight: "76px", background: rosterView === "inscripcion" ? "#b5122a" : "#171c27" }}>📝 INSCRIPCIÓN</button>
+                    <button type="button" onClick={() => { setRosterView("registrados"); setEditingPlayer(null); }} style={{ ...buttonStyle, minHeight: "76px", background: rosterView === "registrados" ? "#ff0000" : "#171c27" }}>👥 JUGADORES REGISTRADOS</button>
+                    <button type="button" onClick={() => { setRosterView("inscripcion"); setEditingPlayer(null); }} style={{ ...buttonStyle, minHeight: "76px", background: rosterView === "inscripcion" ? "#ff0000" : "#171c27" }}>📝 INSCRIPCIÓN</button>
                   </div>
                 )}
 
@@ -735,7 +735,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                         <h3 style={{ color: "#fff", fontSize: "1rem", margin: "0 0 .65rem" }}>{getParticipationLabel(item)}</h3>
                         <div style={{ overflowX: "auto", border: "1px solid #444", borderRadius: "8px" }}>
                           <table style={{ width: "100%", minWidth: "720px", borderCollapse: "collapse", color: "#fff", textAlign: "left", background: "#090909" }}>
-                            <thead><tr style={{ background: "#b5122a" }}>
+                            <thead><tr style={{ background: "#ff0000" }}>
                               {["N.º", "APELLIDO", "NOMBRE", "DNI", "FECHA NAC.", "FOTO", ""].map((heading, i) => <th key={i} style={{ padding: ".6rem .5rem", fontSize: ".68rem", whiteSpace: "nowrap" }}>{heading}</th>)}
                             </tr></thead>
                             <tbody>
@@ -743,13 +743,13 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                                 const locked = readOnly || player.approval_status === "aprobado" || player.approval_status === "rechazado";
                                 const photoUrl = player.photo_path ? supabase.storage.from("fefutin-player-photos").getPublicUrl(player.photo_path).data.publicUrl : "";
                                 return <tr key={player.id} style={{ borderTop: "1px solid #333" }}>
-                                  <td style={{ padding: ".4rem .5rem", color: "#fca5a5", fontWeight: 900 }}>{index + 1}</td>
+                                  <td style={{ padding: ".4rem .5rem", color: "#ff0000", fontWeight: 900 }}>{index + 1}</td>
                                   {["last_name", "first_name", "dni", "birth_date"].map((field) => <td key={field} style={{ padding: ".35rem" }}>
                                     <input type={field === "birth_date" ? "date" : "text"} inputMode={field === "dni" ? "numeric" : undefined} value={player[field] || ""} disabled={locked} onChange={(event) => updatePlayer(item.club_tournament_id, player.id, field, event.target.value)} placeholder={field === "last_name" ? "Apellido" : field === "first_name" ? "Nombre" : field === "dni" ? "DNI" : ""} style={{ ...inputStyle, minWidth: field === "birth_date" ? "145px" : field === "dni" ? "110px" : "125px", padding: ".55rem .45rem", fontSize: ".8rem" }} />
                                   </td>)}
                                   <td style={{ padding: ".4rem .5rem", minWidth: "100px" }}>
                                     {photoUrl ? <img src={photoUrl} alt="" style={{ width: "38px", height: "38px", objectFit: "cover", borderRadius: "5px", display: "block", marginBottom: ".25rem" }} /> : <span style={{ display: "block", color: "#999", fontSize: ".6rem", marginBottom: ".25rem" }}>SIN FOTO</span>}
-                                    {!locked && <label style={{ color: "#fca5a5", fontSize: ".68rem", fontWeight: 800, cursor: "pointer" }}>{uploadingPlayerId === player.id ? "Subiendo..." : "Cargar foto"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingPlayerId === player.id} onChange={(event) => uploadPlayerPhoto(item.club_tournament_id, player.id, event.target.files?.[0])} style={{ display: "none" }} /></label>}
+                                    {!locked && <label style={{ color: "#ff0000", fontSize: ".68rem", fontWeight: 800, cursor: "pointer" }}>{uploadingPlayerId === player.id ? "Subiendo..." : "Cargar foto"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingPlayerId === player.id} onChange={(event) => uploadPlayerPhoto(item.club_tournament_id, player.id, event.target.files?.[0])} style={{ display: "none" }} /></label>}
                                   </td>
                                   <td style={{ padding: ".35rem" }}>{!locked && <button type="button" onClick={() => removePlayer(item.club_tournament_id, player.id)} style={{ ...buttonStyle, padding: ".4rem .55rem" }} aria-label="Quitar jugador">✕</button>}</td>
                                 </tr>;
@@ -795,8 +795,8 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                       transform: `translateY(${activeTournamentIndex === tournamentIndex ? "-3px" : "7px"}) scale(${activeTournamentIndex === tournamentIndex ? 1.08 : 0.78}) rotateY(${activeTournamentIndex > tournamentIndex ? "7deg" : activeTournamentIndex < tournamentIndex ? "-7deg" : "0deg"})`,
                       opacity: Math.abs(activeTournamentIndex - tournamentIndex) > 2 ? 0.58 : activeTournamentIndex === tournamentIndex ? 1 : 0.82,
                       transition: "transform 260ms cubic-bezier(.2,.8,.2,1), opacity 260ms ease",
-                      border: "1px solid #b5122a", borderRadius: "11px", background: "#111", padding: "1rem", cursor: "pointer"
-                    } : { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", alignSelf: "stretch", border: "1px solid #b5122a", borderRadius: "11px", background: "#111", padding: "1rem", cursor: "default" }}
+                      border: "1px solid #ff0000", borderRadius: "11px", background: "#111", padding: "1rem", cursor: "pointer"
+                    } : { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", alignSelf: "stretch", border: "1px solid #ff0000", borderRadius: "11px", background: "#111", padding: "1rem", cursor: "default" }}
                   >
 {selectedSection !== "listas" && (
                     <div style={{ display: "flex", alignItems: "center", gap: ".75rem", flexWrap: "wrap" }}>
@@ -805,14 +805,14 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                         <strong style={{ display: "block", color: "#fff", fontSize: "1rem" }}>{item.club_name}</strong>
                         <span style={{ display: "block", color: "#ccc", fontSize: ".82rem" }}>{item.headquarters_address}</span>
                       </div>
-                      <span style={{ color: item.team_status === "presentada" ? "#86efac" : "#fca5a5", border: "1px solid currentColor", borderRadius: "20px", padding: ".3rem .55rem", fontSize: ".68rem", fontWeight: 900 }}>{statusLabel}</span>
+                      <span style={{ color: item.team_status === "presentada" ? "#86efac" : "#ff0000", border: "1px solid currentColor", borderRadius: "20px", padding: ".3rem .55rem", fontSize: ".68rem", fontWeight: 900 }}>{statusLabel}</span>
                     </div>
                     )}
 
                     <div style={{ margin: ".9rem 0", padding: ".75rem", borderRadius: "8px", background: "#171c27" }}>
                       <strong style={{ color: "#fff", display: "block" }}>{mode === "torneos" ? item.tournament_title : selectedSection === "listas" && currentUser?.role === "referente" ? item.category_label : "PLANTEL PERMANENTE"}</strong>
                       {!(selectedSection === "listas" && currentUser?.role === "referente") && <>
-                        <span style={{ color: "#fca5a5", fontWeight: 800, fontSize: ".9rem" }}>{getParticipationLabel(item)}</span>
+                        <span style={{ color: "#ff0000", fontWeight: 800, fontSize: ".9rem" }}>{getParticipationLabel(item)}</span>
                         <div style={{ color: "#aaa", fontSize: ".78rem", marginTop: ".25rem" }}>Equipo: {item.club_name} · {getParticipationLabel(item)}</div>
                       </>}
                     </div>
@@ -830,9 +830,9 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                     ) : (
                       <>
                         {isEditingThis && currentEditingPlayer ? (
-                          <div style={{ marginTop: "1rem", padding: "1rem", border: "1px solid #b5122a", borderRadius: "12px", background: "#080808" }}>
+                          <div style={{ marginTop: "1rem", padding: "1rem", border: "1px solid #ff0000", borderRadius: "12px", background: "#080808" }}>
                             <button type="button" onClick={() => setEditingPlayer(null)} style={{ ...buttonStyle, marginBottom: "1rem" }}>← Volver a la lista</button>
-                            <p style={{ color: "#b5122a", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".1em", margin: "0 0 .35rem" }}>FICHA INDIVIDUAL</p>
+                            <p style={{ color: "#ff0000", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".1em", margin: "0 0 .35rem" }}>FICHA INDIVIDUAL</p>
                             <h3 style={{ color: "#fff", margin: "0 0 1rem" }}>{currentEditingPlayer.first_name || currentEditingPlayer.last_name ? `${currentEditingPlayer.last_name} ${currentEditingPlayer.first_name}` : "Nuevo jugador"}</h3>
                             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 230px), 1fr))", gap: ".85rem" }}>
                               <label style={{ color: "#eee", display: "grid", gap: ".35rem", fontSize: ".82rem" }}>Apellido
@@ -859,7 +859,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                             <div style={{ marginTop: "1rem", display: "grid", gap: ".55rem" }}>
                               <span style={{ color: "#eee", fontSize: ".82rem", fontWeight: 700 }}>Fotografía individual</span>
                               {currentEditingPlayer.photo_path ? (
-                                <img src={supabase.storage.from("fefutin-player-photos").getPublicUrl(currentEditingPlayer.photo_path).data.publicUrl} alt="Foto del jugador" style={{ width: "112px", height: "132px", objectFit: "cover", borderRadius: "8px", border: "1px solid #b5122a" }} />
+                                <img src={supabase.storage.from("fefutin-player-photos").getPublicUrl(currentEditingPlayer.photo_path).data.publicUrl} alt="Foto del jugador" style={{ width: "112px", height: "132px", objectFit: "cover", borderRadius: "8px", border: "1px solid #ff0000" }} />
                               ) : <span style={{ color: "#facc15", fontSize: ".82rem" }}>Todavía no se cargó una fotografía.</span>}
                               {!readOnly && item.team_status !== "presentada" && currentEditingPlayer.approval_status !== "aprobado" && currentEditingPlayer.approval_status !== "rechazado" && (
                                 <label style={{ ...buttonStyle, display: "inline-block", width: "fit-content", cursor: "pointer" }}>
@@ -879,17 +879,17 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                                 const photoUrl = player.photo_path ? supabase.storage.from("fefutin-player-photos").getPublicUrl(player.photo_path).data.publicUrl : "";
                                 return (
                                   <div key={player.id} style={{ display: "grid", gridTemplateColumns: "76px minmax(0, 1fr) auto", alignItems: "center", columnGap: ".85rem", rowGap: ".5rem", padding: ".8rem", border: "1px solid #333", borderRadius: "10px", background: "#080808", minWidth: 0 }}>
-                                    <button type="button" onClick={() => rosterView !== "registrados" && setEditingPlayer({ participationId: item.club_tournament_id, playerId: player.id })} disabled={rosterView === "registrados"} aria-label={`Ver ficha de ${player.first_name} ${player.last_name}`} title="Ver ficha personal" style={{ gridColumn: "1", gridRow: "1", width: "76px", height: "76px", padding: 0, border: "1px solid #b5122a", borderRadius: "9px", overflow: "hidden", background: "#222", cursor: rosterView === "registrados" ? "default" : "pointer", display: "grid", placeItems: "center" }}>
+                                    <button type="button" onClick={() => rosterView !== "registrados" && setEditingPlayer({ participationId: item.club_tournament_id, playerId: player.id })} disabled={rosterView === "registrados"} aria-label={`Ver ficha de ${player.first_name} ${player.last_name}`} title="Ver ficha personal" style={{ gridColumn: "1", gridRow: "1", width: "76px", height: "76px", padding: 0, border: "1px solid #ff0000", borderRadius: "9px", overflow: "hidden", background: "#222", cursor: rosterView === "registrados" ? "default" : "pointer", display: "grid", placeItems: "center" }}>
                                       {photoUrl ? <img src={photoUrl} alt={`Foto de ${player.first_name} ${player.last_name}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /> : <span style={{ color: "#aaa", fontSize: ".62rem" }}>SIN FOTO</span>}
                                     </button>
                                     <div style={{ minWidth: 0, gridColumn: "2", gridRow: "1", alignSelf: "center" }}>
                                       <strong style={{ display: "block", color: "#fff", fontSize: "1rem", lineHeight: 1.3, overflowWrap: "break-word", wordBreak: "normal" }}>{player.last_name || "Apellido pendiente"}, {player.first_name || "Nombre pendiente"}</strong>
-                                      <span style={{ display: "block", color: "#fca5a5", fontSize: ".78rem", marginTop: ".3rem" }}>{getParticipationLabel(item)}</span>
+                                      <span style={{ display: "block", color: "#ff0000", fontSize: ".78rem", marginTop: ".3rem" }}>{getParticipationLabel(item)}</span>
                                       {player.carnet_number && (
                                         <div style={{ marginTop: ".35rem", display: "flex", flexWrap: "wrap", alignItems: "center", gap: ".4rem" }}>
                                           <span style={{ color: "#ddd", fontSize: ".7rem", fontWeight: 700 }}>{player.carnet_number}</span>
                                           <span style={{
-                                            color: player.carnet_status === "habilitado" ? "#86efac" : player.carnet_status === "no_habilitado" ? "#fca5a5" : player.carnet_status === "en_proceso" ? "#93c5fd" : "#facc15",
+                                            color: player.carnet_status === "habilitado" ? "#86efac" : player.carnet_status === "no_habilitado" ? "#ff0000" : player.carnet_status === "en_proceso" ? "#93c5fd" : "#facc15",
                                             border: "1px solid currentColor",
                                             borderRadius: "20px",
                                             padding: ".16rem .45rem",
@@ -903,7 +903,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                                       )}
                                     </div>
                                     {!readOnly && rosterView !== "registrados" && item.team_status !== "presentada" && player.approval_status !== "aprobado" && player.approval_status !== "rechazado" && (
-                                      <button type="button" onClick={() => removePlayer(item.club_tournament_id, player.id)} title="Quitar jugador" aria-label="Quitar jugador" style={{ gridColumn: "3", gridRow: "1", padding: ".55rem .7rem", border: "1px solid #b5122a", borderRadius: "8px", background: "#171c27", color: "#fecaca", cursor: "pointer" }}>✕</button>
+                                      <button type="button" onClick={() => removePlayer(item.club_tournament_id, player.id)} title="Quitar jugador" aria-label="Quitar jugador" style={{ gridColumn: "3", gridRow: "1", padding: ".55rem .7rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#171c27", color: "#fecaca", cursor: "pointer" }}>✕</button>
                                     )}
                                   </div>
                                 );
@@ -963,14 +963,14 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
               INSCRIPCIÓN DE JUGADOR
             </h2>
             <p style={{ color: "#ccc", lineHeight: 1.5 }}>Completá una ficha por jugador. Al guardar, quedará pendiente de revisión para la emisión de su carnet FEFUTIN.</p>
-            {error && <p role="alert" style={{ color: "#fecaca", background: "#450a0a", border: "1px solid #b5122a", padding: ".7rem", borderRadius: "8px" }}>{error}</p>}
+            {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", padding: ".7rem", borderRadius: "8px" }}>{error}</p>}
             {notice && <p role="status" style={{ color: "#bbf7d0", background: "#052e16", border: "1px solid #166534", padding: ".7rem", borderRadius: "8px" }}>{notice}</p>}
             <div style={{ display: "grid", gap: ".9rem", marginTop: "1rem" }}>
               <label style={{ display: "grid", gap: ".35rem", color: "#fff", fontSize: ".8rem", fontWeight: 800 }}>
                 CLUB ACTUAL
                 <input value={club?.club_name || participations[0]?.club_name || ""} readOnly style={{ ...inputStyle, background: "#e5e7eb" }} />
               </label>
-              <section style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".6rem", alignItems: "end", padding: ".85rem", border: "1px solid #b5122a", borderRadius: "10px", background: "#171717" }}>
+              <section style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".6rem", alignItems: "end", padding: ".85rem", border: "1px solid #ff0000", borderRadius: "10px", background: "#171717" }}>
                 <label style={{ display: "grid", gap: ".35rem", color: "#fff", fontSize: ".78rem", fontWeight: 800 }}>
                   ¿NO EXISTE LA CATEGORÍA? CREALA ACÁ
                   <input value={newCategoryName} onChange={(event) => setNewCategoryName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); createPermanentCategory(); } }} placeholder="Ej.: Cat. 2018" style={filterInputStyle} maxLength={80} />
@@ -1007,12 +1007,12 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                 ].map(([kind, label, path]) => <label key={kind} style={{ display: "grid", gap: ".35rem", color: "#fff", fontSize: ".78rem", fontWeight: 800 }}>
                   {label}
                   <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" disabled={registrationUploads[kind]} onChange={(event) => uploadRegistrationDocument(kind, event.target.files?.[0])} style={{ color: "#fff" }} />
-                  <span style={{ color: path ? "#86efac" : "#fca5a5", fontSize: ".72rem" }}>{registrationUploads[kind] ? "Subiendo..." : path ? "Documento cargado de forma privada" : "Pendiente de carga · máximo 5 MB"}</span>
+                  <span style={{ color: path ? "#86efac" : "#ff0000", fontSize: ".72rem" }}>{registrationUploads[kind] ? "Subiendo..." : path ? "Documento cargado de forma privada" : "Pendiente de carga · máximo 5 MB"}</span>
                 </label>)}
               </section>
               <section style={{ display: "grid", gap: ".65rem", padding: ".9rem", border: "1px solid #444", borderRadius: "10px" }}>
                 <strong style={{ color: "#fff" }}>FOTOGRAFÍA DEL JUGADOR</strong>
-                {registrationPlayer.photo_path ? <img src={supabase.storage.from("fefutin-player-photos").getPublicUrl(registrationPlayer.photo_path).data.publicUrl} alt="Foto del jugador" style={{ width: "112px", height: "132px", objectFit: "cover", borderRadius: "8px", border: "1px solid #b5122a" }} /> : <span style={{ color: "#fca5a5", fontSize: ".75rem" }}>Todavía no se cargó una fotografía.</span>}
+                {registrationPlayer.photo_path ? <img src={supabase.storage.from("fefutin-player-photos").getPublicUrl(registrationPlayer.photo_path).data.publicUrl} alt="Foto del jugador" style={{ width: "112px", height: "132px", objectFit: "cover", borderRadius: "8px", border: "1px solid #ff0000" }} /> : <span style={{ color: "#ff0000", fontSize: ".75rem" }}>Todavía no se cargó una fotografía.</span>}
                 <label style={{ ...buttonStyle, display: "inline-block", width: "fit-content", cursor: "pointer" }}>
                   {registrationUploads.photo ? "Subiendo fotografía..." : registrationPlayer.photo_path ? "Cambiar fotografía" : "＋ Cargar fotografía"}
                   <input type="file" accept="image/jpeg,image/png,image/webp" disabled={registrationUploads.photo} onChange={(event) => uploadRegistrationDocument("photo", event.target.files?.[0])} style={{ display: "none" }} />
@@ -1028,7 +1028,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
               </button>
             </div>
 
-            <section style={{ display: "grid", gap: ".75rem", marginTop: "1.5rem", paddingTop: "1rem", borderTop: "2px solid #b5122a" }}>
+            <section style={{ display: "grid", gap: ".75rem", marginTop: "1.5rem", paddingTop: "1rem", borderTop: "2px solid #ff0000" }}>
               <div>
                 <h3 style={{ color: "#fff", margin: 0, fontSize: "1rem" }}>PADRÓN DE JUGADORES</h3>
                 <p style={{ color: "#aaa", fontSize: ".75rem", margin: ".3rem 0 0" }}>Todos los jugadores inscriptos en el plantel permanente, incluidos los que esperan revisión o carnet.</p>
@@ -1045,21 +1045,21 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                   <div key={item.club_tournament_id} style={{ minWidth: 0, border: "1px solid #444", borderRadius: "9px", overflow: "hidden" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem", padding: ".65rem .75rem", background: "#171c27" }}>
                       <strong style={{ color: "#fff", fontSize: ".88rem" }}>{getParticipationLabel(item)}</strong>
-                      <span style={{ color: "#fca5a5", fontSize: ".72rem", fontWeight: 800 }}>{players.length} {players.length === 1 ? "jugador" : "jugadores"}</span>
+                      <span style={{ color: "#ff0000", fontSize: ".72rem", fontWeight: 800 }}>{players.length} {players.length === 1 ? "jugador" : "jugadores"}</span>
                     </div>
                     <div style={{ overflowX: "auto" }}>
                       <table style={{ width: "100%", minWidth: "620px", borderCollapse: "collapse", color: "#fff", textAlign: "left", background: "#090909" }}>
-                        <thead><tr style={{ background: "#b5122a" }}>
+                        <thead><tr style={{ background: "#ff0000" }}>
                           {["N.º", "FOTO", "JUGADOR", "DNI", "CATEGORÍA", "CARNET / ESTADO"].map((heading) => <th key={heading} style={{ padding: ".55rem .5rem", fontSize: ".65rem", whiteSpace: "nowrap" }}>{heading}</th>)}
                         </tr></thead>
                         <tbody>
                           {players.map((player, index) => {
                             const photoUrl = player.photo_path ? supabase.storage.from("fefutin-player-photos").getPublicUrl(player.photo_path).data.publicUrl : "";
                             const approval = player.approval_status === "aprobado" ? "APROBADO" : player.approval_status === "rechazado" ? "RECHAZADO" : "PENDIENTE DE REVISIÓN";
-                            const approvalColor = player.approval_status === "aprobado" ? "#86efac" : player.approval_status === "rechazado" ? "#fca5a5" : "#facc15";
+                            const approvalColor = player.approval_status === "aprobado" ? "#86efac" : player.approval_status === "rechazado" ? "#ff0000" : "#facc15";
                             return (
                               <tr key={player.id || index} style={{ borderTop: "1px solid #333" }}>
-                                <td style={{ padding: ".45rem .5rem", color: "#fca5a5", fontWeight: 900 }}>{index + 1}</td>
+                                <td style={{ padding: ".45rem .5rem", color: "#ff0000", fontWeight: 900 }}>{index + 1}</td>
                                 <td style={{ padding: ".35rem .5rem" }}>{photoUrl ? <img src={photoUrl} alt="" style={{ width: "38px", height: "44px", objectFit: "cover", borderRadius: "5px", display: "block" }} /> : <span style={{ color: "#888", fontSize: ".65rem" }}>Sin foto</span>}</td>
                                 <td style={{ padding: ".45rem .5rem", minWidth: "145px", fontWeight: 800 }}>{[player.last_name, player.first_name].filter(Boolean).join(", ") || "Sin nombre"}</td>
                                 <td style={{ padding: ".45rem .5rem", whiteSpace: "nowrap" }}>{player.dni || "—"}</td>
@@ -1083,9 +1083,9 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
         )}
         {isRosterMenuScreen && (
           <div style={{ display: "grid", gap: "1rem", width: "100%", margin: 0 }}>
-            {error && <p role="alert" style={{ color: "#fecaca", background: "#450a0a", border: "1px solid #b5122a", borderRadius: "8px", padding: ".75rem", margin: 0 }}>{error}</p>}
+            {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", borderRadius: "8px", padding: ".75rem", margin: 0 }}>{error}</p>}
             {notice && <p role="status" style={{ color: "#bbf7d0", background: "#052e16", border: "1px solid #166534", borderRadius: "8px", padding: ".75rem", margin: 0 }}>{notice}</p>}
-            <section style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".6rem", alignItems: "end", padding: ".9rem", border: "1px solid #b5122a", borderRadius: "10px", background: "#171717" }}>
+            <section style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".6rem", alignItems: "end", padding: ".9rem", border: "1px solid #ff0000", borderRadius: "10px", background: "#171717" }}>
               <label style={{ display: "grid", gap: ".35rem", color: "#fff", fontSize: ".78rem", fontWeight: 800 }}>
                 CREAR CATEGORÍA DEL PLANTEL PERMANENTE
                 <input value={newCategoryName} onChange={(event) => setNewCategoryName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") createPermanentCategory(); }} placeholder="Ej.: Cat. 2018" style={filterInputStyle} maxLength={80} />

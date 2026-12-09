@@ -185,7 +185,7 @@ export function FefutinPayments({ currentUser, onBack }) {
     <main style={{ width: "100%", maxWidth: 1100, margin: "0 auto", padding: "1rem", color: "#fff", fontFamily: "'Montserrat', sans-serif" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".75rem", flexWrap: "wrap", marginBottom: "1rem" }}>
         <div>
-          <div style={{ color: "#f2a0ad", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".13em" }}>GESTIÓN ECONÓMICA FEFUTIN</div>
+          <div style={{ color: "#ff0000", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".13em" }}>GESTIÓN ECONÓMICA FEFUTIN</div>
           <h1 style={{ margin: ".25rem 0 0", fontSize: "clamp(1.35rem,4vw,2rem)", color: "#fff" }}>Pagos y compras</h1>
           <p style={{ margin: ".35rem 0 0", color: "#c4cad4", fontSize: ".88rem" }}>
             {isAdminOrDirectivo ? "Resumen general de cargos, pagos y deudas de los clubes." : "Estado de fichajes y deudas de tu club."}
@@ -195,13 +195,13 @@ export function FefutinPayments({ currentUser, onBack }) {
           <button type="button" onClick={load} disabled={loading} style={{ border: "1px solid #626b7b", borderRadius: 9, background: "#222b39", color: "#fff", padding: ".65rem .8rem", fontWeight: 800 }}>
             {loading ? "Actualizando…" : "Actualizar"}
           </button>
-          <button type="button" onClick={onBack} style={{ border: "1px solid #b5122a", borderRadius: 9, background: "#b5122a", color: "#fff", padding: ".65rem .8rem", fontWeight: 900 }}>
+          <button type="button" onClick={onBack} style={{ border: "1px solid #ff0000", borderRadius: 9, background: "#ff0000", color: "#fff", padding: ".65rem .8rem", fontWeight: 900 }}>
             Volver
           </button>
         </div>
       </div>
 
-      {error && <div role="alert" style={{ ...card, borderColor: "#b5122a", color: "#ffd5dc", marginBottom: "1rem" }}>{error}</div>}
+      {error && <div role="alert" style={{ ...card, borderColor: "#ff0000", color: "#ffd5dc", marginBottom: "1rem" }}>{error}</div>}
       {checkoutReturn && (
         <div role="status" style={{ ...card, borderColor: "#d39b35", color: "#ffe2a8", marginBottom: "1rem" }}>
           {checkoutVerification === "approved" ? "Pago acreditado. El cargo ya figura como pagado." : checkoutVerification === "checking" ? "Volviste de Mercado Pago. Estamos consultando la orden directamente para verificar la acreditación." : checkoutVerification === "pending" ? "Mercado Pago todavía no informa la acreditación completa. El cargo permanece pendiente; podés actualizar nuevamente." : checkoutVerification === "error" ? "No pudimos verificar la orden en este momento. El cargo sigue protegido y no se marcará como pagado sin confirmación." : "Volviste de Mercado Pago. Estamos actualizando el estado del pago."}
@@ -236,7 +236,7 @@ export function FefutinPayments({ currentUser, onBack }) {
       </section>
 
       {isReferente && pendingCharges.length > 0 && (
-        <section style={{ ...card, marginBottom: "1rem", border: "1px solid #b5122a" }}>
+        <section style={{ ...card, marginBottom: "1rem", border: "1px solid #ff0000" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".75rem", flexWrap: "wrap" }}>
             <div>
               <h2 style={{ margin: 0, fontSize: "1rem" }}>Pagar fichajes pendientes</h2>
@@ -259,7 +259,7 @@ export function FefutinPayments({ currentUser, onBack }) {
               {checkoutLoading ? "Preparando pago…" : "PAGAR / CONTINUAR CON MERCADO PAGO"}
             </button>
           </div>
-          {checkoutError && <p role="alert" style={{ color: "#ffd1d8", background: "#48212a", borderRadius: 8, padding: ".65rem", margin: ".8rem 0 0", fontSize: ".8rem" }}>{checkoutError}</p>}
+          {checkoutError && <p role="alert" style={{ color: "#ffd1d8", background: "#ff0000", borderRadius: 8, padding: ".65rem", margin: ".8rem 0 0", fontSize: ".8rem" }}>{checkoutError}</p>}
           <p style={{ color: "#aeb7c5", fontSize: ".7rem", margin: ".65rem 0 0" }}>
             La deuda solo se marcará como pagada cuando Mercado Pago confirme la acreditación al servidor
           </p>
@@ -290,7 +290,7 @@ export function FefutinPayments({ currentUser, onBack }) {
                       checked={selectedChargeIds.includes(charge.id)}
                       onChange={() => toggleCharge(charge.id)}
                       disabled={checkoutLoading}
-                      style={{ width: "20px", height: "20px", accentColor: "#b5122a" }}
+                      style={{ width: "20px", height: "20px", accentColor: "#ff0000" }}
                     />
                   )}
                   <div style={{ minWidth: 0 }}>
@@ -300,7 +300,7 @@ export function FefutinPayments({ currentUser, onBack }) {
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ color: "#fff", fontWeight: 900 }}>{money(charge.amount)}</div>
-                    <span style={{ display: "inline-block", marginTop: ".3rem", borderRadius: 20, padding: ".25rem .5rem", fontSize: ".66rem", fontWeight: 900, color: paid ? "#b7f0cf" : charge.status === "exonerado" ? "#f6d58b" : "#ffd1d8", background: paid ? "#173b2c" : charge.status === "exonerado" ? "#493a1b" : "#48212a" }}>
+                    <span style={{ display: "inline-block", marginTop: ".3rem", borderRadius: 20, padding: ".25rem .5rem", fontSize: ".66rem", fontWeight: 900, color: paid ? "#b7f0cf" : charge.status === "exonerado" ? "#f6d58b" : "#ffd1d8", background: paid ? "#173b2c" : charge.status === "exonerado" ? "#493a1b" : "#ff0000" }}>
                       {statusLabel[charge.status] || charge.status}
                     </span>
                   </div>
@@ -341,7 +341,7 @@ export function FefutinPayments({ currentUser, onBack }) {
                       type="button"
                       onClick={() => verifyExistingPayment(payment.id)}
                       disabled={Boolean(checkingPaymentId)}
-                      style={{ border: "1px solid #d7a2aa", borderRadius: 8, padding: ".4rem .6rem", background: "#48212a", color: "#fff", fontWeight: 800, fontSize: ".72rem", cursor: checkingPaymentId ? "wait" : "pointer" }}
+                      style={{ border: "1px solid #d7a2aa", borderRadius: 8, padding: ".4rem .6rem", background: "#ff0000", color: "#fff", fontWeight: 800, fontSize: ".72rem", cursor: checkingPaymentId ? "wait" : "pointer" }}
                     >
                       {checkingPaymentId === payment.id ? "Verificando…" : "Verificar en Mercado Pago"}
                     </button>
@@ -396,9 +396,9 @@ export function FefutinPaymentsHomeCard({ currentUser, onOpen }) {
       padding: "1rem",
       boxSizing: "border-box",
       border: "1px solid rgba(255,255,255,.32)",
-      borderLeft: "5px solid #b5122a",
+      borderLeft: "5px solid #ff0000",
       borderRadius: "18px",
-      background: "radial-gradient(circle at 88% 18%, rgba(255,255,255,.20) 0 2px, transparent 3px), radial-gradient(circle at 93% 28%, rgba(255,255,255,.13) 0 5px, transparent 6px), radial-gradient(circle at 82% 42%, rgba(255,255,255,.12) 0 1.5px, transparent 2.5px), radial-gradient(ellipse at 100% 0%, rgba(181,18,42,.55), transparent 48%), linear-gradient(120deg, #242c3b 0%, #171d29 58%, #10151f 100%)",
+      background: "radial-gradient(circle at 88% 18%, rgba(255,255,255,.20) 0 2px, transparent 3px), radial-gradient(circle at 93% 28%, rgba(255,255,255,.13) 0 5px, transparent 6px), radial-gradient(circle at 82% 42%, rgba(255,255,255,.12) 0 1.5px, transparent 2.5px), radial-gradient(ellipse at 100% 0%, rgba(255,0,0,.55), transparent 48%), linear-gradient(120deg, #242c3b 0%, #171d29 58%, #10151f 100%)",
       color: "#fff",
       fontFamily: "'Montserrat', sans-serif",
       boxShadow: "0 12px 28px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.12)",
@@ -420,8 +420,8 @@ export function FefutinPaymentsHomeCard({ currentUser, onOpen }) {
           <span aria-hidden="true" style={{
             width: "44px", height: "44px", flex: "0 0 44px",
             display: "grid", placeItems: "center", borderRadius: "11px",
-            background: "linear-gradient(145deg, #e12a49 0%, #a80f2a 100%)", color: "#fff", fontSize: "1.35rem",
-            border: "1px solid rgba(255,255,255,.48)", boxShadow: "0 6px 16px rgba(181,18,42,.38), inset 0 1px 0 rgba(255,255,255,.3)",
+            background: "linear-gradient(145deg, #ff0000 0%, #ff0000 100%)", color: "#fff", fontSize: "1.35rem",
+            border: "1px solid rgba(255,255,255,.48)", boxShadow: "0 6px 16px rgba(255,0,0,.38), inset 0 1px 0 rgba(255,255,255,.3)",
           }}>▣</span>
           <span style={{ minWidth: 0 }}>
             <strong style={{ display: "block", fontSize: "1rem", lineHeight: 1.25 }}>PAGOS Y COMPRAS</strong>
@@ -430,7 +430,7 @@ export function FefutinPaymentsHomeCard({ currentUser, onOpen }) {
             </span>
           </span>
         </span>
-        <span aria-hidden="true" style={{ color: "#f3a0ad", fontSize: "1.5rem", fontWeight: 900 }}>›</span>
+        <span aria-hidden="true" style={{ color: "#ff0000", fontSize: "1.5rem", fontWeight: 900 }}>›</span>
       </button>
 
       <div style={{
@@ -438,11 +438,11 @@ export function FefutinPaymentsHomeCard({ currentUser, onOpen }) {
         padding: ".75rem .85rem",
         borderRadius: "10px",
         background: error
-          ? "linear-gradient(110deg, rgba(91,31,43,.94), rgba(45,27,37,.94))"
+          ? "linear-gradient(110deg, rgba(255,0,0,.94), rgba(45,27,37,.94))"
           : summary.count > 0
-            ? "linear-gradient(110deg, rgba(117,24,44,.96), rgba(57,25,39,.94))"
+            ? "linear-gradient(110deg, rgba(255,0,0,.96), rgba(57,25,39,.94))"
             : "linear-gradient(110deg, rgba(255,255,255,.09), rgba(31,43,58,.88))",
-        border: "1px solid " + (summary.count > 0 || error ? "rgba(255,145,164,.65)" : "rgba(255,255,255,.17)"),
+        border: "1px solid " + (summary.count > 0 || error ? "rgba(255,0,0,.65)" : "rgba(255,255,255,.17)"),
         boxShadow: "inset 0 1px 0 rgba(255,255,255,.07)",
       }}>
         {loading ? (

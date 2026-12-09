@@ -177,11 +177,11 @@ export function FefutinNormalizedTournament({ tournament, onBack, canManage = fa
           padding: "1.35rem 1rem",
           textAlign: "center",
           background: "linear-gradient(135deg, #171c27, #090909)",
-          border: "1px solid #b5122a",
+          border: "1px solid #ff0000",
           borderRadius: "14px",
         }}
       >
-        <small style={{ color: "#f3a0ad", fontWeight: 900, letterSpacing: ".12em" }}>
+        <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em" }}>
           FEFUTIN · {branch.toLocaleUpperCase("es")} · {turno.toLocaleUpperCase("es")}
         </small>
         <h1 style={{ color: "#fff", margin: ".65rem 0 .35rem", fontSize: "clamp(1.35rem, 5vw, 2rem)" }}>
@@ -203,7 +203,7 @@ export function FefutinNormalizedTournament({ tournament, onBack, canManage = fa
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".75rem", flexWrap: "wrap" }}>
           <div>
-            <strong style={{ color: estado === "inscripcion" ? "#86efac" : "#fca5a5" }}>
+            <strong style={{ color: estado === "inscripcion" ? "#86efac" : "#ff0000" }}>
               {estado === "inscripcion" ? "INSCRIPCIONES ABIERTAS" : "INSCRIPCIONES CERRADAS"}
             </strong>
             <p style={{ color: "#ccc", margin: ".3rem 0 0", fontSize: ".82rem" }}>
@@ -212,7 +212,7 @@ export function FefutinNormalizedTournament({ tournament, onBack, canManage = fa
           </div>
           {canManage && (
             <button type="button" onClick={toggleRegistration} disabled={saving}
-              style={{ border: "1px solid #fff", borderRadius: "8px", padding: ".7rem .9rem", background: estado === "inscripcion" ? "#3b1119" : "#166534", color: "#fff", fontWeight: 900, cursor: saving ? "wait" : "pointer" }}>
+              style={{ border: "1px solid #fff", borderRadius: "8px", padding: ".7rem .9rem", background: estado === "inscripcion" ? "#ff0000" : "#166534", color: "#fff", fontWeight: 900, cursor: saving ? "wait" : "pointer" }}>
               {saving ? "GUARDANDO..." : estado === "inscripcion" ? "CERRAR INSCRIPCIONES" : "HABILITAR INSCRIPCIONES"}
             </button>
           )}
@@ -223,7 +223,7 @@ export function FefutinNormalizedTournament({ tournament, onBack, canManage = fa
       <section
         style={{
           padding: "1rem",
-          border: "1px solid rgba(181,18,42,.75)",
+          border: "1px solid rgba(255,0,0,.75)",
           borderRadius: "12px",
           background: "#0b0b0b",
         }}
@@ -231,7 +231,7 @@ export function FefutinNormalizedTournament({ tournament, onBack, canManage = fa
         <h2 style={{ margin: "0 0 .85rem", color: "#fff", fontSize: "1.05rem" }}>
           CATEGORÍAS DEL TORNEO
         </h2>
-        {clubsError && <p role="alert" style={{ color: "#fca5a5", fontSize: ".8rem" }}>No se pudieron mostrar los clubes: {clubsError}</p>}
+        {clubsError && <p role="alert" style={{ color: "#ff0000", fontSize: ".8rem" }}>No se pudieron mostrar los clubes: {clubsError}</p>}
         {categories.length ? (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(145px, 1fr))", gap: ".65rem" }}>
             {categories.map((category) => {
@@ -259,14 +259,14 @@ export function FefutinNormalizedTournament({ tournament, onBack, canManage = fa
                     padding: ".9rem .65rem",
                     textAlign: "center",
                     borderRadius: "9px",
-                    border: isExpanded ? "2px solid #f3a0ad" : "1px solid #b5122a",
+                    border: isExpanded ? "2px solid #ff0000" : "1px solid #ff0000",
                     background: "#171c27",
                     minWidth: 0,
                     cursor: categoryId ? "pointer" : "default",
                     outline: "none",
                   }}
                 >
-                  <span style={{ display: "block", color: "#f3a0ad", fontSize: ".68rem", fontWeight: 900, letterSpacing: ".06em", textTransform: "uppercase", marginBottom: ".4rem" }}>
+                  <span style={{ display: "block", color: "#ff0000", fontSize: ".68rem", fontWeight: 900, letterSpacing: ".06em", textTransform: "uppercase", marginBottom: ".4rem" }}>
                     {tournamentTitle}
                   </span>
                   <strong style={{ display: "block", color: "#fff", fontSize: "1rem" }}>
@@ -279,7 +279,7 @@ export function FefutinNormalizedTournament({ tournament, onBack, canManage = fa
                     <span style={{ color: "#d1d5db", fontSize: ".72rem" }}>
                       {loadingClubs ? "Cargando..." : `${clubs.length} clubes inscriptos`}
                     </span>
-                    <strong style={{ color: "#f3a0ad", fontSize: ".68rem", whiteSpace: "nowrap" }}>
+                    <strong style={{ color: "#ff0000", fontSize: ".68rem", whiteSpace: "nowrap" }}>
                       {isExpanded ? "CERRAR ↑" : "VER CLUBES ↓"}
                     </strong>
                   </div>
@@ -293,7 +293,7 @@ export function FefutinNormalizedTournament({ tournament, onBack, canManage = fa
                           <strong style={{ color: "#fff", fontSize: ".76rem", overflowWrap: "anywhere" }}>{club.name}</strong>
                         </div>
                       )) : (
-                        <span style={{ color: "#f3a0ad", fontSize: ".72rem" }}>Sin clubes inscriptos</span>
+                        <span style={{ color: "#ff0000", fontSize: ".72rem" }}>Sin clubes inscriptos</span>
                       )}
                     </div>
                   )}
@@ -302,7 +302,7 @@ export function FefutinNormalizedTournament({ tournament, onBack, canManage = fa
             })}
           </div>
         ) : (
-          <p style={{ color: "#f3a0ad" }}>
+          <p style={{ color: "#ff0000" }}>
             El torneo se creó, pero todavía no se pudieron cargar sus categorías.
           </p>
         )}

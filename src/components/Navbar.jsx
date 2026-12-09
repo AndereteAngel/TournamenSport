@@ -63,7 +63,7 @@ export function Navbar({
 
   const username = currentUser?.username || "Visitante";
   const medals = getPlayerMedals(tournaments, username);
-  const medalButtonStyle = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "0.45rem", padding: "0.45rem 0.7rem", background: "#0b0b0f", border: "1px solid #b5122a", borderRadius: "9px", color: "#fff", fontSize: "0.72rem", fontWeight: 900, cursor: "pointer", whiteSpace: "nowrap", boxShadow: "inset 0 1px rgba(255,255,255,.08), 0 3px 10px rgba(0,0,0,.22)" };
+  const medalButtonStyle = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "0.45rem", padding: "0.45rem 0.7rem", background: "#0b0b0f", border: "1px solid #ff0000", borderRadius: "9px", color: "#fff", fontSize: "0.72rem", fontWeight: 900, cursor: "pointer", whiteSpace: "nowrap", boxShadow: "inset 0 1px rgba(255,255,255,.08), 0 3px 10px rgba(0,0,0,.22)" };
 
   return (
     <div
@@ -93,7 +93,7 @@ export function Navbar({
           left: 0,
           right: 0,
           height: "4px",
-          background: "linear-gradient(90deg, #8f1026, #b5122a, #8f1026)",
+          background: "linear-gradient(90deg, #ff0000, #ff0000, #ff0000)",
           borderTopLeftRadius: "11px",
           borderTopRightRadius: "11px",
         }}
@@ -168,7 +168,7 @@ export function Navbar({
                 onGoRegistration?.();
               }
             }}
-            style={!currentUser || currentUser?.role === "visitante" ? { cursor: "pointer", textDecoration: "underline", textDecorationColor: "#b5122a", textUnderlineOffset: "3px" } : undefined}
+            style={!currentUser || currentUser?.role === "visitante" ? { cursor: "pointer", textDecoration: "underline", textDecorationColor: "#ff0000", textUnderlineOffset: "3px" } : undefined}
           >
             {currentUser?.role === "admin"
               ? "Administrador"
@@ -270,7 +270,7 @@ export function Navbar({
         {canManageAccess && (
           <button type="button" onClick={onGoAccessRequests} style={{ ...medalButtonStyle, position: "relative" }}>
             <TCIcon name="user" size={16} /> <span>Solicitudes</span>
-            {pendingAccessCount > 0 && <span aria-label={`${pendingAccessCount} solicitudes pendientes`} style={{ position: "absolute", top: "-6px", right: "-6px", minWidth: "17px", height: "17px", padding: "0 4px", borderRadius: "20px", background: "#e11d48", color: "#fff", border: "2px solid #080808", fontSize: "10px", fontWeight: 900, display: "grid", placeItems: "center" }}>{pendingAccessCount > 9 ? "9+" : pendingAccessCount}</span>}
+            {pendingAccessCount > 0 && <span aria-label={`${pendingAccessCount} solicitudes pendientes`} style={{ position: "absolute", top: "-6px", right: "-6px", minWidth: "17px", height: "17px", padding: "0 4px", borderRadius: "20px", background: "#ff0000", color: "#fff", border: "2px solid #080808", fontSize: "10px", fontWeight: 900, display: "grid", placeItems: "center" }}>{pendingAccessCount > 9 ? "9+" : pendingAccessCount}</span>}
           </button>
         )}
 
@@ -308,9 +308,9 @@ export function Navbar({
           onClick={onGoHome}
           style={{
             padding: "0.4rem 0.75rem",
-            background: "linear-gradient(135deg, #b5122a 0%, #8f1026 100%)",
-            border: "1px solid #f07889",
-            borderBottom: "3px solid #590a18",
+            background: "linear-gradient(135deg, #ff0000 0%, #ff0000 100%)",
+            border: "1px solid #ff0000",
+            borderBottom: "3px solid #ff0000",
             borderRadius: "8px",
             color: "#fff",
             fontFamily: "'Montserrat', sans-serif",
@@ -427,7 +427,7 @@ export function Navbar({
           {canManageAccess && (
             <button type="button" onClick={() => { setMenuOpen(false); onGoAccessRequests?.(); }} style={{ ...medalButtonStyle, padding: "0.7rem", fontSize: "0.8rem", position: "relative" }}>
               <TCIcon name="user" size={16} /> <span>Solicitudes</span>
-              {pendingAccessCount > 0 && <span style={{ minWidth: "17px", height: "17px", borderRadius: "20px", background: "#e11d48", color: "#fff", fontSize: "10px", fontWeight: 900, display: "grid", placeItems: "center" }}>{pendingAccessCount > 9 ? "9+" : pendingAccessCount}</span>}
+              {pendingAccessCount > 0 && <span style={{ minWidth: "17px", height: "17px", borderRadius: "20px", background: "#ff0000", color: "#fff", fontSize: "10px", fontWeight: 900, display: "grid", placeItems: "center" }}>{pendingAccessCount > 9 ? "9+" : pendingAccessCount}</span>}
             </button>
           )}
 
@@ -466,9 +466,9 @@ export function Navbar({
             style={{
               padding: "0.7rem",
               background:
-                "linear-gradient(to bottom, #b5122a 0%, #8f1026 100%)",
-              border: "1px solid #f07889",
-              borderBottom: "3px solid #590a18",
+                "linear-gradient(to bottom, #ff0000 0%, #ff0000 100%)",
+              border: "1px solid #ff0000",
+              borderBottom: "3px solid #ff0000",
               borderRadius: "8px",
               color: "#fff",
               fontFamily: "'Montserrat', sans-serif",
@@ -484,7 +484,7 @@ export function Navbar({
       )}
 
       {currentUser && medalOpen && (
-        <div style={{ position: "absolute", top: "calc(100% + 10px)", right: 0, width: "min(340px, calc(100vw - 32px))", maxHeight: "70vh", overflowY: "auto", padding: "1rem", borderRadius: "14px", border: "1px solid #b5122a", background: "linear-gradient(145deg, #171717, #080808)", boxShadow: "0 12px 35px rgba(0,0,0,0.8)", zIndex: 200 }}>
+        <div style={{ position: "absolute", top: "calc(100% + 10px)", right: 0, width: "min(340px, calc(100vw - 32px))", maxHeight: "70vh", overflowY: "auto", padding: "1rem", borderRadius: "14px", border: "1px solid #ff0000", background: "linear-gradient(145deg, #171717, #080808)", boxShadow: "0 12px 35px rgba(0,0,0,0.8)", zIndex: 200 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", marginBottom: "0.8rem" }}>
             <strong style={{ color: "#ffffff", fontSize: "0.85rem" }}><TCIcon name="medal" size={16} /> MI MEDALLERO</strong>
             <button type="button" onClick={() => setMedalOpen(false)} aria-label="Cerrar medallero" className="tc-close-button" style={{ background: "transparent", border: 0, color: "#d1d5db", fontSize: "1rem", cursor: "pointer" }}>✕</button>
@@ -539,7 +539,7 @@ export function Navbar({
           }
           .tc-navbar .desktop-nav-actions > .tc-nav-medals {
             background: linear-gradient(180deg, #252525, #101010) !important;
-            border: 1px solid #b5122a !important;
+            border: 1px solid #ff0000 !important;
             border-bottom: 3px solid #8a681b !important;
             color: #ffffff !important;
             box-shadow: 0 3px 10px rgba(218,165,32,.16) !important;
@@ -552,11 +552,11 @@ export function Navbar({
             box-shadow: 0 3px 10px rgba(48,130,190,.16) !important;
           }
           .tc-navbar .desktop-nav-actions > .tc-nav-home {
-            background: linear-gradient(180deg, #c5223b, #8f1026) !important;
-            border: 1px solid #f07889 !important;
-            border-bottom: 3px solid #5e0b19 !important;
+            background: linear-gradient(180deg, #ff0000, #ff0000) !important;
+            border: 1px solid #ff0000 !important;
+            border-bottom: 3px solid #ff0000 !important;
             color: #fff !important;
-            box-shadow: 0 3px 10px rgba(181,18,42,.25) !important;
+            box-shadow: 0 3px 10px rgba(255,0,0,.25) !important;
           }
           .tc-navbar .desktop-nav-actions > button:hover {
             transform: translateY(-1px);
@@ -617,8 +617,8 @@ export function Navbar({
             overflow: hidden !important;
           }
           .mobile-nav-home {
-            background: linear-gradient(135deg, #b5122a 0%, #8f1026 100%) !important;
-            border-color: #f07889 !important;
+            background: linear-gradient(135deg, #ff0000 0%, #ff0000 100%) !important;
+            border-color: #ff0000 !important;
           }
           .mobile-menu-btn {
             display: flex !important;

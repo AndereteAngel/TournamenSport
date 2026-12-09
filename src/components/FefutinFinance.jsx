@@ -228,20 +228,20 @@ export function FefutinFinance({ currentUser, onBack }) {
     <main style={{ width: "100%", maxWidth: 1180, margin: "0 auto", padding: "1rem", color: "#fff", fontFamily: "'Montserrat', sans-serif" }}>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".8rem", flexWrap: "wrap", marginBottom: "1.2rem" }}>
         <div>
-          <div style={{ color: "#f2a0ad", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".13em" }}>ADMINISTRACIÓN FEFUTIN</div>
+          <div style={{ color: "#ff0000", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".13em" }}>ADMINISTRACIÓN FEFUTIN</div>
           <h1 style={{ margin: ".25rem 0 0", fontSize: "clamp(1.5rem,4vw,2rem)" }}>Finanzas</h1>
           <p style={{ color: "#c4cad4", margin: ".35rem 0 0", fontSize: ".86rem" }}>Control de gastos, recaudación e historial institucional.</p>
         </div>
         <div style={{ display: "flex", gap: ".5rem" }}>
           <button type="button" onClick={load} disabled={loading} style={{ ...field, width: "auto", fontWeight: 800 }}>{loading ? "Actualizando…" : "Actualizar"}</button>
-          <button type="button" onClick={onBack} style={{ ...field, width: "auto", background: "#b5122a", borderColor: "#b5122a", fontWeight: 900 }}>Volver</button>
+          <button type="button" onClick={onBack} style={{ ...field, width: "auto", background: "#ff0000", borderColor: "#ff0000", fontWeight: 900 }}>Volver</button>
         </div>
       </header>
 
-      {error && <div role="alert" style={{ ...panel, borderColor: "#b5122a", color: "#ffd5dc", marginBottom: "1rem" }}>{error}</div>}
+      {error && <div role="alert" style={{ ...panel, borderColor: "#ff0000", color: "#ffd5dc", marginBottom: "1rem" }}>{error}</div>}
 
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,235px),1fr))", gap: ".8rem", marginBottom: "1rem" }}>
-        <article style={{ ...panel, borderTop: "3px solid #b5122a" }}>
+        <article style={{ ...panel, borderTop: "3px solid #ff0000" }}>
           <div style={{ fontSize: ".76rem", color: "#c4cad4", fontWeight: 800 }}>GASTOS POR EQUIPO O CLUB</div>
           <div style={{ fontSize: "1.15rem", fontWeight: 900, marginTop: ".5rem" }}>Registro de egresos</div>
           <p style={{ ...subText, lineHeight: 1.5, marginBottom: 0 }}>Todavía no hay un registro de gastos conectado a la base financiera. No se muestran importes estimados ni ficticios.</p>
@@ -269,7 +269,7 @@ export function FefutinFinance({ currentUser, onBack }) {
               return <button key={club.id} type="button" onClick={() => {
                 setSelectedClubId(active ? "" : club.id);
                 setDetailFrom(""); setDetailTo(""); setDetailConcept("all"); setDetailSearch("");
-              }} aria-pressed={active} style={{ display: "flex", alignItems: "center", gap: ".75rem", minWidth: 0, padding: ".75rem", border: active ? "2px solid #b5122a" : "1px solid #414b5d", borderRadius: 13, background: active ? "#2b202b" : "#202938", color: "#fff", textAlign: "left", cursor: "pointer" }}>
+              }} aria-pressed={active} style={{ display: "flex", alignItems: "center", gap: ".75rem", minWidth: 0, padding: ".75rem", border: active ? "2px solid #ff0000" : "1px solid #414b5d", borderRadius: 13, background: active ? "#2b202b" : "#202938", color: "#fff", textAlign: "left", cursor: "pointer" }}>
                 <span style={{ width: 54, height: 54, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: 10, background: "#fff", overflow: "hidden" }}>
                   {logoUrl ? <img src={logoUrl} alt={"Escudo de " + club.name} style={{ width: "88%", height: "88%", objectFit: "contain" }} /> : <span style={{ color: "#171c27", fontSize: ".62rem", fontWeight: 900 }}>FEFUTIN</span>}
                 </span>
@@ -302,11 +302,11 @@ export function FefutinFinance({ currentUser, onBack }) {
         </article>
       </section>
 
-      {selectedClub && <section style={{ ...panel, marginBottom: "1rem", borderColor: "#b5122a" }}>
+      {selectedClub && <section style={{ ...panel, marginBottom: "1rem", borderColor: "#ff0000" }}>
         <div style={{ display: "flex", alignItems: "center", gap: ".85rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           {selectedClub.logoPath ? <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(selectedClub.logoPath).data.publicUrl} alt={"Escudo de " + selectedClub.name} style={{ width: 68, height: 68, objectFit: "contain", background: "#fff", borderRadius: 12, padding: 5 }} /> : null}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ color: "#f2a0ad", fontSize: ".7rem", fontWeight: 900, letterSpacing: ".1em" }}>DETALLE DE RECAUDACIÓN</div>
+            <div style={{ color: "#ff0000", fontSize: ".7rem", fontWeight: 900, letterSpacing: ".1em" }}>DETALLE DE RECAUDACIÓN</div>
             <h2 style={{ margin: ".2rem 0", fontSize: "1.25rem" }}>{selectedClub.name}</h2>
             <strong style={{ color: "#b7f0cf", fontSize: "1.45rem" }}>{money(selectedClub.amount)}</strong>
           </div>
@@ -339,9 +339,9 @@ export function FefutinFinance({ currentUser, onBack }) {
         </div> : <p style={subText}>No hay movimientos acreditados que coincidan con estos filtros.</p>}
       </section>}
 
-      <button type="button" onClick={() => setHistoryOpen((open) => !open)} aria-expanded={historyOpen} style={{ ...panel, width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", textAlign: "left", cursor: "pointer", borderColor: historyOpen ? "#b5122a" : "#343c4b" }}>
+      <button type="button" onClick={() => setHistoryOpen((open) => !open)} aria-expanded={historyOpen} style={{ ...panel, width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", textAlign: "left", cursor: "pointer", borderColor: historyOpen ? "#ff0000" : "#343c4b" }}>
         <span><strong style={{ display: "block", fontSize: "1rem" }}>Historial de movimientos</strong><span style={{ ...subText, display: "block", marginTop: ".25rem" }}>Consultar cada pago, quién lo realizó, club, concepto y fecha</span></span>
-        <span aria-hidden="true" style={{ width: 42, height: 42, borderRadius: 12, display: "grid", placeItems: "center", background: "#b5122a", fontSize: "1.5rem", flexShrink: 0 }}>⌕</span>
+        <span aria-hidden="true" style={{ width: 42, height: 42, borderRadius: 12, display: "grid", placeItems: "center", background: "#ff0000", fontSize: "1.5rem", flexShrink: 0 }}>⌕</span>
       </button>
 
       {historyOpen && <section style={{ ...panel, marginTop: ".8rem" }}>

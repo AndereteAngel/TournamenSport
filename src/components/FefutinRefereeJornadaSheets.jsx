@@ -374,8 +374,8 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
     popup.document.open();
     popup.document.write("<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>" + (isGeneral ? "Planilla general digital" : "Resumen de jornada") + " FEFUTIN</title><style>" +
       "@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#171c27;margin:0}" +
-      "header{border-bottom:4px solid #b5122a;padding-bottom:10px;margin-bottom:14px}.brand{color:#b5122a;font-weight:900;letter-spacing:3px;font-size:13px}" +
-      "h1{font-size:19px;margin:7px 0 5px}.meta{font-size:10px;color:#555}.journey{font-size:14px;font-weight:900;margin-top:8px}h2{font-size:13px;margin:18px 0 7px;color:#b5122a}" +
+      "header{border-bottom:4px solid #ff0000;padding-bottom:10px;margin-bottom:14px}.brand{color:#ff0000;font-weight:900;letter-spacing:3px;font-size:13px}" +
+      "h1{font-size:19px;margin:7px 0 5px}.meta{font-size:10px;color:#555}.journey{font-size:14px;font-weight:900;margin-top:8px}h2{font-size:13px;margin:18px 0 7px;color:#ff0000}" +
       "table{width:100%;border-collapse:collapse;margin-top:8px;font-size:8px}th{background:#171c27;color:#fff;text-align:left;padding:7px 5px}td{padding:6px 5px;border-bottom:1px solid #cfd3da}.score{text-align:center;font-weight:900;white-space:nowrap}" +
       ".signatures{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px;text-align:center;font-size:10px;page-break-inside:avoid}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}" +
       "</style></head><body><header><div class=\"brand\">FEFUTIN</div><h1>" + (isGeneral ? "PLANILLA DIGITAL GENERAL DE JORNADA" : "RESUMEN DE JORNADA") + "</h1>" +
@@ -469,7 +469,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
           matchup.details.push(detail);
         });
         return (
-          <article key={jornada.key} style={{ position: "relative", width: "100%", minWidth: 0, boxSizing: "border-box", padding: ".9rem", border: "1px solid #b5122a", borderRadius: "12px", background: "linear-gradient(145deg, #171c27, #090a0e)", color: "#fff" }}>
+          <article key={jornada.key} style={{ position: "relative", width: "100%", minWidth: 0, boxSizing: "border-box", padding: ".9rem", border: "1px solid #ff0000", borderRadius: "12px", background: "linear-gradient(145deg, #171c27, #090a0e)", color: "#fff" }}>
             {jornada.details[0]?.local_club_logo_path && (
               <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(jornada.details[0].local_club_logo_path).data.publicUrl} alt="Escudo local" loading="lazy" style={{ position: "absolute", top: "10px", left: "10px", width: "25%", height: "25%", maxWidth: "120px", maxHeight: "120px", objectFit: "contain", opacity: 0.42, zIndex: 0, pointerEvents: "none" }} />
             )}
@@ -479,7 +479,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
             <div style={{ position: "absolute", top: "calc(10px + 25%)", left: "10px", width: "25%", maxWidth: "120px", textAlign: "center", color: "#fff", opacity: 0.42, zIndex: 0, pointerEvents: "none", fontSize: ".78rem", lineHeight: 1.15, fontWeight: 900, overflowWrap: "anywhere", textShadow: "0 1px 3px #000" }}>{jornada.details[0]?.team1 || "LOCAL"}</div>
             <div style={{ position: "absolute", top: "calc(10px + 25%)", right: "10px", width: "25%", maxWidth: "120px", textAlign: "center", color: "#fff", opacity: 0.42, zIndex: 0, pointerEvents: "none", fontSize: ".78rem", lineHeight: 1.15, fontWeight: 900, overflowWrap: "anywhere", textShadow: "0 1px 3px #000" }}>{jornada.details[0]?.team2 || "VISITANTE"}</div>
             <div style={{ position: "relative", zIndex: 1 }}>
-            <div style={{ textAlign: "center", color: "#f3a0ad", fontWeight: 900, letterSpacing: ".06em" }}>
+            <div style={{ textAlign: "center", color: "#ff0000", fontWeight: 900, letterSpacing: ".06em" }}>
               JORNADA {jornada.journeyNumber} · {dateLabel}
             </div>
             <h4 style={{ margin: ".45rem 0 .25rem", textAlign: "center", color: "#fff", fontSize: "1rem" }}>{jornada.tournamentTitle}</h4>
@@ -490,10 +490,10 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
               <span style={{ border: "1px solid #555", borderRadius: "999px", padding: ".3rem .6rem", fontSize: ".7rem" }}>{jornada.partidosJugados} con resultado</span>
               <span style={{ border: "1px solid #555", borderRadius: "999px", padding: ".3rem .6rem", fontSize: ".7rem" }}>{pendingCount} pendientes de cierre</span>
             </div>
-            <div style={{ color: archived ? "#86efac" : jornada.legacyPendingReview ? "#fca5a5" : jornada.allClosed ? "#86efac" : "#fcd34d", textAlign: "center", fontSize: ".72rem", fontWeight: 900, marginBottom: ".7rem" }}>
+            <div style={{ color: archived ? "#86efac" : jornada.legacyPendingReview ? "#ff0000" : jornada.allClosed ? "#86efac" : "#fcd34d", textAlign: "center", fontSize: ".72rem", fontWeight: 900, marginBottom: ".7rem" }}>
               {archived ? "PLANILLA GENERAL ARCHIVADA" : jornada.legacyPendingReview ? "HAY PARTIDOS ANTIGUOS PENDIENTES DE REVISIÓN" : jornada.allClosed ? "TODOS LOS ENCUENTROS CERRADOS" : `${jornada.assignedMatches.length} PARTIDO(S) ASIGNADO(S) A VOS`}
             </div>
-            <button type="button" onClick={() => setExpandedKey(expanded ? "" : jornada.jornadaKey)} aria-expanded={expanded} style={{ width: "100%", padding: ".75rem", border: "1px solid #e05a70", borderRadius: "8px", background: expanded ? "#171c27" : "#b5122a", color: "#fff", fontWeight: 900, letterSpacing: ".05em" }}>
+            <button type="button" onClick={() => setExpandedKey(expanded ? "" : jornada.jornadaKey)} aria-expanded={expanded} style={{ width: "100%", padding: ".75rem", border: "1px solid #ff0000", borderRadius: "8px", background: expanded ? "#171c27" : "#ff0000", color: "#fff", fontWeight: 900, letterSpacing: ".05em" }}>
               {expanded ? "OCULTAR PLANILLAS ▲" : "PLANILLAS · VER ENCUENTROS ▼"}
             </button>
             {expanded && (
@@ -513,7 +513,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                     const points2 = detail.resultadoCargado ? Number(detail.puntosTeam2 ?? (detail.score2 > detail.score1 ? 3 : detail.score2 < detail.score1 ? 1 : 2)) : null;
                     return (
                       <div key={detail.matchId} style={{ display: "grid", gap: ".4rem", padding: ".7rem", background: "#080b10", border: "1px solid #343a40", borderRadius: "8px" }}>
-                        <strong style={{ color: "#f3a0ad", fontSize: ".72rem" }}>{detail.categoria}</strong>
+                        <strong style={{ color: "#ff0000", fontSize: ".72rem" }}>{detail.categoria}</strong>
                         <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto minmax(0,1fr)", alignItems: "center", gap: ".45rem", textAlign: "center" }}>
                           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: ".4rem", minWidth: 0 }}>
                             {localLogoUrl ? (
@@ -538,7 +538,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                           {" · "}{detail.referee_closed ? "ENCUENTRO CERRADO" : assignedToThisReferee ? "PLANILLA PENDIENTE" : detail.referee_id ? "ASIGNADO A OTRO ÁRBITRO" : "SIN ÁRBITRO DESIGNADO"}
                         </small>
                         {detail.venue_address && <small style={{ color: "#9ca3af" }}>Sede: {detail.venue_address}</small>}
-                        <button type="button" disabled={!onOpenMatch || !canOpen} onClick={() => onOpenMatch?.(detail)} style={{ width: "100%", padding: ".6rem", border: "1px solid #b5122a", borderRadius: "7px", background: detail.referee_closed ? "#242a32" : canOpen ? "#b5122a" : "#444", color: "#fff", fontWeight: 900, fontSize: ".7rem", cursor: onOpenMatch && canOpen ? "pointer" : "not-allowed", opacity: canOpen ? 1 : .6 }}>
+                        <button type="button" disabled={!onOpenMatch || !canOpen} onClick={() => onOpenMatch?.(detail)} style={{ width: "100%", padding: ".6rem", border: "1px solid #ff0000", borderRadius: "7px", background: detail.referee_closed ? "#242a32" : canOpen ? "#ff0000" : "#444", color: "#fff", fontWeight: 900, fontSize: ".7rem", cursor: onOpenMatch && canOpen ? "pointer" : "not-allowed", opacity: canOpen ? 1 : .6 }}>
                           {detail.referee_closed ? "VER PLANILLA" : canOpen ? "CARGAR PLANILLA" : "SIN ACCESO"}
                         </button>
                       </div>
@@ -547,11 +547,11 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: ".55rem" }}>
                   <button type="button" onClick={() => printJornada(jornada, "general")}
-                    style={{ minWidth: 0, padding: ".75rem .45rem", border: "1px solid #b5122a", borderRadius: "8px", background: "#242a32", color: "#fff", fontWeight: 900, fontSize: ".75rem" }}>
+                    style={{ minWidth: 0, padding: ".75rem .45rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#242a32", color: "#fff", fontWeight: 900, fontSize: ".75rem" }}>
                     IMPRIMIR PLANILLA
                   </button>
                   <button type="button" onClick={() => setSummaryViewKey(jornada.jornadaKey)}
-                    style={{ minWidth: 0, padding: ".75rem .45rem", border: "1px solid #b5122a", borderRadius: "8px", background: "#b5122a", color: "#fff", fontWeight: 900, fontSize: ".75rem" }}>
+                    style={{ minWidth: 0, padding: ".75rem .45rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, fontSize: ".75rem" }}>
                     VER RESUMEN
                   </button>
                 </div>
@@ -559,7 +559,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                 {summaryViewKey === jornada.jornadaKey && (
                   <div style={{ position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: "10px", boxSizing: "border-box", background: "rgba(0, 0, 0, .82)" }}>
                     <section role="dialog" aria-modal="true" aria-label="Resumen de resultados por categoría"
-                      style={{ width: "100%", maxWidth: "680px", maxHeight: "88vh", overflowY: "auto", boxSizing: "border-box", padding: "clamp(.75rem, 3vw, 1.1rem)", border: "2px solid #b5122a", borderRadius: "12px", background: "#171c27", color: "#fff", boxShadow: "0 18px 55px rgba(0,0,0,.55)" }}>
+                      style={{ width: "100%", maxWidth: "680px", maxHeight: "88vh", overflowY: "auto", boxSizing: "border-box", padding: "clamp(.75rem, 3vw, 1.1rem)", border: "2px solid #ff0000", borderRadius: "12px", background: "#171c27", color: "#fff", boxShadow: "0 18px 55px rgba(0,0,0,.55)" }}>
                       <header style={{ display: "grid", gap: ".3rem", marginBottom: ".9rem", textAlign: "center" }}>
                         <span style={{ color: "#ffb6c1", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".16em" }}>FEFUTIN</span>
                         <strong style={{ color: "#fff", fontSize: "1.05rem" }}>RESUMEN DE LA JORNADA</strong>
@@ -590,7 +590,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                         return (
                           <section key={matchup.key} style={{ display: "grid", gap: ".45rem", marginBottom: ".8rem", padding: ".7rem", border: "1px solid #454d5b", borderRadius: "9px", background: "#202631", color: "#fff", minWidth: 0 }}>
                             <strong style={{ color: "#fff", fontSize: ".92rem", textAlign: "center", overflowWrap: "anywhere" }}>
-                              {matchup.localName} <span style={{ color: "#ff879a" }}>VS.</span> {matchup.visitorName}
+                              {matchup.localName} <span style={{ color: "#ff0000" }}>VS.</span> {matchup.visitorName}
                             </strong>
                             <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 3.25rem 3.5rem 3.5rem", gap: ".2rem", alignItems: "center", minWidth: 0, padding: ".5rem .3rem", borderRadius: "6px", background: "#080b10", color: "#fff" }}>
                               <strong style={{ color: "#fff", fontSize: ".62rem" }}>CATEGORÍA</strong>
@@ -612,7 +612,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                                 </strong>
                               </div>
                             ))}
-                            <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 3.25rem 3.5rem 3.5rem", gap: ".2rem", alignItems: "center", padding: ".65rem .3rem", borderRadius: "6px", background: "#b5122a" }}>
+                            <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 3.25rem 3.5rem 3.5rem", gap: ".2rem", alignItems: "center", padding: ".65rem .3rem", borderRadius: "6px", background: "#ff0000" }}>
                               <strong style={{ color: "#fff", fontSize: ".78rem" }}>TOTAL</strong>
                               <span />
                               <strong style={{ color: "#fff", fontSize: ".76rem", textAlign: "center", whiteSpace: "nowrap" }}>{localTotal} pts</strong>
@@ -627,7 +627,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                       )}
 
                       <button type="button" onClick={() => setSummaryViewKey("")}
-                        style={{ width: "100%", marginTop: ".25rem", padding: ".8rem", border: 0, borderRadius: "7px", background: "#b5122a", color: "#fff", fontWeight: 900, fontSize: ".85rem" }}>
+                        style={{ width: "100%", marginTop: ".25rem", padding: ".8rem", border: 0, borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900, fontSize: ".85rem" }}>
                         CERRAR RESUMEN
                       </button>
                     </section>
@@ -635,15 +635,15 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                 )}
 
                 {!archived && (
-                  <section style={{ display: "grid", gap: ".6rem", padding: ".8rem", background: "#080b10", border: "1px solid #b5122a", borderRadius: "9px" }}>
-                    <strong style={{ color: "#f3a0ad", textAlign: "center", fontSize: ".78rem" }}>CIERRE INSTITUCIONAL · FOTOS DE LA JORNADA</strong>
+                  <section style={{ display: "grid", gap: ".6rem", padding: ".8rem", background: "#080b10", border: "1px solid #ff0000", borderRadius: "9px" }}>
+                    <strong style={{ color: "#ff0000", textAlign: "center", fontSize: ".78rem" }}>CIERRE INSTITUCIONAL · FOTOS DE LA JORNADA</strong>
                     <p style={{ margin: 0, color: "#ccc", fontSize: ".72rem", textAlign: "center" }}>
                       Seleccioná juntas las fotos de cada planilla local y visitante, más la planilla general. Cada foto se vincula con su documento digital.
                     </p>
                     {photoBatch.jornadaKey !== jornada.jornadaKey ? (
                       <button type="button" disabled={!jornada.allClosed || !jornada.assignedMatches.length || preparingPhotoKey === jornada.jornadaKey}
                         onClick={() => preparePhotoBatch(jornada)}
-                        style={{ width: "100%", padding: ".7rem", border: "1px solid #b5122a", borderRadius: "8px", background: "#b5122a", color: "#fff", fontWeight: 900 }}>
+                        style={{ width: "100%", padding: ".7rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
                         {preparingPhotoKey === jornada.jornadaKey ? "VERIFICANDO PLANILLAS..." : "PREPARAR CARGA DE TODAS LAS FOTOS"}
                       </button>
                     ) : (
@@ -685,7 +685,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                           onClick={() => photoBatch.targets.some((target) => !target.uploaded)
                             ? uploadPhotoBatchAndClose(jornada)
                             : archiveJornada(jornada)}
-                          style={{ width: "100%", padding: ".7rem", border: "1px solid #b5122a", borderRadius: "8px", background: "#b5122a", color: "#fff", fontWeight: 900 }}>
+                          style={{ width: "100%", padding: ".7rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
                           {uploadingPhotoKey === jornada.jornadaKey ? "SUBIENDO FOTOS..." :
                             photoBatch.targets.some((target) => !target.uploaded) ? "SUBIR FOTOS Y CERRAR JORNADA" : "CERRAR JORNADA Y ARCHIVAR PLANILLA"}
                         </button>
@@ -700,7 +700,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
           </article>
         );
       })}
-      {error && <p role="alert" style={{ color: "#fca5a5", margin: 0 }}>{error}</p>}
+      {error && <p role="alert" style={{ color: "#ff0000", margin: 0 }}>{error}</p>}
       {message && <p role="status" style={{ color: "#86efac", margin: 0 }}>{message}</p>}
     </section>
   );

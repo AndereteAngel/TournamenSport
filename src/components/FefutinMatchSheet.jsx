@@ -448,7 +448,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
 
   const renderPlayerCell = (player, side) => {
     if (!player) return <><td></td><td></td><td></td><td></td><td></td></>;
-    const statusColor = player.estado_habilitacion === "HABILITADO" ? "#166534" : player.estado_habilitacion === "NO HABILITADO" ? "#b91c1c" : "#92400e";
+    const statusColor = player.estado_habilitacion === "HABILITADO" ? "#166534" : player.estado_habilitacion === "NO HABILITADO" ? "#ff0000" : "#92400e";
     return <>
       <td className="fefutin-shirt-number"><strong aria-label={"Número de camiseta " + player.nombre}>{player.numero_camiseta || "—"}</strong></td>
       <td className="fefutin-player-name">
@@ -504,8 +504,8 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
           .fefutin-print-team-page .fefutin-sheet-table col:nth-child(5){width:22%!important}
           .fefutin-print-team-page .fefutin-sheet-signatures{display:grid!important;margin-top:auto!important;padding-top:5mm!important;min-height:18mm!important}
         }
-        .fefutin-sheet-title{text-align:center;border-bottom:3px solid #b5122a;padding-bottom:12px;margin-bottom:14px}
-        .fefutin-sheet-title .brand{color:#b5122a!important;font-size:13px;font-weight:900;letter-spacing:2px}
+        .fefutin-sheet-title{text-align:center;border-bottom:3px solid #ff0000;padding-bottom:12px;margin-bottom:14px}
+        .fefutin-sheet-title .brand{color:#ff0000!important;font-size:13px;font-weight:900;letter-spacing:2px}
         .fefutin-sheet-title h2{margin:5px 0;font-size:23px;color:#111!important;text-transform:uppercase}
         .fefutin-sheet-title p{margin:3px 0;font-size:12px;color:#333!important}
         .fefutin-sheet-meta{display:grid;grid-template-columns:76px minmax(0,1.35fr) 135px minmax(0,1.35fr);gap:10px;margin:14px 0;align-items:end;width:100%;min-width:0}
@@ -519,13 +519,13 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
         .fefutin-sheet-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9px;background:#fff!important}.fefutin-sheet-table col:nth-child(1),.fefutin-sheet-table col:nth-child(6){width:4%!important}.fefutin-sheet-table col:nth-child(2),.fefutin-sheet-table col:nth-child(7){width:22%!important}.fefutin-sheet-table col:nth-child(3),.fefutin-sheet-table col:nth-child(4),.fefutin-sheet-table col:nth-child(5),.fefutin-sheet-table col:nth-child(8),.fefutin-sheet-table col:nth-child(9),.fefutin-sheet-table col:nth-child(10){width:8%!important}
         .fefutin-sheet-table th,.fefutin-sheet-table td{border:1px solid #777!important;padding:5px 4px;vertical-align:middle;color:#111!important;background-clip:padding-box}
         .fefutin-sheet-table thead th{background:#292929!important;color:#fff!important;text-align:center;font-weight:800;font-size:10px;line-height:1.2}
-        .fefutin-sheet-table thead .team-local{background:#b5122a!important;color:#fff!important;font-size:11px}
+        .fefutin-sheet-table thead .team-local{background:#ff0000!important;color:#fff!important;font-size:11px}
         .fefutin-sheet-table thead .team-visitor{background:#343a40!important;color:#fff!important;font-size:11px}
         .fefutin-sheet-table .fefutin-shirt-number{text-align:center;font-size:9px!important;font-weight:800;white-space:nowrap}.fefutin-shirt-number input{width:100%!important;max-width:100%!important;height:22px!important;min-height:22px!important;padding:1px!important;text-align:center!important;border:1px solid #999!important;border-radius:3px!important;background:#fff!important;color:#111!important;font-size:10px!important;box-shadow:none!important}.fefutin-sheet-table .fefutin-player-name{font-size:9px!important;line-height:1.25;color:#111!important}
         .fefutin-player-name strong{display:block;font-size:9px!important;color:#111!important;white-space:normal;overflow-wrap:anywhere}
         .fefutin-player-name small{display:block;margin-top:3px;color:#555!important;font-size:7px!important}
         .fefutin-captain{display:flex;align-items:center;gap:3px;margin-top:4px;font-size:7px!important;font-weight:600;color:#333!important}
-        .fefutin-captain input{appearance:auto!important;width:11px!important;height:11px!important;min-height:11px!important;margin:0!important;padding:0!important;accent-color:#b5122a}
+        .fefutin-captain input{appearance:auto!important;width:11px!important;height:11px!important;min-height:11px!important;margin:0!important;padding:0!important;accent-color:#ff0000}
         .fefutin-sheet-table .fefutin-status{ text-align:center;font-size:7px!important;line-height:1.2;font-weight:900;color:#111!important;overflow-wrap:anywhere}
         .fefutin-goals,.fefutin-cards{text-align:center;vertical-align:middle}
         .fefutin-cards{white-space:nowrap;text-align:center!important}.fefutin-cards label{display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;vertical-align:middle!important;gap:2px!important;margin:0 2px!important;font-size:8px!important;line-height:1!important;color:#111!important;white-space:nowrap!important}.fefutin-cards input{display:inline-block!important;flex:0 0 20px!important;width:20px!important;min-width:20px!important;height:20px!important;min-height:20px!important;margin:0!important}
@@ -534,7 +534,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
         .fefutin-sheet-table tbody tr:nth-child(even) td{background:#f3f3f3!important}
         .fefutin-observations{display:grid;gap:5px;margin-top:14px;font-size:10px;font-weight:700;color:#222!important}
         .fefutin-observations textarea{width:100%;border:1px solid #777!important;min-height:48px;padding:6px;background:#fff!important;color:#111!important;font-size:11px!important}
-        .fefutin-sheet-result{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0 4px;padding:9px 12px;border:2px solid #b5122a;border-radius:4px;text-align:center;font-size:13px;font-weight:900;text-transform:uppercase}.fefutin-sheet-result .score{font-size:20px;white-space:nowrap}.fefutin-sheet-result input{width:42px!important;height:32px!important;min-height:32px!important;padding:3px!important;text-align:center!important;border:1px solid #777!important;border-radius:3px!important;background:#fff!important;color:#111!important;font-size:18px!important;font-weight:900!important}.fefutin-sheet-result input:disabled{opacity:1!important;background:#f3f3f3!important}.fefutin-sheet-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:16px;min-width:0}
+        .fefutin-sheet-result{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0 4px;padding:9px 12px;border:2px solid #ff0000;border-radius:4px;text-align:center;font-size:13px;font-weight:900;text-transform:uppercase}.fefutin-sheet-result .score{font-size:20px;white-space:nowrap}.fefutin-sheet-result input{width:42px!important;height:32px!important;min-height:32px!important;padding:3px!important;text-align:center!important;border:1px solid #777!important;border-radius:3px!important;background:#fff!important;color:#111!important;font-size:18px!important;font-weight:900!important}.fefutin-sheet-result input:disabled{opacity:1!important;background:#f3f3f3!important}.fefutin-sheet-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:16px;min-width:0}
         .fefutin-sheet-actions button{display:flex;align-items:center;justify-content:center;flex:1 1 145px;min-width:0;max-width:100%;min-height:42px;padding:9px 10px;border-radius:5px;border:1px solid #333;cursor:pointer;font-weight:800;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:anywhere;word-break:normal}
         @media(max-width:700px){.fefutin-sheet-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fefutin-sheet-actions button{width:100%;min-width:0;padding:9px 6px;font-size:12px}.fefutin-sheet-actions strong{grid-column:1/-1;text-align:center}}
         @page{size:A4 landscape;margin:2mm}
@@ -594,9 +594,9 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
         .fefutin-print-sheet p,
         .fefutin-print-sheet h2,
         .fefutin-print-sheet span { color:#111111!important; -webkit-text-fill-color:#111111!important; }
-        .fefutin-print-sheet .fefutin-sheet-title .brand{color:#b5122a!important;-webkit-text-fill-color:#b5122a!important}
+        .fefutin-print-sheet .fefutin-sheet-title .brand{color:#ff0000!important;-webkit-text-fill-color:#ff0000!important}
         .fefutin-print-sheet .fefutin-sheet-table thead th{color:#ffffff!important;-webkit-text-fill-color:#ffffff!important}
-        .fefutin-print-sheet .fefutin-sheet-table thead .team-local{background:#b5122a!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+        .fefutin-print-sheet .fefutin-sheet-table thead .team-local{background:#ff0000!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
         .fefutin-print-sheet .fefutin-sheet-table thead .team-visitor{background:#343a40!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
         .fefutin-print-sheet .fefutin-player-name,
         .fefutin-print-sheet .fefutin-player-name strong,
@@ -606,7 +606,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
         .fefutin-print-sheet input:not([type="checkbox"]),
         .fefutin-print-sheet textarea,
         .fefutin-print-sheet select{appearance:auto!important;background:#fff!important;background-color:#fff!important;color:#111!important;-webkit-text-fill-color:#111!important;border:1px solid #888!important;box-shadow:none!important;text-shadow:none!important;opacity:1!important}
-        .fefutin-print-sheet input[type="checkbox"]{appearance:auto!important;accent-color:#b5122a!important;opacity:1!important}
+        .fefutin-print-sheet input[type="checkbox"]{appearance:auto!important;accent-color:#ff0000!important;opacity:1!important}
         .fefutin-print-sheet .fefutin-goals input,
         .fefutin-print-sheet .fefutin-cards input{background:#fff!important;color:#111!important;-webkit-text-fill-color:#111!important;border:1px solid #777!important;border-radius:3px!important}
 
@@ -761,7 +761,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
           <p>{category || "Categoría sin especificar"} · {metadata.turno ? "Turno " + metadata.turno + " · " : ""}{metadata.jornada ? "Jornada " + metadata.jornada : "Jornada sin asignar"}</p>
         </div>
         {loading ? <p>Cargando listas oficiales de ambos clubes...</p> : error ? (
-          <div style={{padding:12,border:"1px solid #b5122a",color:"#b91c1c"}}>{error}</div>
+          <div style={{padding:12,border:"1px solid #ff0000",color:"#ff0000"}}>{error}</div>
         ) : <>
           <div className="fefutin-sheet-meta">
             {[
@@ -781,7 +781,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
             </div>
           </div>
           <div className="fefutin-no-print" style={{display:"flex",gap:8,margin:"12px 0",flexWrap:"wrap"}}>
-            <button type="button" onClick={()=>setActiveSide("local")} aria-pressed={activeSide==="local"} style={{flex:1,minWidth:130,padding:10,border:"1px solid #b5122a",borderRadius:6,background:activeSide==="local"?"#b5122a":"#fff",color:activeSide==="local"?"#fff":"#171c27",fontWeight:800}}>PLANILLA LOCAL</button>
+            <button type="button" onClick={()=>setActiveSide("local")} aria-pressed={activeSide==="local"} style={{flex:1,minWidth:130,padding:10,border:"1px solid #ff0000",borderRadius:6,background:activeSide==="local"?"#ff0000":"#fff",color:activeSide==="local"?"#fff":"#171c27",fontWeight:800}}>PLANILLA LOCAL</button>
             <button type="button" onClick={()=>setActiveSide("visitante")} aria-pressed={activeSide==="visitante"} style={{flex:1,minWidth:130,padding:10,border:"1px solid #343a40",borderRadius:6,background:activeSide==="visitante"?"#343a40":"#fff",color:activeSide==="visitante"?"#fff":"#171c27",fontWeight:800}}>PLANILLA VISITANTE</button>
           </div>
           <div className="fefutin-sheet-table-wrap">
@@ -806,13 +806,13 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
             <textarea value={metadata.observaciones} disabled={Boolean(match?.referee_closed)} onChange={(event)=>setMetadata((current)=>({...current,observaciones:event.target.value}))}/>
           </label>
           {notice&&<p className="fefutin-no-print" style={{color:"#166534",fontWeight:700}}>{notice}</p>}
-          {error&&<p className="fefutin-no-print" style={{color:"#b91c1c"}}>{error}</p>}
+          {error&&<p className="fefutin-no-print" style={{color:"#ff0000"}}>{error}</p>}
           <div className="fefutin-sheet-actions fefutin-no-print">
-            <button type="button" onClick={onClose} style={{background:"#b5122a",color:"#fff",borderColor:"#b5122a"}}>CERRAR</button>
-            {!match?.referee_closed && <button type="button" onClick={save} disabled={saving || closingMatch} style={{background:"#b5122a",color:"#fff",borderColor:"#b5122a"}}>{saving?"Guardando...":"GUARDAR PLANILLA"}</button>}
+            <button type="button" onClick={onClose} style={{background:"#ff0000",color:"#fff",borderColor:"#ff0000"}}>CERRAR</button>
+            {!match?.referee_closed && <button type="button" onClick={save} disabled={saving || closingMatch} style={{background:"#ff0000",color:"#fff",borderColor:"#ff0000"}}>{saving?"Guardando...":"GUARDAR PLANILLA"}</button>}
             {isReferee && !match?.referee_closed && <button type="button" onClick={closeMatch} disabled={saving || closingMatch} style={{background:"#166534",color:"#fff",borderColor:"#166534"}}>{closingMatch?"CERRANDO...":"CERRAR PARTIDO"}</button>}
             {match?.referee_closed && <strong style={{color:"#166534",alignSelf:"center"}}>✓ PARTIDO CERRADO · SOLO LECTURA</strong>}
-            <button type="button" onClick={()=>window.print()} style={{background:"#b5122a",color:"#fff",borderColor:"#b5122a"}}>IMPRIMIR / GUARDAR PDF</button>
+            <button type="button" onClick={()=>window.print()} style={{background:"#ff0000",color:"#fff",borderColor:"#ff0000"}}>IMPRIMIR / GUARDAR PDF</button>
           </div>
 
         </>}

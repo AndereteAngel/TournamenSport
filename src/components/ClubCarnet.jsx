@@ -9,8 +9,8 @@ export function ClubCarnet({ club }) {
 
   return (
     <div style={{ width: "100%", maxWidth: "680px", margin: "1.25rem auto" }}>
-      <article style={{ overflow: "hidden", border: "2px solid #b5122a", borderRadius: "18px", background: "linear-gradient(135deg,#292929 0%,#111 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)" }}>
-        <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".8rem", padding: ".9rem 1rem", background: "#b5122a" }}>
+      <article style={{ overflow: "hidden", border: "2px solid #ff0000", borderRadius: "18px", background: "linear-gradient(135deg,#292929 0%,#111 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)" }}>
+        <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".8rem", padding: ".9rem 1rem", background: "#ff0000" }}>
           <div>
             <p style={{ margin: 0, color: "#fff", fontWeight: 900, letterSpacing: ".12em" }}>FEFUTIN</p>
             <p style={{ margin: ".2rem 0 0", color: "#fff", fontSize: ".65rem", fontWeight: 800, letterSpacing: ".06em" }}>FEDERACIÓN DE FÚTBOL INFANTIL</p>
@@ -19,7 +19,7 @@ export function ClubCarnet({ club }) {
         </header>
 
         <div style={{ display: "grid", gridTemplateColumns: "clamp(105px,28%,160px) minmax(0,1fr)", gap: "clamp(.8rem,3vw,1.2rem)", alignItems: "center", padding: "clamp(.9rem,3vw,1.3rem)" }}>
-          <div style={{ aspectRatio: "1", display: "grid", placeItems: "center", overflow: "hidden", border: "2px solid #b5122a", borderRadius: "12px", background: "#fff" }}>
+          <div style={{ aspectRatio: "1", display: "grid", placeItems: "center", overflow: "hidden", border: "2px solid #ff0000", borderRadius: "12px", background: "#fff" }}>
             {logoUrl ? <img src={logoUrl} alt={"Escudo de " + club.club_name} style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : <span style={{ color: "#171c27", fontWeight: 900, fontSize: ".7rem" }}>SIN ESCUDO</span>}
           </div>
           <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
@@ -34,7 +34,7 @@ export function ClubCarnet({ club }) {
           </div>
         </div>
 
-        <footer style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem", padding: ".65rem 1rem", borderTop: "1px solid #b5122a", background: "#090909" }}>
+        <footer style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem", padding: ".65rem 1rem", borderTop: "1px solid #ff0000", background: "#090909" }}>
           <span style={{ color: "#ddd", fontSize: ".62rem", fontWeight: 800, letterSpacing: ".08em" }}>CLUB AFILIADO</span>
           <span style={{ color: "#e7a0aa", fontSize: ".6rem", fontWeight: 800 }}>CARNET DIGITAL · FEFUTIN</span>
         </footer>

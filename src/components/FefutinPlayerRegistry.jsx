@@ -7,12 +7,12 @@ const inputStyle = {
   color: "#111", fontSize: ".95rem",
 };
 const primaryButton = {
-  width: "100%", minHeight: "48px", border: "1px solid #b5122a",
-  borderRadius: "8px", padding: ".75rem", background: "#b5122a",
+  width: "100%", minHeight: "48px", border: "1px solid #ff0000",
+  borderRadius: "8px", padding: ".75rem", background: "#ff0000",
   color: "#fff", fontWeight: 900, cursor: "pointer",
 };
 const secondaryButton = {
-  border: "1px solid #b5122a", borderRadius: "8px", padding: ".65rem .9rem",
+  border: "1px solid #ff0000", borderRadius: "8px", padding: ".65rem .9rem",
   background: "#171c27", color: "#fff", fontWeight: 800, cursor: "pointer",
 };
 
@@ -212,24 +212,24 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack })
   };
 
   return (
-    <main style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: "clamp(.75rem,3vw,1.25rem)", color: "#fff", background: "#080808", border: "1px solid #b5122a", borderRadius: "12px", display: "grid", gap: "1rem" }}>
+    <main style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: "clamp(.75rem,3vw,1.25rem)", color: "#fff", background: "#080808", border: "1px solid #ff0000", borderRadius: "12px", display: "grid", gap: "1rem" }}>
       <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".75rem", flexWrap: "wrap" }}>
         <button type="button" onClick={onBack} style={secondaryButton}>← Volver a MI CLUB</button>
         <button type="button" onClick={loadRegistry} disabled={loading} style={secondaryButton}>↻ Actualizar</button>
       </header>
 
       <section>
-        <p style={{ color: "#fca5a5", fontSize: ".7rem", fontWeight: 900, letterSpacing: ".12em", margin: "0 0 .35rem" }}>FEFUTIN · {clubName || "MI CLUB"}</p>
+        <p style={{ color: "#ff0000", fontSize: ".7rem", fontWeight: 900, letterSpacing: ".12em", margin: "0 0 .35rem" }}>FEFUTIN · {clubName || "MI CLUB"}</p>
         <h1 style={{ margin: 0, color: "#fff", fontSize: "clamp(1.25rem,5vw,1.8rem)" }}>INSCRIPCIÓN Y PADRÓN DE JUGADORES</h1>
         <p style={{ color: "#aaa", fontSize: ".85rem", lineHeight: 1.45, margin: ".45rem 0 0" }}>Cada jugador se registra una sola vez en su categoría del plantel permanente.</p>
       </section>
 
-      {error && <p role="alert" style={{ margin: 0, padding: ".8rem", border: "1px solid #b5122a", borderRadius: "8px", color: "#fecaca", background: "#450a0a", overflowWrap: "anywhere" }}>{error}</p>}
+      {error && <p role="alert" style={{ margin: 0, padding: ".8rem", border: "1px solid #ff0000", borderRadius: "8px", color: "#fecaca", background: "#ff0000", overflowWrap: "anywhere" }}>{error}</p>}
       {notice && <p role="status" style={{ margin: 0, padding: ".8rem", border: "1px solid #166534", borderRadius: "8px", color: "#bbf7d0", background: "#052e16" }}>{notice}</p>}
 
       <nav aria-label="Secciones de jugadores" style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: ".5rem" }}>
-        <button type="button" onClick={() => { setActiveView("inscribir"); setError(""); setNotice(""); }} style={{ ...primaryButton, minHeight: "42px", padding: ".5rem", fontSize: ".8rem", background: activeView === "inscribir" ? "#b5122a" : "#171c27" }}>＋ Inscribir</button>
-        <button type="button" onClick={() => { setActiveView("padron"); setError(""); setNotice(""); }} style={{ ...primaryButton, minHeight: "42px", padding: ".5rem", fontSize: ".8rem", background: activeView === "padron" ? "#b5122a" : "#171c27" }}>☷ Padrón ({totalPlayers})</button>
+        <button type="button" onClick={() => { setActiveView("inscribir"); setError(""); setNotice(""); }} style={{ ...primaryButton, minHeight: "42px", padding: ".5rem", fontSize: ".8rem", background: activeView === "inscribir" ? "#ff0000" : "#171c27" }}>＋ Inscribir</button>
+        <button type="button" onClick={() => { setActiveView("padron"); setError(""); setNotice(""); }} style={{ ...primaryButton, minHeight: "42px", padding: ".5rem", fontSize: ".8rem", background: activeView === "padron" ? "#ff0000" : "#171c27" }}>☷ Padrón ({totalPlayers})</button>
       </nav>
       {activeView === "inscribir" ? (
         <section style={{ display: "grid", gap: ".7rem", minWidth: 0 }}>
@@ -246,7 +246,7 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack })
               <button type="button" onClick={createCategory} style={{ ...secondaryButton, padding: ".55rem .65rem", fontSize: ".72rem" }}>＋ Crear</button>
             </div>
           </div>
-          <form onSubmit={submitPlayer} style={{ display: "grid", gap: ".65rem", padding: ".7rem", border: "1px solid #b5122a", borderRadius: "9px", background: "#121212", minWidth: 0 }}>
+          <form onSubmit={submitPlayer} style={{ display: "grid", gap: ".65rem", padding: ".7rem", border: "1px solid #ff0000", borderRadius: "9px", background: "#121212", minWidth: 0 }}>
             <h2 style={{ margin: 0, fontSize: ".86rem" }}>DATOS DEL JUGADOR</h2>
             <label style={{ display: "grid", gap: ".25rem", color: "#eee", fontSize: ".7rem", fontWeight: 800 }}>APELLIDO
               <input required value={form.last_name} onChange={(event) => setForm((p) => ({ ...p, last_name: event.target.value }))} style={{ ...inputStyle, fontSize: ".82rem", padding: ".62rem" }} />
@@ -283,7 +283,7 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack })
           <div style={{ display: "grid", gap: ".5rem", padding: ".7rem", border: "1px solid #444", borderRadius: "9px", background: "#121212" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem" }}>
               <h2 style={{ margin: 0, fontSize: ".86rem" }}>PADRÓN DE JUGADORES</h2>
-              <strong style={{ color: "#fca5a5", fontSize: ".76rem" }}>{filteredPlayers.length} / {totalPlayers}</strong>
+              <strong style={{ color: "#ff0000", fontSize: ".76rem" }}>{filteredPlayers.length} / {totalPlayers}</strong>
             </div>
             <label style={{ display: "grid", gap: ".25rem", color: "#eee", fontSize: ".7rem", fontWeight: 800 }}>FILTRAR POR CATEGORÍA
               <select value={registryCategory} onChange={(event) => setRegistryCategory(event.target.value)} style={{ ...inputStyle, fontSize: ".8rem", padding: ".6rem" }}>
@@ -298,14 +298,14 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack })
           ) : (
             <div style={{ overflowX: "auto", border: "1px solid #333", borderRadius: "8px" }}>
               <table style={{ width: "100%", minWidth: "520px", borderCollapse: "collapse", color: "#fff", textAlign: "left" }}>
-                <thead><tr style={{ background: "#b5122a" }}>{["FOTO", "JUGADOR", "CATEGORÍA", "DNI", "ESTADO"].map((title) => <th key={title} style={{ padding: ".45rem", fontSize: ".62rem", whiteSpace: "nowrap" }}>{title}</th>)}</tr></thead>
+                <thead><tr style={{ background: "#ff0000" }}>{["FOTO", "JUGADOR", "CATEGORÍA", "DNI", "ESTADO"].map((title) => <th key={title} style={{ padding: ".45rem", fontSize: ".62rem", whiteSpace: "nowrap" }}>{title}</th>)}</tr></thead>
                 <tbody>{filteredPlayers.map((player, index) => (
                   <tr key={player.id || player.dni || index} style={{ borderTop: "1px solid #333" }}>
                     <td style={{ padding: ".3rem .4rem" }}>{photoUrl(player.photo_path) ? <img src={photoUrl(player.photo_path)} alt="" style={{ width: "32px", height: "38px", objectFit: "cover", borderRadius: "4px" }} /> : "—"}</td>
-                    <td style={{ padding: ".4rem", fontSize: ".74rem", fontWeight: 700 }}><button type="button" onClick={() => setSelectedPlayer(player)} style={{ border: 0, padding: 0, background: "transparent", color: "#fff", font: "inherit", fontWeight: 800, textAlign: "left", textDecoration: "underline", textDecorationColor: "#b5122a", textUnderlineOffset: "3px", cursor: "pointer" }}>{[player.last_name, player.first_name].filter(Boolean).join(", ") || "Sin nombre"}</button></td>
+                    <td style={{ padding: ".4rem", fontSize: ".74rem", fontWeight: 700 }}><button type="button" onClick={() => setSelectedPlayer(player)} style={{ border: 0, padding: 0, background: "transparent", color: "#fff", font: "inherit", fontWeight: 800, textAlign: "left", textDecoration: "underline", textDecorationColor: "#ff0000", textUnderlineOffset: "3px", cursor: "pointer" }}>{[player.last_name, player.first_name].filter(Boolean).join(", ") || "Sin nombre"}</button></td>
                     <td style={{ padding: ".4rem", fontSize: ".68rem" }}>{player.categoryLabel}</td>
                     <td style={{ padding: ".4rem", fontSize: ".68rem", whiteSpace: "nowrap" }}>{player.dni || "—"}</td>
-                    <td style={{ padding: ".4rem", whiteSpace: "nowrap", color: player.approval_status === "aprobado" ? "#86efac" : player.approval_status === "rechazado" ? "#fca5a5" : "#facc15", fontSize: ".62rem", fontWeight: 900 }}>{player.approval_status === "aprobado" ? "APROBADO" : player.approval_status === "rechazado" ? "RECHAZADO" : "PENDIENTE"}</td>
+                    <td style={{ padding: ".4rem", whiteSpace: "nowrap", color: player.approval_status === "aprobado" ? "#86efac" : player.approval_status === "rechazado" ? "#ff0000" : "#facc15", fontSize: ".62rem", fontWeight: 900 }}>{player.approval_status === "aprobado" ? "APROBADO" : player.approval_status === "rechazado" ? "RECHAZADO" : "PENDIENTE"}</td>
                   </tr>
                 ))}</tbody>
               </table>
@@ -336,17 +336,17 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack })
           pendiente: "#facc15",
           en_proceso: "#93c5fd",
           habilitado: "#86efac",
-          no_habilitado: "#fca5a5",
+          no_habilitado: "#ff0000",
         }[effectiveStatus] || "#facc15";
         return (
           <div role="presentation" onClick={(event) => { if (event.target === event.currentTarget) { setSelectedPlayer(null); setPhotoPreviewOpen(false); } }} style={{ position: "fixed", inset: 0, zIndex: 10000, display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem", background: "rgba(0,0,0,.84)", backdropFilter: "blur(4px)" }}>
             <section role="dialog" aria-modal="true" aria-label="Carnet del jugador" style={{ width: "min(100%, 820px)", maxHeight: "92vh", overflowY: "auto", boxSizing: "border-box", padding: "clamp(.6rem,2vw,1rem)", border: "1px solid #555", borderRadius: "14px", background: "#171717", color: "#fff", boxShadow: "0 20px 70px rgba(0,0,0,.65)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem", marginBottom: ".65rem" }}>
                 <strong style={{ color: "#fff", fontSize: ".85rem", letterSpacing: ".06em" }}>CARNET DEL JUGADOR</strong>
-                <button type="button" onClick={() => { setSelectedPlayer(null); setPhotoPreviewOpen(false); }} style={{ border: "1px solid #b5122a", borderRadius: "8px", background: "#111", color: "#fff", padding: ".5rem .8rem", cursor: "pointer" }}>✕ Cerrar</button>
+                <button type="button" onClick={() => { setSelectedPlayer(null); setPhotoPreviewOpen(false); }} style={{ border: "1px solid #ff0000", borderRadius: "8px", background: "#111", color: "#fff", padding: ".5rem .8rem", cursor: "pointer" }}>✕ Cerrar</button>
               </div>
-              <article className="fefutin-carnet-motion fefutin-carnet-card" style={{ width: "100%", maxWidth: "760px", aspectRatio: "1.586 / 1", minHeight: "250px", boxSizing: "border-box", margin: "0 auto", border: "2px solid #b5122a", borderRadius: "14px", overflow: "hidden", background: "linear-gradient(135deg,#242424 0%,#101010 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)", animation: "fefutinCarnetSway 5.5s ease-in-out infinite", transformOrigin: "50% 85%" }}>
-                <div style={{ boxSizing: "border-box", width: "100%", padding: ".8rem 1rem", background: "#b5122a", display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem" }}>
+              <article className="fefutin-carnet-motion fefutin-carnet-card" style={{ width: "100%", maxWidth: "760px", aspectRatio: "1.586 / 1", minHeight: "250px", boxSizing: "border-box", margin: "0 auto", border: "2px solid #ff0000", borderRadius: "14px", overflow: "hidden", background: "linear-gradient(135deg,#242424 0%,#101010 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)", animation: "fefutinCarnetSway 5.5s ease-in-out infinite", transformOrigin: "50% 85%" }}>
+                <div style={{ boxSizing: "border-box", width: "100%", padding: ".8rem 1rem", background: "#ff0000", display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem" }}>
                   <div style={{ minWidth: 0 }}>
                     <p style={{ margin: 0, color: "#fff", fontSize: ".78rem", fontWeight: 900, letterSpacing: ".1em" }}>FEFUTIN</p>
                     <p style={{ margin: ".15rem 0 0", color: "#fff", fontSize: ".62rem", fontWeight: 700, letterSpacing: ".06em" }}>FEDERACIÓN DE FÚTBOL INFANTIL</p>
@@ -354,7 +354,7 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack })
                   <img src="https://fefutin.wordpress.com/wp-content/uploads/2017/03/fefutin-logo-grande1.png?h=184&w=166" alt="Logo oficial de FEFUTIN" style={{ flex: "0 0 auto", width: "54px", height: "54px", objectFit: "contain", padding: "3px", boxSizing: "border-box", background: "#fff", border: "1px solid rgba(255,255,255,.8)", borderRadius: "8px" }} />
                 </div>
                 <div style={{ boxSizing: "border-box", width: "100%", height: "calc(100% - 108px)", minHeight: 0, padding: "clamp(.45rem,1.5vw,.8rem)", display: "grid", gridTemplateColumns: "clamp(92px,19%,140px) minmax(0,1fr)", gap: "clamp(.5rem,1.5vw,.9rem)", alignItems: "center" }}>
-                  <button type="button" onClick={() => setPhotoPreviewOpen(true)} aria-label="Ampliar fotografía del jugador" style={{ width: "100%", aspectRatio: "3/4", minWidth: 0, boxSizing: "border-box", padding: 0, border: "2px solid #b5122a", borderRadius: "10px", overflow: "hidden", background: "#202020", display: "block", cursor: "zoom-in" }}>
+                  <button type="button" onClick={() => setPhotoPreviewOpen(true)} aria-label="Ampliar fotografía del jugador" style={{ width: "100%", aspectRatio: "3/4", minWidth: 0, boxSizing: "border-box", padding: 0, border: "2px solid #ff0000", borderRadius: "10px", overflow: "hidden", background: "#202020", display: "block", cursor: "zoom-in" }}>
                     {selectedPhotoUrl ? <img src={selectedPhotoUrl} alt={`Fotografía de ${selectedPlayer.first_name || ""} ${selectedPlayer.last_name || ""}`} style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} /> : <span style={{ display: "grid", width: "100%", height: "100%", placeItems: "center", color: "#aaa", fontSize: ".7rem", fontWeight: 800 }}>SIN FOTO</span>}
                   </button>
                   <div style={{ minWidth: 0, overflowWrap: "anywhere", wordBreak: "break-word" }}>
@@ -388,7 +388,7 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack })
                     </div>
                   </div>
                 </div>
-                <div style={{ boxSizing: "border-box", width: "100%", padding: ".6rem 1rem", borderTop: "1px solid #b5122a", background: "#090909", display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem" }}>
+                <div style={{ boxSizing: "border-box", width: "100%", padding: ".6rem 1rem", borderTop: "1px solid #ff0000", background: "#090909", display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem" }}>
                   <span style={{ color: "#ddd", fontSize: ".62rem", fontWeight: 800, letterSpacing: ".08em" }}>JUGADOR FEFUTIN</span>
                   <span style={{ color: "#e7a0aa", fontSize: ".6rem", fontWeight: 800 }}>CARNET DIGITAL · FEFUTIN</span>
                 </div>
@@ -397,8 +397,8 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack })
             </section>
             {photoPreviewOpen && selectedPhotoUrl && (
               <div role="presentation" onClick={() => setPhotoPreviewOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 10002, display: "grid", placeItems: "center", padding: "1rem", background: "rgba(0,0,0,.92)" }}>
-                <button type="button" onClick={() => setPhotoPreviewOpen(false)} style={{ position: "absolute", top: "1rem", right: "1rem", border: "1px solid #b5122a", borderRadius: "8px", background: "#171717", color: "#fff", padding: ".55rem .8rem" }}>✕ Cerrar</button>
-                <img src={selectedPhotoUrl} alt="Fotografía ampliada del jugador" style={{ maxWidth: "min(92vw,520px)", maxHeight: "82vh", objectFit: "contain", border: "2px solid #b5122a", borderRadius: "10px" }} />
+                <button type="button" onClick={() => setPhotoPreviewOpen(false)} style={{ position: "absolute", top: "1rem", right: "1rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#171717", color: "#fff", padding: ".55rem .8rem" }}>✕ Cerrar</button>
+                <img src={selectedPhotoUrl} alt="Fotografía ampliada del jugador" style={{ maxWidth: "min(92vw,520px)", maxHeight: "82vh", objectFit: "contain", border: "2px solid #ff0000", borderRadius: "10px" }} />
               </div>
             )}
           </div>
@@ -406,16 +406,16 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack })
       })()}
       {dniPreviewOpen && selectedPlayer && (
         <div role="dialog" aria-modal="true" aria-label="Documentos del DNI" onClick={(event) => { if (event.target === event.currentTarget) setDniPreviewOpen(false); }} style={{ position: "fixed", inset: 0, zIndex: 12000, display: "flex", alignItems: "center", justifyContent: "center", padding: ".75rem", background: "rgba(0,0,0,.96)" }}>
-          <div style={{ width: "min(100%, 960px)", maxHeight: "94vh", overflowY: "auto", padding: "1rem", border: "1px solid #b5122a", borderRadius: "14px", background: "#171717", color: "#fff" }}>
+          <div style={{ width: "min(100%, 960px)", maxHeight: "94vh", overflowY: "auto", padding: "1rem", border: "1px solid #ff0000", borderRadius: "14px", background: "#171717", color: "#fff" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".7rem", marginBottom: "1rem" }}>
               <div>
                 <strong style={{ display: "block" }}>DOCUMENTO DE IDENTIDAD</strong>
                 <span style={{ color: "#aaa", fontSize: ".8rem" }}>{[selectedPlayer.first_name, selectedPlayer.last_name].filter(Boolean).join(" ")} · DNI {selectedPlayer.dni || "—"}</span>
               </div>
-              <button type="button" onClick={() => setDniPreviewOpen(false)} style={{ border: "1px solid #b5122a", borderRadius: "8px", background: "#101010", color: "#fff", padding: ".55rem .8rem", cursor: "pointer" }}>✕ Cerrar</button>
+              <button type="button" onClick={() => setDniPreviewOpen(false)} style={{ border: "1px solid #ff0000", borderRadius: "8px", background: "#101010", color: "#fff", padding: ".55rem .8rem", cursor: "pointer" }}>✕ Cerrar</button>
             </div>
             {dniLoading && <p style={{ textAlign: "center", color: "#ddd" }}>Cargando documentos...</p>}
-            {dniError && <p role="alert" style={{ color: "#fca5a5", overflowWrap: "anywhere" }}>{dniError}</p>}
+            {dniError && <p role="alert" style={{ color: "#ff0000", overflowWrap: "anywhere" }}>{dniError}</p>}
             {dniDocuments && (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: "1rem" }}>
                 {[

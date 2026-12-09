@@ -259,7 +259,7 @@ export function FefutinGeneralStandings({ tournaments = [], branch = "Infantil" 
   if (!competitions.length) return null;
 
   const cardStyle = {
-    background: "#171c27", color: "#fff", border: "1px solid #b5122a",
+    background: "#171c27", color: "#fff", border: "1px solid #ff0000",
     borderRadius: "12px", padding: ".85rem", width: "100%", textAlign: "left",
   };
 
@@ -289,13 +289,13 @@ export function FefutinGeneralStandings({ tournaments = [], branch = "Infantil" 
         .fefutin-general-team-link:hover,
         .fefutin-general-team-link:focus-visible {
           color: #fff;
-          text-shadow: 0 0 5px rgba(255,255,255,.85), 0 0 12px rgba(243,160,173,.9), 0 0 20px rgba(181,18,42,.8);
+          text-shadow: 0 0 5px rgba(255,255,255,.85), 0 0 12px rgba(255,0,0,.9), 0 0 20px rgba(255,0,0,.8);
           outline: none;
           transform: translateX(2px);
         }
         @keyframes fefutinTeamGlow {
-          0%, 100% { text-shadow: 0 0 0 rgba(243,160,173,0); }
-          50% { text-shadow: 0 0 5px rgba(243,160,173,.55), 0 0 10px rgba(181,18,42,.35); }
+          0%, 100% { text-shadow: 0 0 0 rgba(255,0,0,0); }
+          50% { text-shadow: 0 0 5px rgba(255,0,0,.55), 0 0 10px rgba(255,0,0,.35); }
         }
         @media (prefers-reduced-motion: reduce) {
           .fefutin-general-team-link { animation: none; transition: none; }
@@ -307,9 +307,9 @@ export function FefutinGeneralStandings({ tournaments = [], branch = "Infantil" 
           <button key={competition.key} type="button"
             onClick={() => setSelectedCompetition((current) => current === competition.key ? "" : competition.key)}
             aria-expanded={selectedCompetition === competition.key}
-            style={{ ...cardStyle, cursor: "pointer", textAlign: "center", background: selectedCompetition === competition.key ? "#b5122a" : "#171c27" }}>
+            style={{ ...cardStyle, cursor: "pointer", textAlign: "center", background: selectedCompetition === competition.key ? "#ff0000" : "#171c27" }}>
             <strong style={{ display: "block", fontSize: ".82rem", letterSpacing: ".04em" }}>TABLA GENERAL · {branch.toLocaleUpperCase("es")}</strong>
-            <span style={{ display: "block", marginTop: ".3rem", color: "#f3a0ad", fontWeight: 900 }}>{competition.name.toLocaleUpperCase("es")}</span>
+            <span style={{ display: "block", marginTop: ".3rem", color: "#ff0000", fontWeight: 900 }}>{competition.name.toLocaleUpperCase("es")}</span>
             <small style={{ display: "block", marginTop: ".25rem", color: "#ddd" }}>{competition.turn.categories?.length || 0} categoría(s) habilitada(s)</small>
           </button>
         ))}
@@ -323,14 +323,14 @@ export function FefutinGeneralStandings({ tournaments = [], branch = "Infantil" 
               <small style={{ display: "block", color: "#bbb", marginTop: ".25rem" }}>Resultados acumulados exclusivamente de esta rama y este turno. El otro turno mantiene su propia tabla.</small>
             </div>
             <button type="button" onClick={() => setSelectedCompetition("")}
-              style={{ background: "#fff", color: "#171c27", border: "1px solid #b5122a", borderRadius: "7px", padding: ".45rem .7rem", fontWeight: 800 }}>Cerrar</button>
+              style={{ background: "#fff", color: "#171c27", border: "1px solid #ff0000", borderRadius: "7px", padding: ".45rem .7rem", fontWeight: 800 }}>Cerrar</button>
           </div>
 
           {categories.length > 1 && (
             <label style={{ display: "block", marginTop: ".8rem", color: "#fff", fontSize: ".8rem", fontWeight: 800 }}>
               CATEGORÍA
               <select value={selectedCategory} onChange={(event) => setSelectedCategory(event.target.value)}
-                style={{ display: "block", width: "100%", marginTop: ".35rem", padding: ".65rem", border: "1px solid #b5122a", borderRadius: "8px", background: "#fff", color: "#171c27" }}>
+                style={{ display: "block", width: "100%", marginTop: ".35rem", padding: ".65rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#fff", color: "#171c27" }}>
                 <option value="">Todas las categorías</option>
                 {categories.map((category) => <option key={category} value={category}>{category}</option>)}
               </select>
@@ -338,12 +338,12 @@ export function FefutinGeneralStandings({ tournaments = [], branch = "Infantil" 
           )}
 
           {loading && <p style={{ color: "#ddd", textAlign: "center" }}>Cargando puntos acumulados…</p>}
-          {error && <p role="alert" style={{ color: "#fca5a5" }}>{error}</p>}
+          {error && <p role="alert" style={{ color: "#ff0000" }}>{error}</p>}
 
           {!!rows.length && (
             <div style={{ overflowX: "auto", marginTop: ".8rem" }}>
               <table style={{ width: "100%", minWidth: "610px", borderCollapse: "collapse", color: "#fff", fontSize: ".76rem" }}>
-                <thead><tr style={{ background: "#b5122a" }}>
+                <thead><tr style={{ background: "#ff0000" }}>
                   {["POS", "CATEGORÍA", "CLUB", "PTS", "PJ", "PG", "PE", "PP", "GF", "GC", "DIF"].map((heading) =>
                     <th key={heading} style={{ padding: ".55rem .35rem", textAlign: heading === "CLUB" ? "left" : "center", whiteSpace: "nowrap" }}>{heading}</th>
                   )}
@@ -351,7 +351,7 @@ export function FefutinGeneralStandings({ tournaments = [], branch = "Infantil" 
                 <tbody>{rows.map((team, index) => (
                   <tr key={normalize(team.name)} style={{ borderBottom: "1px solid #454545", background: index % 2 ? "#202633" : "#11151d" }}>
                     <td style={{ padding: ".55rem .35rem", textAlign: "center", fontWeight: 900 }}>{index + 1}</td>
-                    <td style={{ padding: ".55rem .35rem", textAlign: "center", color: "#f3a0ad", fontWeight: 800, whiteSpace: "nowrap" }}>{team.category}</td>
+                    <td style={{ padding: ".55rem .35rem", textAlign: "center", color: "#ff0000", fontWeight: 800, whiteSpace: "nowrap" }}>{team.category}</td>
                     <td style={{ padding: ".55rem .35rem", fontWeight: 800, textAlign: "left" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: ".5rem", minWidth: 0 }}>
                         {clubLogos.find((club) => normalize(club.name) === normalize(team.name))?.url ? (
@@ -386,12 +386,12 @@ export function FefutinGeneralStandings({ tournaments = [], branch = "Infantil" 
           style={{ position: "fixed", inset: 0, zIndex: 9999, display: "grid", placeItems: "center", padding: "1rem", background: "rgba(0,0,0,.78)" }}>
           <section role="dialog" aria-modal="true" aria-label={`Partidos de ${selectedTeam}`}
             onClick={(event) => event.stopPropagation()}
-            style={{ position: "relative", width: "100%", maxWidth: "620px", maxHeight: "85vh", overflowY: "auto", background: "#171c27", color: "#fff", border: "2px solid #b5122a", borderRadius: "14px", padding: "1rem", boxShadow: "0 18px 55px rgba(0,0,0,.55)" }}>
+            style={{ position: "relative", width: "100%", maxWidth: "620px", maxHeight: "85vh", overflowY: "auto", background: "#171c27", color: "#fff", border: "2px solid #ff0000", borderRadius: "14px", padding: "1rem", boxShadow: "0 18px 55px rgba(0,0,0,.55)" }}>
             <button type="button" onClick={() => setSelectedTeam("")} aria-label="Cerrar partidos"
-              style={{ position: "absolute", top: ".55rem", right: ".55rem", width: "34px", height: "34px", borderRadius: "50%", border: "1px solid #b5122a", background: "#fff", color: "#171c27", fontSize: "1.25rem", fontWeight: 900, cursor: "pointer" }}>×</button>
+              style={{ position: "absolute", top: ".55rem", right: ".55rem", width: "34px", height: "34px", borderRadius: "50%", border: "1px solid #ff0000", background: "#fff", color: "#171c27", fontSize: "1.25rem", fontWeight: 900, cursor: "pointer" }}>×</button>
             <h3 style={{ margin: "0 2.5rem 1rem 0", color: "#fff", textAlign: "center", fontSize: "1rem" }}>{selectedTeam}</h3>
             {loading && <p style={{ textAlign: "center", color: "#ddd" }}>Cargando partidos…</p>}
-            {error && <p role="alert" style={{ color: "#fca5a5" }}>{error}</p>}
+            {error && <p role="alert" style={{ color: "#ff0000" }}>{error}</p>}
             {!loading && !error && !selectedTeamMatches.length && (
               <p style={{ color: "#ddd", textAlign: "center" }}>Todavía no hay partidos archivados para este equipo.</p>
             )}
@@ -399,7 +399,7 @@ export function FefutinGeneralStandings({ tournaments = [], branch = "Infantil" 
               const teamMatches = selectedTeamMatches.filter((match) => status === "Jugados" ? match.played : !match.played);
               return (
                 <div key={status} style={{ marginTop: ".8rem" }}>
-                  <h4 style={{ margin: "0 0 .5rem", paddingBottom: ".35rem", borderBottom: "1px solid #454545", color: status === "Jugados" ? "#fff" : "#f3a0ad", fontSize: ".85rem" }}>
+                  <h4 style={{ margin: "0 0 .5rem", paddingBottom: ".35rem", borderBottom: "1px solid #454545", color: status === "Jugados" ? "#fff" : "#ff0000", fontSize: ".85rem" }}>
                     {status.toUpperCase()} ({teamMatches.length})
                   </h4>
                   {!teamMatches.length ? <p style={{ margin: ".45rem 0", color: "#aaa", fontSize: ".82rem" }}>No hay partidos {status.toLocaleLowerCase("es")}.</p> : (
@@ -411,10 +411,10 @@ export function FefutinGeneralStandings({ tournaments = [], branch = "Infantil" 
                         return (
                           <div key={match.key} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: ".5rem", alignItems: "center", padding: ".65rem", borderRadius: "8px", background: "#11151d", border: "1px solid #343b49" }}>
                             <div style={{ minWidth: 0 }}>
-                              <small style={{ display: "block", color: "#f3a0ad", marginBottom: ".2rem" }}>{match.category}</small>
+                              <small style={{ display: "block", color: "#ff0000", marginBottom: ".2rem" }}>{match.category}</small>
                               <strong style={{ overflowWrap: "anywhere" }}>vs. {opponent}</strong>
                             </div>
-                            <strong style={{ whiteSpace: "nowrap", color: match.played ? "#fff" : "#f3a0ad" }}>{match.played ? score : "PENDIENTE"}</strong>
+                            <strong style={{ whiteSpace: "nowrap", color: match.played ? "#fff" : "#ff0000" }}>{match.played ? score : "PENDIENTE"}</strong>
                           </div>
                         );
                       })}

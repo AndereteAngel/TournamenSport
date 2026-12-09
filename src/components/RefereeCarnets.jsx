@@ -132,10 +132,10 @@ export function RefereeCarnets({ currentUser, canManage, onBack, onSaved }) {
 
   return (
     <div className="tc-form-screen" style={{ width: "100%", maxWidth: "100%", minWidth: 0, padding: "0", minHeight: "70vh", boxSizing: "border-box" }}>
-      <section className="cr-card" style={{ width: "100%", maxWidth: "100%", minWidth: 0, margin: 0, padding: "clamp(1rem, 2.5vw, 2rem)", boxSizing: "border-box", background: "#090909", color: "#fff", border: "1px solid #b5122a" }}>
+      <section className="cr-card" style={{ width: "100%", maxWidth: "100%", minWidth: 0, margin: 0, padding: "clamp(1rem, 2.5vw, 2rem)", boxSizing: "border-box", background: "#090909", color: "#fff", border: "1px solid #ff0000" }}>
         <button type="button" className="tc-form-back" onClick={onBack}>← Volver</button>
         <header style={{ textAlign: "center", margin: "1.2rem 0" }}>
-          <p style={{ color: "#b5122a", fontWeight: 900, letterSpacing: ".15em", margin: 0 }}>FEFUTIN · IDENTIFICACIÓN OFICIAL</p>
+          <p style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".15em", margin: 0 }}>FEFUTIN · IDENTIFICACIÓN OFICIAL</p>
           <h2 className="cr-title" style={{ margin: ".35rem 0" }}>CARNET DE ÁRBITRO</h2>
         </header>
 
@@ -150,13 +150,13 @@ export function RefereeCarnets({ currentUser, canManage, onBack, onSaved }) {
         )}
 
         {loading ? <p style={{ color: "#ddd", textAlign: "center" }}>Cargando carnet...</p> : error && !carnets.length ? (
-          <p role="alert" style={{ color: "#fca5a5" }}>{error}</p>
+          <p role="alert" style={{ color: "#ff0000" }}>{error}</p>
         ) : canManage && carnets.length === 0 ? (
           <p style={{ color: "#ddd", textAlign: "center" }}>Todavía no hay árbitros aprobados para mostrar.</p>
         ) : (
           <>
-            <article className="fefutin-carnet-motion" style={{ width: "100%", maxWidth: "620px", minWidth: 0, boxSizing: "border-box", margin: "0 auto", border: "2px solid #b5122a", borderRadius: "18px", overflow: "hidden", background: "linear-gradient(135deg,#242424 0%,#101010 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)", animation: "fefutinCarnetSway 5.5s ease-in-out infinite", transformOrigin: "50% 85%" }}>
-              <div style={{ boxSizing: "border-box", width: "100%", padding: ".8rem 1rem", background: "#b5122a", display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem" }}>
+            <article className="fefutin-carnet-motion" style={{ width: "100%", maxWidth: "620px", minWidth: 0, boxSizing: "border-box", margin: "0 auto", border: "2px solid #ff0000", borderRadius: "18px", overflow: "hidden", background: "linear-gradient(135deg,#242424 0%,#101010 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)", animation: "fefutinCarnetSway 5.5s ease-in-out infinite", transformOrigin: "50% 85%" }}>
+              <div style={{ boxSizing: "border-box", width: "100%", padding: ".8rem 1rem", background: "#ff0000", display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem" }}>
                 <div style={{ minWidth: 0 }}>
                   <p style={{ margin: 0, color: "#fff", fontSize: "clamp(.62rem,2.5vw,.78rem)", fontWeight: 900, letterSpacing: ".1em", overflowWrap: "anywhere" }}>FEFUTIN</p>
                   <p style={{ margin: ".15rem 0 0", color: "#fff", fontSize: "clamp(.52rem,2.2vw,.66rem)", fontWeight: 700, letterSpacing: ".06em", overflowWrap: "anywhere" }}>FEDERACIÓN DE FÚTBOL INFANTIL</p>
@@ -168,7 +168,7 @@ export function RefereeCarnets({ currentUser, canManage, onBack, onSaved }) {
                 />
               </div>
               <div style={{ boxSizing: "border-box", width: "100%", padding: "clamp(.75rem,3vw,1.15rem)", display: "grid", gridTemplateColumns: "clamp(82px,25%,132px) minmax(0,1fr)", gap: "clamp(.65rem,3vw,1.1rem)", alignItems: "start" }}>
-                <div style={{ width: "100%", aspectRatio: "3/4", minWidth: 0, boxSizing: "border-box", border: "2px solid #b5122a", borderRadius: "10px", overflow: "hidden", background: "#202020", display: "grid", placeItems: "center" }}>
+                <div style={{ width: "100%", aspectRatio: "3/4", minWidth: 0, boxSizing: "border-box", border: "2px solid #ff0000", borderRadius: "10px", overflow: "hidden", background: "#202020", display: "grid", placeItems: "center" }}>
                   {photoUrl ? <img src={photoUrl} alt="Fotografía del árbitro" style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} /> : <span style={{ color: "#888", fontSize: "2.4rem" }}>⚽</span>}
                 </div>
                 <div style={{ minWidth: 0, width: "100%", overflowWrap: "anywhere", wordBreak: "break-word" }}>
@@ -190,7 +190,7 @@ export function RefereeCarnets({ currentUser, canManage, onBack, onSaved }) {
                   </div>
                 </div>
               </div>
-              <div style={{ boxSizing: "border-box", width: "100%", padding: ".55rem 1rem", borderTop: "1px solid #b5122a", background: "#090909", display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem" }}>
+              <div style={{ boxSizing: "border-box", width: "100%", padding: ".55rem 1rem", borderTop: "1px solid #ff0000", background: "#090909", display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem" }}>
                 <span style={{ color: "#ddd", fontSize: ".62rem", fontWeight: 800, letterSpacing: ".08em" }}>{currentUser?.approvalStatus === "pendiente" ? "SOLICITUD EN REVISIÓN" : "ÁRBITRO HABILITADO"}</span>
                 <span style={{ color: "#e7a0aa", fontSize: ".6rem", fontWeight: 800 }}>CARNET DIGITAL · FEFUTIN</span>
               </div>
@@ -224,7 +224,7 @@ export function RefereeCarnets({ currentUser, canManage, onBack, onSaved }) {
               <p style={{ color: "#aaa", fontSize: ".8rem", marginTop: "1rem" }}>Consulta de carnet. Los datos personales solo pueden ser editados por el propio árbitro.</p>
             )}
             {message && <p role="status" style={{ color: "#86efac" }}>{message}</p>}
-            {error && <p role="alert" style={{ color: "#fca5a5" }}>{error}</p>}
+            {error && <p role="alert" style={{ color: "#ff0000" }}>{error}</p>}
           </>
         )}
       </section>

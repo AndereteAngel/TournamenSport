@@ -84,11 +84,11 @@ class RefereePreJornadaErrorBoundary extends Component {
   render() {
     if (this.state.error) {
       return (
-        <main style={{ background:"#171c27", color:"#fff", border:"2px solid #b5122a", borderRadius:"12px", padding:"1rem", margin:"1rem auto", maxWidth:"900px" }}>
+        <main style={{ background:"#171c27", color:"#fff", border:"2px solid #ff0000", borderRadius:"12px", padding:"1rem", margin:"1rem auto", maxWidth:"900px" }}>
           <h2 style={{ color:"#fff" }}>ERROR EN PRE-JORNADA</h2>
           <p>La pantalla detectó un error y evitó quedar completamente negra.</p>
           <pre style={{ whiteSpace:"pre-wrap", overflowWrap:"anywhere", background:"#fff", color:"#171c27", padding:"1rem", borderRadius:"8px" }}>{String(this.state.error?.message || this.state.error)}</pre>
-          <button type="button" onClick={this.props.onBack} style={{ background:"#fff", color:"#171c27", border:"1px solid #b5122a", borderRadius:"8px", padding:".7rem 1rem" }}>← Volver</button>
+          <button type="button" onClick={this.props.onBack} style={{ background:"#fff", color:"#171c27", border:"1px solid #ff0000", borderRadius:"8px", padding:".7rem 1rem" }}>← Volver</button>
         </main>
       );
     }
@@ -267,7 +267,7 @@ function RefereePreJornada({ onBack }) {
   const estilo = {
     background: "#171c27",
     color: "#fff",
-    border: "1px solid #b5122a",
+    border: "1px solid #ff0000",
     borderRadius: "12px",
     padding: "1rem",
     width: "100%",
@@ -276,7 +276,7 @@ function RefereePreJornada({ onBack }) {
   const selector = {
     background: "#fff",
     color: "#171c27",
-    border: "1px solid #b5122a",
+    border: "1px solid #ff0000",
     borderRadius: "9px",
     padding: ".7rem",
     width: "100%",
@@ -332,7 +332,7 @@ function RefereePreJornada({ onBack }) {
               setJornadaKey(item.key);
               setMensaje("");
             }} style={{ ...estilo, textAlign: "center", cursor: "pointer" }}>
-              <span style={{ display: "block", color: "#fca5a5", fontWeight: 800, marginBottom: ".4rem" }}>
+              <span style={{ display: "block", color: "#ff0000", fontWeight: 800, marginBottom: ".4rem" }}>
                 JORNADA {item.journey_number ?? "—"} · {dateLabel}
               </span>
               <strong style={{ display: "block", fontSize: ".95rem" }}>{item.torneo}</strong>
@@ -353,11 +353,11 @@ function RefereePreJornada({ onBack }) {
           <button type="button" onClick={() => {
             setJornadaKey("");
             setMensaje("");
-          }} style={{ justifySelf: "start", background: "transparent", color: "#fff", border: "1px solid #b5122a", borderRadius: "8px", padding: ".55rem .8rem" }}>
+          }} style={{ justifySelf: "start", background: "transparent", color: "#fff", border: "1px solid #ff0000", borderRadius: "8px", padding: ".55rem .8rem" }}>
             ← Volver a las jornadas
           </button>
           <section style={{ ...estilo, textAlign: "center" }}>
-            <div style={{ fontSize: ".8rem", color: "#fca5a5", fontWeight: 800, marginBottom: ".5rem" }}>
+            <div style={{ fontSize: ".8rem", color: "#ff0000", fontWeight: 800, marginBottom: ".5rem" }}>
               {ramaSeleccionada} · {turnoSeleccionado} · {jornada.categorias.join(" · ")}
             </div>
             <h3 style={{ margin: ".2rem 0 .5rem" }}>
@@ -426,7 +426,7 @@ function RefereePreJornada({ onBack }) {
         </section>
       )}
     </>}
-    {mensaje && <p role="status" style={{ color: "#fff", background: "#b5122a", padding: ".75rem", borderRadius: "8px", marginTop: "1rem" }}>{mensaje}</p>}
+    {mensaje && <p role="status" style={{ color: "#fff", background: "#ff0000", padding: ".75rem", borderRadius: "8px", marginTop: "1rem" }}>{mensaje}</p>}
     <button type="button" className="tc-form-back" onClick={onBack} style={{ marginTop: "1.2rem" }}>← Volver</button>
   </main>;
 }
@@ -599,11 +599,11 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
     ).join("");
     const documento = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>Planilla de jornada FEFUTIN</title>" +
       "<style>@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#171c27;margin:0}" +
-      ".top{border-bottom:4px solid #b5122a;padding-bottom:12px;margin-bottom:18px}.brand{color:#b5122a;font-size:13px;font-weight:900;letter-spacing:3px}" +
+      ".top{border-bottom:4px solid #ff0000;padding-bottom:12px;margin-bottom:18px}.brand{color:#ff0000;font-size:13px;font-weight:900;letter-spacing:3px}" +
       "h1{font-size:23px;margin:8px 0 4px}.meta{font-size:12px;color:#555}.match{font-size:17px;font-weight:800;margin:18px 0 6px}" +
       "table{width:100%;border-collapse:collapse;margin-top:18px;font-size:12px}th{background:#171c27;color:#fff;text-align:left;padding:10px 8px}" +
       "td{padding:10px 8px;border-bottom:1px solid #d7dbe1}td.points,th.points{text-align:center;font-weight:800;width:12%}" +
-      ".totals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.total{border:1px solid #b5122a;border-radius:8px;padding:12px}" +
+      ".totals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.total{border:1px solid #ff0000;border-radius:8px;padding:12px}" +
       ".total span{display:block;color:#555;font-size:11px;text-transform:uppercase}.total strong{display:block;font-size:22px;margin-top:4px}" +
       ".foot{margin-top:24px;padding-top:10px;border-top:1px solid #ddd;color:#777;font-size:10px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>" +
       "<header class=\"top\"><div class=\"brand\">FEFUTIN</div><h1>PLANILLA OFICIAL DE JORNADA</h1>" +
@@ -638,7 +638,7 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
     const matricula = carnetArbitro?.referee_number || "________________";
     const documento = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>Planilla en blanco de jornada FEFUTIN</title>" +
       "<style>@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#171c27;margin:0}" +
-      ".top{border-bottom:4px solid #b5122a;padding-bottom:12px;margin-bottom:16px}.brand{color:#b5122a;font-size:13px;font-weight:900;letter-spacing:3px}" +
+      ".top{border-bottom:4px solid #ff0000;padding-bottom:12px;margin-bottom:16px}.brand{color:#ff0000;font-size:13px;font-weight:900;letter-spacing:3px}" +
       "h1{font-size:22px;margin:8px 0 5px}.meta{font-size:11px;color:#555;line-height:1.6}.match{font-size:17px;font-weight:900;margin-top:12px}" +
       "table{width:100%;border-collapse:collapse;margin-top:16px;font-size:11px}th{background:#171c27;color:#fff;text-align:left;padding:9px 7px}" +
       "td{height:42px;padding:8px 7px;border-bottom:1px solid #cfd3da}.write{width:18%;border-left:1px solid #d7dbe1}" +
@@ -896,7 +896,7 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
     : 0;
 
   const tarjetaMetrica = (etiqueta, valor, color = "#fff") => (
-    <div style={{ background: "#171c27", border: "1px solid #b5122a", borderRadius: "12px", padding: "0.9rem", textAlign: "center" }}>
+    <div style={{ background: "#171c27", border: "1px solid #ff0000", borderRadius: "12px", padding: "0.9rem", textAlign: "center" }}>
       <div style={{ color: "#c7cbd1", fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase" }}>{etiqueta}</div>
       <div style={{ color, fontSize: "1.65rem", fontWeight: 900, marginTop: "0.25rem" }}>{valor}</div>
     </div>
@@ -906,7 +906,7 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
     return (
       <div className="referee-stat-card" style={{ width: "100%", maxWidth: "1100px", margin: "0 auto", textAlign: "center" }}>
         <h2 className="cr-title">ÁRBITROS · ESTADÍSTICAS</h2>
-        <p style={{ color: error ? "#f87171" : "#d1d5db" }}>{error || "Cargando estadísticas arbitrales..."}</p>
+        <p style={{ color: error ? "#ff0000" : "#d1d5db" }}>{error || "Cargando estadísticas arbitrales..."}</p>
         {error && <button type="button" className="cr-btn-gold" onClick={cargarEstadisticas}>Reintentar</button>}
         <div><button type="button" className="tc-form-back" onClick={onBack} style={{ marginTop: "1rem" }}>← Volver</button></div>
       </div>
@@ -922,7 +922,7 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
           <p style={{ color: "#d1d5db", margin: 0, fontSize: "0.82rem" }}>Ficha individual · Estadísticas arbitrales</p>
         </section>
 
-        <section className="referee-stat-card" style={{ marginBottom: "1rem", padding: "1rem", background: "linear-gradient(145deg, #202633 0%, #11151d 78%)", border: "1px solid #343d4b", borderTop: "3px solid #b5122a", borderRadius: "14px", boxShadow: "0 7px 18px rgba(0,0,0,.24)" }}>
+        <section className="referee-stat-card" style={{ marginBottom: "1rem", padding: "1rem", background: "linear-gradient(145deg, #202633 0%, #11151d 78%)", border: "1px solid #343d4b", borderTop: "3px solid #ff0000", borderRadius: "14px", boxShadow: "0 7px 18px rgba(0,0,0,.24)" }}>
           <button type="button" aria-expanded={detalleTarjetaArbitro === "ficha:individual"} onClick={() => setDetalleTarjetaArbitro(detalleTarjetaArbitro === "ficha:individual" ? null : "ficha:individual")} style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.8rem", background: "transparent", border: 0, color: "#fff", padding: 0, cursor: "pointer", textAlign: "left", appearance: "none" }}>
             <span style={{ display: "flex", alignItems: "center", gap: "0.8rem", minWidth: 0 }}>
               
@@ -931,7 +931,7 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
                 <span style={{ display: "block", color: "#b8c0cc", fontSize: "0.72rem", marginTop: "0.28rem", lineHeight: 1.4 }}>{arbitroActual.partidos} partidos · {partidosDirigidos.length} resultados registrados</span>
               </span>
             </span>
-            <span aria-hidden="true" style={{ width: "32px", height: "32px", flex: "0 0 32px", display: "grid", placeItems: "center", borderRadius: "50%", background: detalleTarjetaArbitro === "ficha:individual" ? "#b5122a" : "#303947", color: "#fff", fontSize: "1rem", transition: "background .2s" }}>{detalleTarjetaArbitro === "ficha:individual" ? "−" : "+"}</span>
+            <span aria-hidden="true" style={{ width: "32px", height: "32px", flex: "0 0 32px", display: "grid", placeItems: "center", borderRadius: "50%", background: detalleTarjetaArbitro === "ficha:individual" ? "#ff0000" : "#303947", color: "#fff", fontSize: "1rem", transition: "background .2s" }}>{detalleTarjetaArbitro === "ficha:individual" ? "−" : "+"}</span>
           </button>
           {detalleTarjetaArbitro === "ficha:individual" && <>
           <p style={{ color: "#d1d5db", fontSize: "0.78rem", margin: "0.8rem 0" }}>Estadísticas, calendario de actividad y partidos dirigidos de este árbitro.</p>
@@ -1004,13 +1004,13 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
                     minWidth: 0,
                     aspectRatio: "1",
                     borderRadius: "9px",
-                    border: seleccionado ? "2px solid #fff" : esHoy ? "1px solid #facc15" : cantidad ? "1px solid #b5122a" : "1px solid #343a46",
-                    background: cantidad ? "#b5122a" : "#171c27",
+                    border: seleccionado ? "2px solid #fff" : esHoy ? "1px solid #facc15" : cantidad ? "1px solid #ff0000" : "1px solid #343a46",
+                    background: cantidad ? "#ff0000" : "#171c27",
                     color: "#fff",
                     fontWeight: cantidad ? 900 : 600,
                     cursor: "pointer",
                     padding: "0.2rem",
-                    boxShadow: seleccionado ? "0 0 0 2px rgba(181,18,42,0.35)" : "none",
+                    boxShadow: seleccionado ? "0 0 0 2px rgba(255,0,0,0.35)" : "none",
                   }}
                 >
                   <span>{dia}</span>
@@ -1020,7 +1020,7 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
             })}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", marginTop: "0.8rem", color: "#d1d5db", fontSize: "0.72rem" }}>
-            <span style={{ width: "11px", height: "11px", borderRadius: "3px", background: "#b5122a", display: "inline-block" }} />
+            <span style={{ width: "11px", height: "11px", borderRadius: "3px", background: "#ff0000", display: "inline-block" }} />
             Día con resultados cargados
           </div>
           {diaCalendarioSeleccionado && (
@@ -1040,21 +1040,21 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
               <h3 style={{ color: "#fff", margin: 0 }}>Partidos dirigidos</h3>
               <p style={{ color: "#d1d5db", fontSize: "0.78rem", margin: "0.25rem 0 0" }}>Encuentros con resultado cargado por este árbitro</p>
             </div>
-            <strong style={{ color: "#fff", background: "#b5122a", borderRadius: "20px", padding: "0.3rem 0.7rem", fontSize: "0.8rem" }}>{partidosDirigidos.length}</strong>
+            <strong style={{ color: "#fff", background: "#ff0000", borderRadius: "20px", padding: "0.3rem 0.7rem", fontSize: "0.8rem" }}>{partidosDirigidos.length}</strong>
           </div>
           {partidosDirigidos.length === 0 ? (
             <p style={{ color: "#aeb4bf", margin: 0 }}>Todavía no hay partidos con resultados cargados para este árbitro.</p>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "0.65rem" }}>
               {partidosDirigidos.map((partido) => (
-                <article key={partido.clave} style={{ background: "#171c27", border: "1px solid #343a46", borderLeft: "3px solid #b5122a", borderRadius: "10px", padding: "0.8rem" }}>
+                <article key={partido.clave} style={{ background: "#171c27", border: "1px solid #343a46", borderLeft: "3px solid #ff0000", borderRadius: "10px", padding: "0.8rem" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.55rem" }}>
                     <strong style={{ color: "#fff", fontSize: "0.82rem" }}>{partido.torneo}</strong>
                     <span style={{ color: "#aeb4bf", fontSize: "0.7rem" }}>{partido.result_loaded_at && !Number.isNaN(new Date(partido.result_loaded_at).getTime()) ? new Date(partido.result_loaded_at).toLocaleDateString("es-AR") : "Fecha no registrada"}</span>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)", alignItems: "center", gap: "0.5rem" }}>
                     <strong style={{ color: "#fff", fontSize: "0.82rem", overflowWrap: "anywhere" }}>{partido.team1}</strong>
-                    <span style={{ color: "#fff", background: "#080808", border: "1px solid #b5122a", borderRadius: "8px", padding: "0.35rem 0.6rem", fontWeight: 900, whiteSpace: "nowrap" }}>{partido.score1} - {partido.score2}</span>
+                    <span style={{ color: "#fff", background: "#080808", border: "1px solid #ff0000", borderRadius: "8px", padding: "0.35rem 0.6rem", fontWeight: 900, whiteSpace: "nowrap" }}>{partido.score1} - {partido.score2}</span>
                     <strong style={{ color: "#fff", fontSize: "0.82rem", textAlign: "right", overflowWrap: "anywhere" }}>{partido.team2}</strong>
                   </div>
                   <div style={{ color: "#aeb4bf", fontSize: "0.7rem", marginTop: "0.55rem" }}>{partido.rama} · {partido.instancia}</div>
@@ -1066,7 +1066,7 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
           </>}
         </section>
 
-        <section className="referee-stat-card" style={{ marginTop: "1rem", padding: "1rem", background: "linear-gradient(145deg, #202633 0%, #11151d 78%)", border: "1px solid #343d4b", borderTop: "3px solid #b5122a", borderRadius: "14px", boxShadow: "0 7px 18px rgba(0,0,0,.24)" }}>
+        <section className="referee-stat-card" style={{ marginTop: "1rem", padding: "1rem", background: "linear-gradient(145deg, #202633 0%, #11151d 78%)", border: "1px solid #343d4b", borderTop: "3px solid #ff0000", borderRadius: "14px", boxShadow: "0 7px 18px rgba(0,0,0,.24)" }}>
           <button type="button" aria-expanded={detalleTarjetaArbitro === "ficha:jornada"} onClick={() => setDetalleTarjetaArbitro(detalleTarjetaArbitro === "ficha:jornada" ? null : "ficha:jornada")} style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.8rem", background: "transparent", border: 0, color: "#fff", padding: 0, cursor: "pointer", textAlign: "left", appearance: "none" }}>
             <span style={{ display: "flex", alignItems: "center", gap: "0.8rem", minWidth: 0 }}>
               
@@ -1075,7 +1075,7 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
                 <span style={{ display: "block", color: "#b8c0cc", fontSize: "0.72rem", marginTop: "0.28rem", lineHeight: 1.4 }}>{obtenerJornadasDeArbitro(torneos, arbitroSeleccionado).length} jornadas registradas · Cruces y categorías</span>
               </span>
             </span>
-            <span aria-hidden="true" style={{ width: "32px", height: "32px", flex: "0 0 32px", display: "grid", placeItems: "center", borderRadius: "50%", background: detalleTarjetaArbitro === "ficha:jornada" ? "#b5122a" : "#303947", color: "#fff", fontSize: "1rem", transition: "background .2s" }}>{detalleTarjetaArbitro === "ficha:jornada" ? "−" : "+"}</span>
+            <span aria-hidden="true" style={{ width: "32px", height: "32px", flex: "0 0 32px", display: "grid", placeItems: "center", borderRadius: "50%", background: detalleTarjetaArbitro === "ficha:jornada" ? "#ff0000" : "#303947", color: "#fff", fontSize: "1rem", transition: "background .2s" }}>{detalleTarjetaArbitro === "ficha:jornada" ? "−" : "+"}</span>
           </button>
           {detalleTarjetaArbitro === "ficha:jornada" && <>
           <p style={{ color: "#d1d5db", fontSize: "0.78rem", margin: "0.8rem 0" }}>Resumen exclusivo de los cruces y jornadas dirigidos por este árbitro.</p>
@@ -1084,9 +1084,9 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
             return jornadas.length ? (
               <div style={{ display: "grid", gap: "0.65rem" }}>
                 {jornadas.map((jornada) => (
-                  <article key={jornada.key} style={{ background: "#171c27", border: "1px solid #343a46", borderLeft: "3px solid #b5122a", borderRadius: "10px", padding: "0.8rem" }}>
+                  <article key={jornada.key} style={{ background: "#171c27", border: "1px solid #343a46", borderLeft: "3px solid #ff0000", borderRadius: "10px", padding: "0.8rem" }}>
                     <strong style={{ display: "block", color: "#fff", fontSize: "0.82rem" }}>{jornada.torneo} · {jornada.rama}</strong>
-                    <div style={{ color: "#ff9aa8", fontSize: "0.82rem", fontWeight: 800, marginTop: "0.3rem" }}>{jornada.team1} vs. {jornada.team2}</div>
+                    <div style={{ color: "#ff0000", fontSize: "0.82rem", fontWeight: 800, marginTop: "0.3rem" }}>{jornada.team1} vs. {jornada.team2}</div>
                     <div style={{ color: "#aeb7c5", fontSize: "0.7rem", marginTop: "0.2rem" }}>{jornada.etapa}</div>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(90px, 1fr))", gap: "0.45rem", marginTop: "0.65rem" }}>
                       {tarjetaMetrica("Partidos", jornada.partidos)}
@@ -1097,27 +1097,27 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
                     <div style={{ display: "grid", gap: "0.4rem", marginTop: "0.7rem" }}>
                       {jornada.detallesPartidos.map((partido) => (
                         <div key={partido.clave} style={{ display: "grid", gridTemplateColumns: "minmax(0, 0.8fr) minmax(0, 1.5fr)", gap: "0.35rem 0.6rem", alignItems: "center", padding: "0.55rem 0.6rem", background: "#080b10", border: "1px solid #343a46", borderRadius: "8px" }}>
-                          <strong style={{ color: "#ff9aa8", fontSize: "0.72rem" }}>{partido.categoria}</strong>
+                          <strong style={{ color: "#ff0000", fontSize: "0.72rem" }}>{partido.categoria}</strong>
                           <strong style={{ color: "#fff", fontSize: "0.75rem", textAlign: "right" }}>{partido.team1} {partido.resultadoCargado ? partido.score1 + " - " + partido.score2 : "— - —"} {partido.team2}</strong>
                           <span style={{ gridColumn: "1 / -1", color: "#d1d5db", fontSize: "0.68rem" }}>{jornada.team1}: <strong style={{ color: "#fff" }}>{partido.resultadoCargado ? partido.puntosTeam1 + " pts" : "Pendiente"}</strong> · {jornada.team2}: <strong style={{ color: "#fff" }}>{partido.resultadoCargado ? partido.puntosTeam2 + " pts" : "Pendiente"}</strong></span>
                         </div>
                       ))}
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem", marginTop: "0.7rem" }}>
-                      <div style={{ background: "#080b10", border: "1px solid #b5122a", borderRadius: "8px", padding: "0.65rem" }}>
+                      <div style={{ background: "#080b10", border: "1px solid #ff0000", borderRadius: "8px", padding: "0.65rem" }}>
                         <span style={{ display: "block", color: "#aeb7c5", fontSize: "0.65rem" }}>TOTAL {jornada.team1.toLocaleUpperCase("es")}</span>
                         <strong style={{ color: "#fff", fontSize: "1.05rem" }}>{jornada.puntosTeam1} puntos</strong>
                       </div>
-                      <div style={{ background: "#080b10", border: "1px solid #b5122a", borderRadius: "8px", padding: "0.65rem" }}>
+                      <div style={{ background: "#080b10", border: "1px solid #ff0000", borderRadius: "8px", padding: "0.65rem" }}>
                         <span style={{ display: "block", color: "#aeb7c5", fontSize: "0.65rem" }}>TOTAL {jornada.team2.toLocaleUpperCase("es")}</span>
                         <strong style={{ color: "#fff", fontSize: "1.05rem" }}>{jornada.puntosTeam2} puntos</strong>
                       </div>
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "0.55rem", marginTop: "0.75rem" }}>
-                      <button type="button" onClick={() => imprimirPlanillaGenericaJornada(jornada)} style={{ width: "100%", padding: "0.65rem 0.8rem", borderRadius: "8px", border: "1px solid #b5122a", background: "#b5122a", color: "#fff", fontSize: "0.72rem", fontWeight: 900, cursor: "pointer" }}>
+                      <button type="button" onClick={() => imprimirPlanillaGenericaJornada(jornada)} style={{ width: "100%", padding: "0.65rem 0.8rem", borderRadius: "8px", border: "1px solid #ff0000", background: "#ff0000", color: "#fff", fontSize: "0.72rem", fontWeight: 900, cursor: "pointer" }}>
                         🖨 IMPRIMIR PLANILLA EN BLANCO
                       </button>
-                      <button type="button" onClick={() => imprimirPlanillaJornada(jornada)} style={{ width: "100%", padding: "0.65rem 0.8rem", borderRadius: "8px", border: "1px solid #b5122a", background: "#241015", color: "#fff", fontSize: "0.72rem", fontWeight: 900, cursor: "pointer" }}>
+                      <button type="button" onClick={() => imprimirPlanillaJornada(jornada)} style={{ width: "100%", padding: "0.65rem 0.8rem", borderRadius: "8px", border: "1px solid #ff0000", background: "#ff0000", color: "#fff", fontSize: "0.72rem", fontWeight: 900, cursor: "pointer" }}>
                         🖨 IMPRIMIR PLANILLA CON RESULTADOS
                       </button>
                     </div>
@@ -1156,7 +1156,7 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
             <article
               key={arbitro.id}
               className="referee-stat-card referee-mini-card"
-              style={{ position: "relative", minWidth: 0, width: "100%", minHeight: "218px", boxSizing: "border-box", textAlign: "left", color: "#fff", display: "flex", flexDirection: "column", gap: "0.75rem", background: "linear-gradient(145deg, #202633 0%, #11151d 78%)", border: "1px solid #343d4b", borderTop: "3px solid #b5122a", padding: "1rem", borderRadius: "14px", boxShadow: "0 7px 18px rgba(0,0,0,.24)" }}
+              style={{ position: "relative", minWidth: 0, width: "100%", minHeight: "218px", boxSizing: "border-box", textAlign: "left", color: "#fff", display: "flex", flexDirection: "column", gap: "0.75rem", background: "linear-gradient(145deg, #202633 0%, #11151d 78%)", border: "1px solid #343d4b", borderTop: "3px solid #ff0000", padding: "1rem", borderRadius: "14px", boxShadow: "0 7px 18px rgba(0,0,0,.24)" }}
             >
               <button
                 type="button"
@@ -1166,11 +1166,11 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
                 style={{ width: "100%", minWidth: 0, textAlign: "left", color: "#fff", cursor: "pointer", display: "flex", flexDirection: "column", gap: "0.65rem", background: "transparent", border: 0, padding: 0 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.6rem", paddingBottom: "0.65rem", paddingRight: "2.5rem", borderBottom: "1px solid #343d4b" }}>
-                  <span style={{ color: "#ff9aa8", fontSize: "0.65rem", fontWeight: 900, letterSpacing: "0.12em" }}>FEFUTIN</span>
+                  <span style={{ color: "#ff0000", fontSize: "0.65rem", fontWeight: 900, letterSpacing: "0.12em" }}>FEFUTIN</span>
                   <span style={{ color: "#aeb7c5", fontSize: "0.62rem", fontWeight: 800, letterSpacing: "0.08em" }}>CREDENCIAL DE ÁRBITRO</span>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "76px minmax(0,1fr)", alignItems: "start", gap: "0.85rem", padding: "0.45rem 0" }}>
-                  <div style={{ width: "76px", height: "96px", flex: "0 0 76px", display: "grid", placeItems: "center", overflow: "hidden", borderRadius: "8px", background: "#080b10", border: "2px solid #b5122a", color: "#fff", fontSize: "1.8rem" }}>
+                  <div style={{ width: "76px", height: "96px", flex: "0 0 76px", display: "grid", placeItems: "center", overflow: "hidden", borderRadius: "8px", background: "#080b10", border: "2px solid #ff0000", color: "#fff", fontSize: "1.8rem" }}>
                     {fotosCarnets[arbitro.id]
                       ? <img src={fotosCarnets[arbitro.id]} alt={"Foto de " + arbitro.nombre} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                       : <span aria-hidden="true">⚽</span>}
@@ -1179,7 +1179,7 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
                     <span style={{ display: "block", color: "#aeb7c5", fontSize: "0.62rem", fontWeight: 800, letterSpacing: "0.1em", marginBottom: "0.25rem" }}>ÁRBITRO</span>
                     <strong style={{ display: "block", color: "#fff", fontSize: "clamp(0.9rem, 1.3vw, 1.08rem)", lineHeight: 1.25, overflowWrap: "anywhere" }}>{arbitro.nombre}</strong>
                     <div style={{ display: "grid", gap: "0.28rem", marginTop: "0.5rem" }}>
-                      <span style={{ color: "#ff9aa8", fontSize: "0.62rem", fontWeight: 900, letterSpacing: "0.06em" }}>MATRÍCULA</span>
+                      <span style={{ color: "#ff0000", fontSize: "0.62rem", fontWeight: 900, letterSpacing: "0.06em" }}>MATRÍCULA</span>
                       <strong style={{ color: "#fff", fontSize: "0.78rem", overflowWrap: "anywhere" }}>{carnets.find((item) => item.id === arbitro.id)?.referee_number || "A completar"}</strong>
                       <span style={{ color: "#aeb7c5", fontSize: "0.72rem", overflowWrap: "anywhere" }}>{carnets.find((item) => item.id === arbitro.id)?.locality || "Localidad a completar"}</span>
                       <span style={{ color: "#aeb7c5", fontSize: "0.68rem" }}>Nacimiento: {carnets.find((item) => item.id === arbitro.id)?.birth_date ? new Date(carnets.find((item) => item.id === arbitro.id).birth_date + "T12:00:00").toLocaleDateString("es-AR") : "A completar"}</span>
@@ -1189,14 +1189,14 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.7rem", background: "#080b10", border: "1px solid #343d4b", borderRadius: "10px", padding: "0.7rem 0.85rem" }}>
                   <div>
                     <strong style={{ display: "block", color: "#fff", fontSize: "1.8rem", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{obtenerJornadasDeArbitro(torneos, arbitro.id).length}</strong>
-                    <span style={{ display: "block", color: "#ff9aa8", fontSize: "0.64rem", fontWeight: 900, letterSpacing: "0.08em", marginTop: "0.25rem" }}>JORNADAS DIRIGIDAS</span>
+                    <span style={{ display: "block", color: "#ff0000", fontSize: "0.64rem", fontWeight: 900, letterSpacing: "0.08em", marginTop: "0.25rem" }}>JORNADAS DIRIGIDAS</span>
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <strong style={{ display: "block", color: "#fff", fontSize: "1.2rem", lineHeight: 1 }}>{arbitro.partidos}</strong>
                     <span style={{ display: "block", color: "#aeb7c5", fontSize: "0.6rem", fontWeight: 800, marginTop: "0.25rem" }}>PARTIDOS</span>
                   </div>
                 </div>
-                <span className="referee-mini-detail" style={{ color: "#ff9aa8", fontSize: "0.66rem", fontWeight: 800, letterSpacing: "0.08em", borderTop: "1px solid #343d4b", paddingTop: "0.65rem", marginTop: "auto", display: "flex", justifyContent: "space-between" }}>VER CREDENCIAL <span aria-hidden="true">→</span></span>
+                <span className="referee-mini-detail" style={{ color: "#ff0000", fontSize: "0.66rem", fontWeight: 800, letterSpacing: "0.08em", borderTop: "1px solid #343d4b", paddingTop: "0.65rem", marginTop: "auto", display: "flex", justifyContent: "space-between" }}>VER CREDENCIAL <span aria-hidden="true">→</span></span>
               </button>
 
               {canManageAccess && (
@@ -1216,13 +1216,13 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
                     {arbitroDesignacionAbierto === arbitro.id ? "Cerrar designación" : "＋ Designar partido"}
                   </button>
                   {arbitroDesignacionAbierto === arbitro.id && (
-                    <div style={{ display: "grid", gap: "0.5rem", padding: "0.7rem", borderRadius: "9px", background: "#080808", border: "1px solid #b5122a" }}>
+                    <div style={{ display: "grid", gap: "0.5rem", padding: "0.7rem", borderRadius: "9px", background: "#080808", border: "1px solid #ff0000" }}>
                       <strong style={{ color: "#fff", fontSize: "0.78rem" }}>Asignar partido a {arbitro.nombre}</strong>
                       <select
                         aria-label={`Seleccionar partido para ${arbitro.nombre}`}
                         value={partidoParaDesignar}
                         onChange={(event) => setPartidoParaDesignar(event.target.value)}
-                        style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: "0.7rem", borderRadius: "8px", border: "1px solid #b5122a", background: "#171c27", color: "#fff", fontSize: "0.75rem" }}
+                        style={{ width: "100%", minWidth: 0, boxSizing: "border-box", padding: "0.7rem", borderRadius: "8px", border: "1px solid #ff0000", background: "#171c27", color: "#fff", fontSize: "0.75rem" }}
                       >
                         <option value="">Elegir torneo y partido...</option>
                         {partidosDisponibles.map((partido) => (
@@ -1239,7 +1239,7 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
                       <button type="button" className="cr-btn-gold" disabled={!partidoParaDesignar || guardandoDesignacion} onClick={guardarDesignacion} style={{ opacity: !partidoParaDesignar || guardandoDesignacion ? 0.55 : 1, padding: "0.6rem", fontSize: "0.75rem" }}>
                         {guardandoDesignacion ? "Guardando..." : "Confirmar designación"}
                       </button>
-                      {mensajeDesignacion && <p role="status" style={{ color: mensajeDesignacion.includes("correctamente") ? "#86efac" : "#fca5a5", fontSize: "0.72rem", margin: 0 }}>{mensajeDesignacion}</p>}
+                      {mensajeDesignacion && <p role="status" style={{ color: mensajeDesignacion.includes("correctamente") ? "#86efac" : "#ff0000", fontSize: "0.72rem", margin: 0 }}>{mensajeDesignacion}</p>}
                       {partidosDisponibles.length === 0 && <p style={{ color: "#aeb4bf", fontSize: "0.72rem", margin: 0 }}>No hay partidos disponibles en los torneos cargados.</p>}
                     </div>
                   )}
@@ -1259,7 +1259,7 @@ function RefereeStats({ onBack, canManageAccess = false, onDeactivateReferee }) 
                       await cargarEstadisticas();
                     }
                   }}
-                  style={{ position: "absolute", top: "0.65rem", right: "0.65rem", width: "34px", height: "34px", display: "grid", placeItems: "center", borderRadius: "8px", border: "1px solid #b5122a", background: "#391018", color: "#fff", cursor: "pointer", zIndex: 2 }}
+                  style={{ position: "absolute", top: "0.65rem", right: "0.65rem", width: "34px", height: "34px", display: "grid", placeItems: "center", borderRadius: "8px", border: "1px solid #ff0000", background: "#ff0000", color: "#fff", cursor: "pointer", zIndex: 2 }}
                 >
                   <TCIcon name="trash" size={16} />
                 </button>
@@ -1639,7 +1639,7 @@ function AdminStats({ onBack }) {
       >
         <h2 className="cr-title"><TCIcon name="chart" /> Estadísticas</h2>
 
-        <p style={{ color: "#f87171" }}>{errorStats}</p>
+        <p style={{ color: "#ff0000" }}>{errorStats}</p>
 
         <button
           onClick={onBack}
@@ -1797,7 +1797,7 @@ function AdminStats({ onBack }) {
         </p>
 
         {errorArbitrosStats ? (
-          <p style={{ color: "#f87171" }}>{errorArbitrosStats}</p>
+          <p style={{ color: "#ff0000" }}>{errorArbitrosStats}</p>
         ) : estadisticasArbitros.length === 0 ? (
           <p style={{ color: "#9ca3af" }}>Todavía no hay partidos registrados por árbitros.</p>
         ) : (
@@ -2435,27 +2435,27 @@ function FefutinVisitorPromoCarousel() {
       }}
     >
       <style>{`
-        .fefutin-visitor-promo{position:relative;width:100%;margin:1.15rem 0 1.35rem;overflow:hidden;border:1px solid rgba(181,18,42,.8);border-radius:18px;background:linear-gradient(135deg,#10131a 0%,#171c27 65%,#260b12 100%);box-shadow:0 12px 28px rgba(0,0,0,.24);color:#fff}
+        .fefutin-visitor-promo{position:relative;width:100%;margin:1.15rem 0 1.35rem;overflow:hidden;border:1px solid rgba(255,0,0,.8);border-radius:18px;background:linear-gradient(135deg,#10131a 0%,#171c27 65%,#ff0000 100%);box-shadow:0 12px 28px rgba(0,0,0,.24);color:#fff}
         .fefutin-visitor-promo-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.8rem 1rem .25rem}
-        .fefutin-visitor-promo-label{font-size:.67rem;font-weight:900;letter-spacing:.16em;color:#f3a0ad}
+        .fefutin-visitor-promo-label{font-size:.67rem;font-weight:900;letter-spacing:.16em;color:#ff0000}
         .fefutin-visitor-promo-controls{display:flex;gap:.4rem}
         .fefutin-visitor-promo-controls button{width:31px;height:31px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:#202632;color:#fff;font-size:1.1rem;cursor:pointer}
-        .fefutin-visitor-promo-controls button:hover,.fefutin-visitor-promo-controls button:focus-visible{background:#b5122a;border-color:#fff;outline:none}
+        .fefutin-visitor-promo-controls button:hover,.fefutin-visitor-promo-controls button:focus-visible{background:#ff0000;border-color:#fff;outline:none}
         .fefutin-visitor-promo-window{overflow:hidden}
         .fefutin-visitor-promo-track{display:flex;transition:transform 650ms cubic-bezier(.22,.75,.25,1);will-change:transform}
         .fefutin-visitor-promo-slide{position:relative;box-sizing:border-box;flex:0 0 100%;min-width:0;min-height:205px;display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:1rem;padding:1.2rem 1.25rem 1.1rem}
         .fefutin-visitor-promo-slide:before{content:"";position:absolute;inset:auto -35px -80px auto;width:210px;height:210px;border:1px solid rgba(255,255,255,.08);border-radius:50%;pointer-events:none}
         .fefutin-visitor-promo-copy{position:relative;z-index:1;min-width:0}
-        .fefutin-visitor-promo-eyebrow{display:block;margin-bottom:.45rem;color:#f3a0ad;font-size:.66rem;font-weight:900;letter-spacing:.11em}
+        .fefutin-visitor-promo-eyebrow{display:block;margin-bottom:.45rem;color:#ff0000;font-size:.66rem;font-weight:900;letter-spacing:.11em}
         .fefutin-visitor-promo-title{display:block;margin:0;color:#fff;font-size:clamp(1.05rem,3.5vw,1.55rem);font-weight:1000;line-height:1.12;letter-spacing:.015em}
         .fefutin-visitor-promo-description{max-width:490px;margin:.55rem 0 0;color:#e5e7eb;font-size:.83rem;line-height:1.5}
-        .fefutin-visitor-promo-footer{display:block;margin-top:.85rem;color:#f3a0ad;font-size:.61rem;font-weight:900;letter-spacing:.09em}
-        .fefutin-visitor-promo-art{position:relative;z-index:1;width:104px;height:104px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:24px;background:linear-gradient(145deg,rgba(181,18,42,.9),rgba(23,28,39,.96));box-shadow:0 10px 22px rgba(0,0,0,.3);font-size:3.15rem;transform:rotate(4deg)}
+        .fefutin-visitor-promo-footer{display:block;margin-top:.85rem;color:#ff0000;font-size:.61rem;font-weight:900;letter-spacing:.09em}
+        .fefutin-visitor-promo-art{position:relative;z-index:1;width:104px;height:104px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:24px;background:linear-gradient(145deg,rgba(255,0,0,.9),rgba(23,28,39,.96));box-shadow:0 10px 22px rgba(0,0,0,.3);font-size:3.15rem;transform:rotate(4deg)}
         .fefutin-visitor-promo-slide[data-accent="gold"] .fefutin-visitor-promo-art{background:linear-gradient(145deg,#6d4b12,#171c27);border-color:#e9c46a}
         .fefutin-visitor-promo-slide[data-accent="white"] .fefutin-visitor-promo-art{background:linear-gradient(145deg,#f8fafc,#9ca3af);color:#171c27;border-color:#fff}
         .fefutin-visitor-promo-bottom{display:flex;align-items:center;justify-content:center;gap:.42rem;padding:0 1rem .85rem}
         .fefutin-visitor-promo-dot{width:7px;height:7px;padding:0;border:0;border-radius:99px;background:#6b7280;cursor:pointer;transition:width 250ms ease,background 250ms ease}
-        .fefutin-visitor-promo-dot[aria-current="true"]{width:23px;background:#b5122a}
+        .fefutin-visitor-promo-dot[aria-current="true"]{width:23px;background:#ff0000}
         .fefutin-visitor-promo-dot:focus-visible{outline:2px solid #fff;outline-offset:3px}
         @media(max-width:480px){.fefutin-visitor-promo-slide{min-height:190px;grid-template-columns:minmax(0,1fr) 78px;gap:.6rem;padding:1rem .85rem}.fefutin-visitor-promo-art{width:72px;height:72px;border-radius:18px;font-size:2.35rem}.fefutin-visitor-promo-title{font-size:1.05rem}.fefutin-visitor-promo-description{font-size:.75rem}.fefutin-visitor-promo-footer{font-size:.55rem;line-height:1.35}.fefutin-visitor-promo-head{padding:.7rem .8rem .15rem}}
         @media(prefers-reduced-motion:reduce){.fefutin-visitor-promo-track,.fefutin-visitor-promo-dot{transition:none}}
@@ -5377,7 +5377,7 @@ export function TournamenSportApp() {
             <button type="button" className="tc-form-back" onClick={() => setActiveView("home")}>← Volver</button>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap", margin: "1rem 0 1.5rem" }}>
               <div>
-                <p style={{ color: "#b5122a", fontWeight: 900, letterSpacing: "0.12em", fontSize: "0.72rem", margin: 0 }}>GESTIÓN DE USUARIOS</p>
+                <p style={{ color: "#ff0000", fontWeight: 900, letterSpacing: "0.12em", fontSize: "0.72rem", margin: 0 }}>GESTIÓN DE USUARIOS</p>
                 <h2 className="cr-title" style={{ margin: "0.35rem 0" }}>CENTRO DE GESTIÓN FEFUTIN</h2>
                 <p style={{ color: "var(--tc-text, #fff)", opacity: 0.75, margin: 0 }}>Organizá todos los llamados y registros desde estas tres secciones.</p>
               </div>
@@ -5391,16 +5391,16 @@ export function TournamenSportApp() {
               ].map((item) => {
                 const selected = managementInboxTab === item.id;
                 return <button key={item.id} type="button" onClick={() => setManagementInboxTab(item.id)} aria-pressed={selected}
-                  style={{ minWidth: 0, width: "100%", height: "100%", boxSizing: "border-box", overflow: "hidden", textAlign: "center", cursor: "pointer", border: selected ? "2px solid #b5122a" : "1px solid #555", borderRadius: "12px", background: selected ? "#391018" : "#111", color: "#fff", padding: ".75rem .3rem", boxShadow: selected ? "0 0 0 2px rgba(181,18,42,.18)" : "none" }}>
+                  style={{ minWidth: 0, width: "100%", height: "100%", boxSizing: "border-box", overflow: "hidden", textAlign: "center", cursor: "pointer", border: selected ? "2px solid #ff0000" : "1px solid #555", borderRadius: "12px", background: selected ? "#ff0000" : "#111", color: "#fff", padding: ".75rem .3rem", boxShadow: selected ? "0 0 0 2px rgba(255,0,0,.18)" : "none" }}>
                   <span style={{ fontSize: "1.5rem" }}>{item.icon}</span>
                   <strong style={{ display: "block", width: "100%", minWidth: 0, marginTop: ".45rem", fontSize: "clamp(.68rem, 2.2vw, .95rem)", lineHeight: 1.15, letterSpacing: ".02em", overflowWrap: "anywhere", hyphens: "auto" }}>{item.title}</strong>
                   <span style={{ display: "block", width: "100%", minWidth: 0, color: "#ccc", fontSize: "clamp(.57rem, 1.7vw, .76rem)", lineHeight: 1.2, marginTop: ".25rem", overflowWrap: "anywhere", hyphens: "auto" }}>{item.subtitle}</span>
-                  <span style={{ display: "inline-block", maxWidth: "100%", boxSizing: "border-box", whiteSpace: "normal", overflowWrap: "anywhere", marginTop: ".6rem", color: "#fff", background: "#b5122a", borderRadius: "20px", padding: ".22rem .45rem", fontSize: "clamp(.55rem, 1.6vw, .68rem)", lineHeight: 1.15, fontWeight: 800 }}>{item.count}</span>
+                  <span style={{ display: "inline-block", maxWidth: "100%", boxSizing: "border-box", whiteSpace: "normal", overflowWrap: "anywhere", marginTop: ".6rem", color: "#fff", background: "#ff0000", borderRadius: "20px", padding: ".22rem .45rem", fontSize: "clamp(.55rem, 1.6vw, .68rem)", lineHeight: 1.15, fontWeight: 800 }}>{item.count}</span>
                 </button>;
               })}
             </div>
             {managementInboxTab && <>
-            {accessActionError && <div role="alert" style={{ border: "1px solid #b5122a", color: "#fff", background: "#391018", borderRadius: "8px", padding: "0.8rem", marginBottom: "1rem" }}>{accessActionError}</div>}
+            {accessActionError && <div role="alert" style={{ border: "1px solid #ff0000", color: "#fff", background: "#ff0000", borderRadius: "8px", padding: "0.8rem", marginBottom: "1rem" }}>{accessActionError}</div>}
             {managementInboxTab !== "jugadores" && (loadingAccessRequests ? (
               <p style={{ color: "#fff", textAlign: "center", padding: "2rem" }}>Cargando solicitudes...</p>
             ) : pendingAccessRequests.filter((request) => managementInboxTab === "arbitros" ? request.requested_role === "arbitro" : request.requested_role !== "arbitro").length === 0 ? (
@@ -5412,13 +5412,13 @@ export function TournamenSportApp() {
             ) : (
               <div style={{ display: "grid", gap: "0.85rem" }}>
                 {pendingAccessRequests.filter((request) => managementInboxTab === "arbitros" ? request.requested_role === "arbitro" : request.requested_role !== "arbitro").map((request) => (
-                  <article key={request.id} style={{ border: "1px solid #b5122a", borderRadius: "12px", background: "#111", padding: "1rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
+                  <article key={request.id} style={{ border: "1px solid #ff0000", borderRadius: "12px", background: "#111", padding: "1rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
                     <div style={{ minWidth: 0 }}>
                       <strong style={{ color: "#fff", display: "block", fontSize: "1rem" }}>{request.username || "Sin nombre"}</strong>
                       <span style={{ color: "#ddd", display: "block", overflowWrap: "anywhere", fontSize: "0.88rem" }}>{request.email || "Sin email"}</span>
-                      <span style={{ display: "inline-block", marginTop: "0.5rem", color: "#fff", background: "#8f1026", borderRadius: "20px", padding: "0.25rem 0.65rem", fontSize: "0.72rem", fontWeight: 800 }}>{request.requested_role === "directivo" ? "SOLICITA SER DIRECTIVO" : request.requested_role === "referente" ? "SOLICITA SER REFERENTE DE EQUIPO" : "SOLICITA SER ÁRBITRO"}</span>
+                      <span style={{ display: "inline-block", marginTop: "0.5rem", color: "#fff", background: "#ff0000", borderRadius: "20px", padding: "0.25rem 0.65rem", fontSize: "0.72rem", fontWeight: 800 }}>{request.requested_role === "directivo" ? "SOLICITA SER DIRECTIVO" : request.requested_role === "referente" ? "SOLICITA SER REFERENTE DE EQUIPO" : "SOLICITA SER ÁRBITRO"}</span>
                       {request.requested_role === "referente" && request.club_name && (
-                        <div style={{ marginTop: ".8rem", padding: ".8rem", border: "1px solid #5b2630", borderRadius: "9px", background: "#1b1114" }}>
+                        <div style={{ marginTop: ".8rem", padding: ".8rem", border: "1px solid #ff0000", borderRadius: "9px", background: "#1b1114" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: ".8rem" }}>
                             {request.logo_path && <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(request.logo_path).data.publicUrl} alt={`Escudo de ${request.club_name}`} style={{ width: "64px", height: "64px", objectFit: "contain", borderRadius: "8px", background: "#fff" }} />}
                             <div>
@@ -5444,7 +5444,7 @@ export function TournamenSportApp() {
                       <small style={{ display: "block", color: "#aaa", marginTop: "0.4rem" }}>Recibida: {request.created_at ? new Date(request.created_at).toLocaleString("es-AR") : "—"}</small>
                     </div>
                     {request.requested_role === "arbitro" && (
-                      <div style={{ width: "100%", marginTop: ".9rem", padding: ".9rem", border: "1px solid #6d2632", borderRadius: "10px", background: "#1a1013" }}>
+                      <div style={{ width: "100%", marginTop: ".9rem", padding: ".9rem", border: "1px solid #ff0000", borderRadius: "10px", background: "#1a1013" }}>
                         <strong style={{ display: "block", color: "#ffb3bf", fontSize: ".78rem", letterSpacing: ".06em" }}>FICHA PERSONAL POSTERIOR A LA APROBACIÓN</strong>
                         <p style={{ color: "#ccc", fontSize: ".82rem", margin: ".45rem 0 0" }}>Una vez aprobado el ingreso, el árbitro podrá entrar a FEFUTIN y completar por única vez sus datos personales y fotografía. La matrícula se asignará automáticamente al guardar la ficha.</p>
                       </div>
@@ -5477,7 +5477,7 @@ export function TournamenSportApp() {
               ) : (
                 <div style={{ display: "grid", gap: "0.8rem" }}>
                   {activeClubs.map((club) => (
-                    <article key={club.club_id} style={{ border: "1px solid #b5122a", borderRadius: "10px", background: "#111", padding: "0.9rem" }}>
+                    <article key={club.club_id} style={{ border: "1px solid #ff0000", borderRadius: "10px", background: "#111", padding: "0.9rem" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "0.8rem", flexWrap: "wrap" }}>
                         {club.logo_path && <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(club.logo_path).data.publicUrl} alt={`Escudo de ${club.club_name}`} style={{ width: "58px", height: "58px", objectFit: "contain", borderRadius: "8px", background: "#fff" }} />}
                         <div style={{ minWidth: 0 }}>
@@ -5491,7 +5491,7 @@ export function TournamenSportApp() {
                         {Array.isArray(club.tournaments) && club.tournaments.length > 0 ? club.tournaments.map((tournament) => (
                           <div key={tournament.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.6rem", flexWrap: "wrap", marginTop: "0.55rem", padding: "0.55rem", background: "#1b1b1b", borderRadius: "8px" }}>
                             <span style={{ color: "#fff", fontSize: "0.84rem" }}>{tournament.title} · {tournament.category_label}</span>
-                            <button type="button" className="tc-form-back" onClick={() => handleRemoveClubTournament(club, tournament)} disabled={removingClubTournamentId === tournament.id} style={{ borderColor: "#b5122a", color: "#fff", background: "#391018", opacity: removingClubTournamentId === tournament.id ? 0.6 : 1 }}>
+                            <button type="button" className="tc-form-back" onClick={() => handleRemoveClubTournament(club, tournament)} disabled={removingClubTournamentId === tournament.id} style={{ borderColor: "#ff0000", color: "#fff", background: "#ff0000", opacity: removingClubTournamentId === tournament.id ? 0.6 : 1 }}>
                               {removingClubTournamentId === tournament.id ? "Quitando..." : "Quitar inscripción"}
                             </button>
                           </div>
@@ -5529,7 +5529,7 @@ export function TournamenSportApp() {
                         className="tc-form-back"
                         onClick={() => handleDeactivateReferee(referee)}
                         disabled={deactivatingRefereeId === referee.id}
-                        style={{ borderColor: "#b5122a", color: "#fff", background: "#391018", opacity: deactivatingRefereeId === referee.id ? 0.6 : 1 }}
+                        style={{ borderColor: "#ff0000", color: "#fff", background: "#ff0000", opacity: deactivatingRefereeId === referee.id ? 0.6 : 1 }}
                       >
                         {deactivatingRefereeId === referee.id ? "Procesando..." : "Dar de baja"}
                       </button>
@@ -5586,11 +5586,11 @@ export function TournamenSportApp() {
         </section>
       ) : activeView === "fefutin-turns" && activeTournament ? (
         <>
-        <style>{".tc-fefutin-turns .tc-fefutin-screen-hero{background:linear-gradient(145deg,#202938 0%,#171c27 58%,#111720 100%)!important;border:1px solid rgba(174,184,199,.2)!important;box-shadow:0 12px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.045)}.tc-fefutin-turns .tc-fefutin-turn-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#222b3a,#151b26)!important;border:1px solid rgba(174,184,199,.22)!important;border-left:3px solid #b5122a!important;border-radius:12px!important;box-shadow:0 7px 18px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.05);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease!important}.tc-fefutin-turns .tc-fefutin-turn-card:hover{transform:translateY(-3px);border-color:rgba(243,160,173,.5)!important;box-shadow:0 12px 24px rgba(0,0,0,.28),0 0 16px rgba(181,18,42,.1)}.tc-fefutin-turns .tc-fefutin-create-turn{background:linear-gradient(145deg,#303a4b,#1b2330)!important;border:1px dashed rgba(243,160,173,.58)!important;border-radius:10px!important;color:#f5d9de!important;transition:transform .2s ease,background .2s ease!important}.tc-fefutin-turns .tc-fefutin-create-turn:hover{transform:translateY(-2px);background:linear-gradient(145deg,#3a2631,#202938)!important}@media(prefers-reduced-motion:reduce){.tc-fefutin-turns *,.tc-fefutin-turns *:before,.tc-fefutin-turns *:after{animation:none!important;transition:none!important}.tc-fefutin-turns .tc-fefutin-turn-card:hover,.tc-fefutin-turns .tc-fefutin-create-turn:hover{transform:none!important}}"}</style>
+        <style>{".tc-fefutin-turns .tc-fefutin-screen-hero{background:linear-gradient(145deg,#202938 0%,#171c27 58%,#111720 100%)!important;border:1px solid rgba(174,184,199,.2)!important;box-shadow:0 12px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.045)}.tc-fefutin-turns .tc-fefutin-turn-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#222b3a,#151b26)!important;border:1px solid rgba(174,184,199,.22)!important;border-left:3px solid #ff0000!important;border-radius:12px!important;box-shadow:0 7px 18px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.05);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease!important}.tc-fefutin-turns .tc-fefutin-turn-card:hover{transform:translateY(-3px);border-color:rgba(255,0,0,.5)!important;box-shadow:0 12px 24px rgba(0,0,0,.28),0 0 16px rgba(255,0,0,.1)}.tc-fefutin-turns .tc-fefutin-create-turn{background:linear-gradient(145deg,#303a4b,#1b2330)!important;border:1px dashed rgba(255,0,0,.58)!important;border-radius:10px!important;color:#f5d9de!important;transition:transform .2s ease,background .2s ease!important}.tc-fefutin-turns .tc-fefutin-create-turn:hover{transform:translateY(-2px);background:linear-gradient(145deg,#3a2631,#202938)!important}@media(prefers-reduced-motion:reduce){.tc-fefutin-turns *,.tc-fefutin-turns *:before,.tc-fefutin-turns *:after{animation:none!important;transition:none!important}.tc-fefutin-turns .tc-fefutin-turn-card:hover,.tc-fefutin-turns .tc-fefutin-create-turn:hover{transform:none!important}}"}</style>
           <section className="tc-form-screen tc-fefutin-turns" style={{ width: "100%", maxWidth: "100%", padding: "1rem", boxSizing: "border-box", color: "#fff" }}>
           <button type="button" className="tc-form-back" onClick={() => setActiveView("home")}>← Volver</button>
-          <header className="tc-fefutin-screen-hero" style={{ margin: "1rem 0", padding: "1.1rem", background: "#101010", border: "1px solid #b5122a", borderRadius: "12px", textAlign: "center" }}>
-            <small style={{ color: "#f3a0ad", fontWeight: 900, letterSpacing: ".12em" }}>FEFUTIN · {getTournamentDivision(activeTournament).toLocaleUpperCase("es")}</small>
+          <header className="tc-fefutin-screen-hero" style={{ margin: "1rem 0", padding: "1.1rem", background: "#101010", border: "1px solid #ff0000", borderRadius: "12px", textAlign: "center" }}>
+            <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em" }}>FEFUTIN · {getTournamentDivision(activeTournament).toLocaleUpperCase("es")}</small>
             <h2 style={{ color: "#fff", margin: ".4rem 0", letterSpacing: ".04em" }}>TORNEOS DE {getTournamentDivision(activeTournament).toLocaleUpperCase("es")}</h2>
             <p style={{ color: "#bbb", margin: 0, fontSize: ".86rem" }}>Seleccioná el turno para continuar.</p>
           </header>
@@ -5620,14 +5620,14 @@ export function TournamenSportApp() {
                     setFefutinTurnsForActiveTournament(data || []);
                     showNotice(`Se creó el turno ${turno} con las categorías de la rama. Las inscripciones comienzan vacías.`);
                   }}
-                  className="tc-fefutin-create-turn" style={{ padding: ".8rem", border: "1px dashed #b5122a", borderRadius: "9px", background: "#111", color: "#ffb3bf", fontWeight: 900 }}
+                  className="tc-fefutin-create-turn" style={{ padding: ".8rem", border: "1px dashed #ff0000", borderRadius: "9px", background: "#111", color: "#ffb3bf", fontWeight: 900 }}
                 >
                   + CREAR TURNO {turno.toLocaleUpperCase("es")}
                 </button>
               ))}
             {fefutinTurnsForActiveTournament.map((turn) => (
-              <button key={turn.turn_id} type="button" className="tc-fefutin-turn-card" onClick={() => { setActiveFefutinTurn(turn); setActiveView("fefutin-turn-competition"); }} style={{ display: "grid", gap: ".4rem", padding: "1rem", border: "1px solid #b5122a", borderRadius: "10px", background: "#171c27", color: "#fff", textAlign: "left" }}>
-                <strong style={{ color: "#f3a0ad", fontSize: "1rem" }}>{turn.turno}</strong>
+              <button key={turn.turn_id} type="button" className="tc-fefutin-turn-card" onClick={() => { setActiveFefutinTurn(turn); setActiveView("fefutin-turn-competition"); }} style={{ display: "grid", gap: ".4rem", padding: "1rem", border: "1px solid #ff0000", borderRadius: "10px", background: "#171c27", color: "#fff", textAlign: "left" }}>
+                <strong style={{ color: "#ff0000", fontSize: "1rem" }}>{turn.turno}</strong>
                 <span style={{ color: "#ddd", fontSize: ".82rem" }}>{(turn.categories || []).map((category) => category.name).join(" · ") || "Sin categorías configuradas"}</span>
                 <small style={{ color: "#aaa" }}>Estado: {turn.turn_status}</small>
               </button>
@@ -5648,12 +5648,12 @@ export function TournamenSportApp() {
         />
       ) : activeView === "referee-designations" && isArbitro ? (
         <div className="tc-form-screen" style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", padding: "clamp(.6rem, 2vw, 1rem)", minHeight: "70vh" }}>
-          <section style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", margin: "0 auto", padding: "clamp(.75rem, 2vw, 1rem)", background: "#101010", border: "1px solid #b5122a", borderRadius: "12px", color: "#fff" }}>
+          <section style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", margin: "0 auto", padding: "clamp(.75rem, 2vw, 1rem)", background: "#101010", border: "1px solid #ff0000", borderRadius: "12px", color: "#fff" }}>
             <button type="button" className="tc-form-back" onClick={() => setActiveView("home")}>← Volver</button>
             <h2 style={{ color: "#fff", margin: "1rem 0 .35rem", letterSpacing: ".06em" }}>MIS DESIGNACIONES</h2>
             <p style={{ color: "#ccc", fontSize: ".82rem", marginTop: 0 }}>Tus jornadas asignadas, todos sus encuentros y las planillas que tenés que completar.</p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: ".55rem", margin: ".6rem 0 1rem" }}>
-              <button type="button" onClick={async () => { await fetchTournaments(); await refreshRefereeJourneyData(); }} style={{ minWidth: 0, padding: ".75rem .45rem", border: "1px solid #b5122a", borderRadius: "8px", background: "#fff", color: "#171c27", fontWeight: 900, fontSize: ".72rem", cursor: "pointer" }}>↻ ACTUALIZAR DESIGNACIONES</button>
+              <button type="button" onClick={async () => { await fetchTournaments(); await refreshRefereeJourneyData(); }} style={{ minWidth: 0, padding: ".75rem .45rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#fff", color: "#171c27", fontWeight: 900, fontSize: ".72rem", cursor: "pointer" }}>↻ ACTUALIZAR DESIGNACIONES</button>
             </div>
             <FefutinRefereeJornadaSheets
               jornadas={refereeJornadas}
@@ -5684,13 +5684,13 @@ export function TournamenSportApp() {
         </div>
       ) : activeView === "division-tournaments" ? (
         <main className="tc-form-screen tc-division-tournaments-screen" style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", padding: "1rem", color: "#fff" }}>
-          <section className="tc-fefutin-division-shell" style={{ width: "100%", maxWidth: "760px", margin: "0 auto", padding: "clamp(1rem, 4vw, 1.5rem)", boxSizing: "border-box", background: "#090909", border: "1px solid #b5122a", borderRadius: "18px" }}>
+          <section className="tc-fefutin-division-shell" style={{ width: "100%", maxWidth: "760px", margin: "0 auto", padding: "clamp(1rem, 4vw, 1.5rem)", boxSizing: "border-box", background: "#090909", border: "1px solid #ff0000", borderRadius: "18px" }}>
             <button type="button" className="tc-form-back" onClick={() => setActiveView("home")}>
               <span aria-hidden="true">←</span> Volver
             </button>
 
-            <header className="tc-fefutin-screen-hero" style={{ margin: ".5rem 0 1.4rem", padding: "1.2rem .75rem", textAlign: "center", background: "linear-gradient(120deg, #171c27 0%, #101116 72%, rgba(181,18,42,.34) 100%)", border: "1px solid rgba(181,18,42,.7)", borderRadius: "14px" }}>
-              <small style={{ display: "block", color: "#f3a0ad", fontWeight: 900, letterSpacing: ".14em", fontSize: ".72rem" }}>FEFUTIN · {tournamentDivisionFilter.toLocaleUpperCase("es")}</small>
+            <header className="tc-fefutin-screen-hero" style={{ margin: ".5rem 0 1.4rem", padding: "1.2rem .75rem", textAlign: "center", background: "linear-gradient(120deg, #171c27 0%, #101116 72%, rgba(255,0,0,.34) 100%)", border: "1px solid rgba(255,0,0,.7)", borderRadius: "14px" }}>
+              <small style={{ display: "block", color: "#ff0000", fontWeight: 900, letterSpacing: ".14em", fontSize: ".72rem" }}>FEFUTIN · {tournamentDivisionFilter.toLocaleUpperCase("es")}</small>
               <h1 style={{ margin: ".55rem 0 .4rem", color: "#fff", fontSize: "clamp(1.35rem, 5vw, 2rem)", lineHeight: 1.15, letterSpacing: ".025em" }}>TORNEOS DE {tournamentDivisionFilter.toLocaleUpperCase("es")}</h1>
               <p style={{ margin: 0, color: "#c8c8ce", fontSize: ".9rem", lineHeight: 1.5 }}>Seleccioná una competencia para continuar.</p>
             </header>
@@ -5706,13 +5706,13 @@ export function TournamenSportApp() {
                   {branchTournaments.map((t) => {
                     const category = getTournamentCategory(t);
                     return (
-                      <article key={t.displayKey || t.id} className="tc-fefutin-tournament-card" style={{ minWidth: 0, position: "relative", padding: "1rem", background: "linear-gradient(145deg, #20212a, #111216)", border: "1px solid rgba(255,255,255,.72)", borderLeft: "4px solid #b5122a", borderRadius: "13px", boxShadow: "0 8px 20px rgba(0,0,0,.24)" }}>
-                        <small style={{ color: "#f3a0ad", fontWeight: 900, letterSpacing: ".08em" }}>COMPETENCIA</small>
+                      <article key={t.displayKey || t.id} className="tc-fefutin-tournament-card" style={{ minWidth: 0, position: "relative", padding: "1rem", background: "linear-gradient(145deg, #20212a, #111216)", border: "1px solid rgba(255,255,255,.72)", borderLeft: "4px solid #ff0000", borderRadius: "13px", boxShadow: "0 8px 20px rgba(0,0,0,.24)" }}>
+                        <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".08em" }}>COMPETENCIA</small>
                         <h2 style={{ margin: ".45rem 0", color: "#fff", fontSize: "1.12rem", lineHeight: 1.25, overflowWrap: "anywhere" }}>{t.title || "Torneo sin nombre"}</h2>
                         <p style={{ margin: "0 0 .85rem", color: "#ddd", fontSize: ".9rem" }}>Categoría: {category}</p>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem", flexWrap: "wrap" }}>
                           <small style={{ color: "#c7c7cc", border: "1px solid #777", borderRadius: "999px", padding: ".3rem .6rem" }}>{t.status || "En preparación"}</small>
-                          <button type="button" onClick={() => openTournament(t)} style={{ minHeight: "42px", padding: ".65rem .9rem", border: "1px solid #d44a60", borderRadius: "9px", background: "#b5122a", color: "#fff", fontWeight: 900, cursor: "pointer" }}>INGRESAR →</button>
+                          <button type="button" onClick={() => openTournament(t)} style={{ minHeight: "42px", padding: ".65rem .9rem", border: "1px solid #ff0000", borderRadius: "9px", background: "#ff0000", color: "#fff", fontWeight: 900, cursor: "pointer" }}>INGRESAR →</button>
                         </div>
                         {canDeleteTournaments && (
                           <button
@@ -5721,7 +5721,7 @@ export function TournamenSportApp() {
                             aria-label={`Eliminar torneo ${t.title || "sin nombre"}`}
                             disabled={deletingTournamentId === t.id}
                             onClick={() => handleDeleteTournament(t)}
-                            style={{ position: "absolute", top: "9px", right: "9px", width: "32px", height: "32px", display: "flex", alignItems: "center", justifyContent: "center", padding: 0, color: "#fca5a5", background: "rgba(127,29,29,.35)", border: "1px solid rgba(239,68,68,.65)", borderRadius: "7px", cursor: deletingTournamentId === t.id ? "not-allowed" : "pointer" }}
+                            style={{ position: "absolute", top: "9px", right: "9px", width: "32px", height: "32px", display: "flex", alignItems: "center", justifyContent: "center", padding: 0, color: "#ff0000", background: "rgba(255,0,0,.35)", border: "1px solid rgba(255,0,0,.65)", borderRadius: "7px", cursor: deletingTournamentId === t.id ? "not-allowed" : "pointer" }}
                           >
                             {deletingTournamentId === t.id ? "…" : <TCIcon name="trash" size={16} />}
                           </button>
@@ -5798,10 +5798,10 @@ export function TournamenSportApp() {
               justify-content: center; gap: .55rem; text-align: left;
               background:
                 radial-gradient(ellipse at 88% 8%, rgba(255,255,255,.20), transparent 34%),
-                linear-gradient(132deg, #d51b39 0%, #b5122a 48%, #760d22 100%);
+                linear-gradient(132deg, #ff0000 0%, #ff0000 48%, #ff0000 100%);
               border: 1px solid rgba(255,255,255,.38); border-radius: 16px;
               color: #fff; cursor: pointer;
-              box-shadow: 0 9px 22px rgba(77, 5, 22, .28), inset 0 1px 0 rgba(255,255,255,.25);
+              box-shadow: 0 9px 22px rgba(255, 0, 0, .28), inset 0 1px 0 rgba(255,255,255,.25);
               transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
             }
             .tc-home-management-card::before {
@@ -5830,17 +5830,17 @@ export function TournamenSportApp() {
             .tc-home-management-card > * { position: relative; z-index: 1; }
             .tc-home-management-card:hover {
               transform: translateY(-3px); border-color: rgba(255,255,255,.82);
-              box-shadow: 0 14px 26px rgba(77,5,22,.34), 0 0 18px rgba(181,18,42,.24);
+              box-shadow: 0 14px 26px rgba(255,0,0,.34), 0 0 18px rgba(255,0,0,.24);
             }
             .tc-home-management-icon {
               width: 39px; height: 39px; display: grid; place-items: center;
               border-radius: 12px; color: #fff;
-              background: linear-gradient(145deg, rgba(255,255,255,.24), rgba(90,5,22,.20));
+              background: linear-gradient(145deg, rgba(255,255,255,.24), rgba(255,0,0,.20));
               border: 1px solid rgba(255,255,255,.48);
-              box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 3px 8px rgba(75,5,20,.16);
+              box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 3px 8px rgba(255,0,0,.16);
             }
             .tc-home-management-icon svg { width: 22px; height: 22px; stroke: currentColor; }
-            .tc-home-management-card strong { font-size: .86rem; letter-spacing: .055em; font-weight: 900; text-shadow: 0 1px 3px rgba(70,0,15,.32); }
+            .tc-home-management-card strong { font-size: .86rem; letter-spacing: .055em; font-weight: 900; text-shadow: 0 1px 3px rgba(255,0,0,.32); }
             .tc-home-management-card > span:last-child { color: rgba(255,255,255,.9); font-size: .76rem; line-height: 1.4; }
             @media (prefers-reduced-motion: reduce) {
               .tc-home-management-card { transition: none; }
@@ -5862,16 +5862,16 @@ export function TournamenSportApp() {
           </div>
           {isPublicVisitor && <FefutinVisitorPromoCarousel />}
           {isReferente && (
-            <section aria-label="Próxima jornada" style={{ margin: "1rem 0", padding: "1rem", border: "2px solid #b5122a", borderRadius: "14px", background: "linear-gradient(135deg, #171c27, #090a0e)", color: "#fff", overflow: "hidden" }}>
-              <div style={{ color: "#f3a0ad", fontSize: ".78rem", fontWeight: 900, letterSpacing: ".12em", textAlign: "center", marginBottom: ".85rem" }}>PRÓXIMA JORNADA</div>
+            <section aria-label="Próxima jornada" style={{ margin: "1rem 0", padding: "1rem", border: "2px solid #ff0000", borderRadius: "14px", background: "linear-gradient(135deg, #171c27, #090a0e)", color: "#fff", overflow: "hidden" }}>
+              <div style={{ color: "#ff0000", fontSize: ".78rem", fontWeight: 900, letterSpacing: ".12em", textAlign: "center", marginBottom: ".85rem" }}>PRÓXIMA JORNADA</div>
               {referenteNextMatch ? (() => {
                 const { tournament, round, matchDate } = referenteNextMatch;
                 const normalize = (value) => String(value || "").trim().toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
                 const getClub = (name) => referenteMatchClubs.find((club) => normalize(club.club_name) === normalize(name));
                 const formattedDate = new Date(matchDate + "T12:00:00").toLocaleDateString("es-AR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
                 return <>
-                  <div style={{ textAlign: "center", color: "#f3a0ad", fontSize: ".78rem", fontWeight: 800, marginBottom: ".3rem" }}>{referenteNextMatch.tournament?.game || `Fútbol · ${referenteNormalizedNextJourney?.branch_name || ""}`} · {referenteNextMatch.turno || referenteNormalizedNextJourney?.turno || ""}</div>
-                  <div style={{ textAlign: "center", color: "#f3a0ad", fontSize: ".78rem", fontWeight: 800, marginBottom: ".8rem" }}>JORNADA {referenteNextMatch.round || ""} · {formattedDate}</div>
+                  <div style={{ textAlign: "center", color: "#ff0000", fontSize: ".78rem", fontWeight: 800, marginBottom: ".3rem" }}>{referenteNextMatch.tournament?.game || `Fútbol · ${referenteNormalizedNextJourney?.branch_name || ""}`} · {referenteNextMatch.turno || referenteNormalizedNextJourney?.turno || ""}</div>
+                  <div style={{ textAlign: "center", color: "#ff0000", fontSize: ".78rem", fontWeight: 800, marginBottom: ".8rem" }}>JORNADA {referenteNextMatch.round || ""} · {formattedDate}</div>
                   <div style={{ margin: "0 0 .65rem", textAlign: "center", color: "#fff", fontSize: ".76rem" }}>
                     {referenteClubJornadaMatches.length} partidos · {[...new Set(referenteClubJornadaMatches.map((item) => item.categoryLabel).filter(Boolean))].length} categorías
                   </div>
@@ -5906,10 +5906,10 @@ export function TournamenSportApp() {
                                   <strong style={{ display: "block", fontSize: ".8rem", lineHeight: 1.25, overflowWrap: "anywhere" }}>{club.name}</strong>
                                 </div>
                               ))}
-                              <strong style={{ color: "#f3a0ad", fontSize: "1rem", gridColumn: "2", gridRow: "1" }}>VS</strong>
+                              <strong style={{ color: "#ff0000", fontSize: "1rem", gridColumn: "2", gridRow: "1" }}>VS</strong>
                             </div>
                             <div style={{ marginTop: ".55rem", textAlign: "center", color: "#fff", fontSize: ".76rem" }}>
-                              <strong style={{ color: "#f3a0ad" }}>DIRECCIÓN DEL ENCUENTRO</strong>
+                              <strong style={{ color: "#ff0000" }}>DIRECCIÓN DEL ENCUENTRO</strong>
                               <div style={{ marginTop: ".2rem" }}>{address || "Dirección del club local no disponible"}</div>
                             </div>
                           </div>
@@ -5918,12 +5918,12 @@ export function TournamenSportApp() {
                     })()}
                   </div>
                   <button type="button" onClick={() => setShowReferenteJornadaSheets(true)} disabled={!referenteJornadaMatches.length}
-                    style={{ display: "block", width: "100%", marginTop: ".9rem", padding: ".8rem 1rem", border: "1px solid #f3a0ad", borderRadius: "9px", background: "#b5122a", color: "#fff", fontWeight: 900, letterSpacing: ".03em", cursor: referenteJornadaMatches.length ? "pointer" : "not-allowed", opacity: referenteJornadaMatches.length ? 1 : .6 }}>
+                    style={{ display: "block", width: "100%", marginTop: ".9rem", padding: ".8rem 1rem", border: "1px solid #ff0000", borderRadius: "9px", background: "#ff0000", color: "#fff", fontWeight: 900, letterSpacing: ".03em", cursor: referenteJornadaMatches.length ? "pointer" : "not-allowed", opacity: referenteJornadaMatches.length ? 1 : .6 }}>
                     📋 PLANILLAS
                   </button>
                   {showReferenteJornadaSheets && (
                     <div role="dialog" aria-modal="true" aria-label="Planillas de la próxima jornada" style={{ position: "fixed", inset: 0, zIndex: 10000, display: "grid", placeItems: "center", padding: "1rem", background: "rgba(0,0,0,.82)" }}>
-                      <div style={{ width: "100%", maxWidth: "520px", maxHeight: "85vh", overflowY: "auto", padding: "1rem", border: "2px solid #b5122a", borderRadius: "12px", background: "#101010", color: "#fff", boxSizing: "border-box" }}>
+                      <div style={{ width: "100%", maxWidth: "520px", maxHeight: "85vh", overflowY: "auto", padding: "1rem", border: "2px solid #ff0000", borderRadius: "12px", background: "#101010", color: "#fff", boxSizing: "border-box" }}>
                         <h3 style={{ margin: "0 0 .35rem", textAlign: "center" }}>PLANILLAS · JORNADA {formattedDate}</h3>
                         <p style={{ margin: "0 0 1rem", color: "#ccc", textAlign: "center", fontSize: ".82rem" }}>{tournament.title || "Torneo FEFUTIN"} · {referenteJornadaMatches.length} partidos de la jornada</p>
                         {(() => {
@@ -5963,15 +5963,15 @@ export function TournamenSportApp() {
       const category = item.categoryLabel || tournament.groups?.[item.groupIndex]?.categoryLabel || "—";
       return "<tr><td>" + escapeHtml(category) + "</td><td>" + escapeHtml(item.match.team1) + "</td><td>" + escapeHtml(item.match.team2) + "</td><td>_____ - _____</td></tr>";
     }).join("");
-    const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Planilla general FEFUTIN</title><style>@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#171c27;margin:0}.brand{color:#b5122a;font-weight:900;letter-spacing:3px;font-size:13px}header{border-bottom:4px solid #b5122a;padding-bottom:12px;margin-bottom:16px}h1{font-size:21px;margin:8px 0 5px}.meta{font-size:11px;color:#555}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:11px}th{background:#171c27;color:#fff;text-align:left;padding:8px 6px}td{height:38px;padding:7px 6px;border:1px solid #cfd3da}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><header><div class="brand">FEFUTIN</div><h1>PLANILLA GENERAL · JORNADA ' + escapeHtml(formattedDate) + '</h1><div class="meta">' + escapeHtml(tournament.title || "Torneo FEFUTIN") + ' · ' + escapeHtml(referenteJornadaMatches.length) + ' partidos</div></header><table><thead><tr><th>Categoría</th><th>Equipo local</th><th>Equipo visitante</th><th>Resultado</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>';
+    const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Planilla general FEFUTIN</title><style>@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#171c27;margin:0}.brand{color:#ff0000;font-weight:900;letter-spacing:3px;font-size:13px}header{border-bottom:4px solid #ff0000;padding-bottom:12px;margin-bottom:16px}h1{font-size:21px;margin:8px 0 5px}.meta{font-size:11px;color:#555}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:11px}th{background:#171c27;color:#fff;text-align:left;padding:8px 6px}td{height:38px;padding:7px 6px;border:1px solid #cfd3da}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><header><div class="brand">FEFUTIN</div><h1>PLANILLA GENERAL · JORNADA ' + escapeHtml(formattedDate) + '</h1><div class="meta">' + escapeHtml(tournament.title || "Torneo FEFUTIN") + ' · ' + escapeHtml(referenteJornadaMatches.length) + ' partidos</div></header><table><thead><tr><th>Categoría</th><th>Equipo local</th><th>Equipo visitante</th><th>Resultado</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>';
     popup.onload = () => { popup.focus(); popup.print(); };
     popup.document.open(); popup.document.write(html); popup.document.close();
   };
   return (
     <div style={{ display: "grid", gap: ".6rem" }}>
-      <label style={{ display: "grid", gap: ".35rem", marginBottom: ".8rem", color: "#f3a0ad", fontSize: ".78rem", fontWeight: 900 }}>
+      <label style={{ display: "grid", gap: ".35rem", marginBottom: ".8rem", color: "#ff0000", fontSize: ".78rem", fontWeight: 900 }}>
         FILTRAR POR CATEGORÍA
-        <select value={referenteSheetCategoryFilter} onChange={(event) => setReferenteSheetCategoryFilter(event.target.value)} style={{ width: "100%", padding: ".7rem", border: "1px solid #b5122a", borderRadius: "7px", background: "#fff", color: "#171c27", fontWeight: 700 }}>
+        <select value={referenteSheetCategoryFilter} onChange={(event) => setReferenteSheetCategoryFilter(event.target.value)} style={{ width: "100%", padding: ".7rem", border: "1px solid #ff0000", borderRadius: "7px", background: "#fff", color: "#171c27", fontWeight: 700 }}>
           <option value="Todas">Todas las categorías</option>
           {jornadaCategories.map((category) => <option key={category} value={category}>{category}</option>)}
         </select>
@@ -5980,15 +5980,15 @@ export function TournamenSportApp() {
         const category = String(item.categoryLabel || tournament.groups?.[item.groupIndex]?.categoryLabel || "Categoría " + (index + 1)).trim();
         return (
           <div key={item.groupIndex + "-" + item.match.id} style={{ display: "grid", gap: ".4rem", padding: ".65rem", border: "1px solid #493039", borderRadius: "8px", background: "#171c27" }}>
-            <strong style={{ color: "#f3a0ad", fontSize: ".88rem" }}>{category.toLocaleUpperCase("es")}</strong>
+            <strong style={{ color: "#ff0000", fontSize: ".88rem" }}>{category.toLocaleUpperCase("es")}</strong>
             <div style={{ color: "#fff", fontSize: ".78rem" }}>{item.match.team1} vs. {item.match.team2}</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: ".45rem" }}>
-              <button type="button" onClick={() => openCategorySheet(item, "local")} style={{ width: "100%", padding: ".7rem .4rem", border: "1px solid #b5122a", borderRadius: "7px", background: "#241015", color: "#fff", fontWeight: 900, cursor: "pointer" }}>ABRIR PLANILLA</button>
+              <button type="button" onClick={() => openCategorySheet(item, "local")} style={{ width: "100%", padding: ".7rem .4rem", border: "1px solid #ff0000", borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900, cursor: "pointer" }}>ABRIR PLANILLA</button>
             </div>
           </div>
         );
       })}
-      <button type="button" onClick={printGeneralSheet} style={{ display: "grid", gap: ".25rem", width: "100%", padding: ".85rem", border: "2px solid #f3a0ad", borderRadius: "8px", background: "#b5122a", color: "#fff", textAlign: "left", cursor: "pointer" }}>
+      <button type="button" onClick={printGeneralSheet} style={{ display: "grid", gap: ".25rem", width: "100%", padding: ".85rem", border: "2px solid #ff0000", borderRadius: "8px", background: "#ff0000", color: "#fff", textAlign: "left", cursor: "pointer" }}>
         <strong>PLANILLA GENERAL</strong>
         <span style={{ fontSize: ".72rem" }}>{filteredJornadaMatches.length} partidos · {referenteSheetCategoryFilter === "Todas" ? "Todas las categorías" : referenteSheetCategoryFilter}</span>
         <span style={{ fontSize: ".72rem" }}>IMPRIMIR / GUARDAR PDF →</span>
@@ -6013,9 +6013,9 @@ export function TournamenSportApp() {
                 : "Abrir designaciones: todavía no tenés jornadas asignadas"}
               aria-live="polite"
               className="tc-home-designations-card"
-              style={{ width: "100%", display: "flex", alignItems: "center", gap: ".8rem", margin: "1rem 0", padding: "1rem", background: "#fff", border: "2px solid #b5122a", borderRadius: "12px", color: "#171c27", textAlign: "left", cursor: "pointer", boxShadow: refereeJornadas.length ? "0 3px 14px rgba(181,18,42,.2)" : "0 3px 12px rgba(181,18,42,.08)" }}
+              style={{ width: "100%", display: "flex", alignItems: "center", gap: ".8rem", margin: "1rem 0", padding: "1rem", background: "#fff", border: "2px solid #ff0000", borderRadius: "12px", color: "#171c27", textAlign: "left", cursor: "pointer", boxShadow: refereeJornadas.length ? "0 3px 14px rgba(255,0,0,.2)" : "0 3px 12px rgba(255,0,0,.08)" }}
             >
-              <span aria-hidden="true" style={{ width: "13px", height: "13px", flex: "0 0 13px", borderRadius: "50%", background: refereeJornadas.length ? "#dc2626" : "#9ca3af", boxShadow: refereeJornadas.length ? "0 0 0 5px rgba(220,38,38,.13)" : "none" }} />
+              <span aria-hidden="true" style={{ width: "13px", height: "13px", flex: "0 0 13px", borderRadius: "50%", background: refereeJornadas.length ? "#ff0000" : "#9ca3af", boxShadow: refereeJornadas.length ? "0 0 0 5px rgba(255,0,0,.13)" : "none" }} />
               <span style={{ flex: 1, minWidth: 0 }}>
                 <strong style={{ display: "block", color: "#171c27", fontSize: ".9rem", letterSpacing: ".07em" }}>DESIGNACIONES</strong>
                 <small style={{ display: "block", color: "#444", marginTop: ".2rem" }}>
@@ -6024,8 +6024,8 @@ export function TournamenSportApp() {
                     : "Todavía no tenés jornadas designadas"}
                 </small>
               </span>
-              {refereeJornadas.length > 0 && <strong style={{ minWidth: "28px", height: "28px", padding: "0 .35rem", display: "grid", placeItems: "center", borderRadius: "20px", background: "#b5122a", color: "#fff", fontSize: ".8rem" }}>{refereeJornadas.length}</strong>}
-              <span aria-hidden="true" style={{ color: "#b5122a", fontSize: "1.3rem", fontWeight: 900 }}>→</span>
+              {refereeJornadas.length > 0 && <strong style={{ minWidth: "28px", height: "28px", padding: "0 .35rem", display: "grid", placeItems: "center", borderRadius: "20px", background: "#ff0000", color: "#fff", fontSize: ".8rem" }}>{refereeJornadas.length}</strong>}
+              <span aria-hidden="true" style={{ color: "#ff0000", fontSize: "1.3rem", fontWeight: 900 }}>→</span>
             </button>
           )}
 
@@ -6040,14 +6040,14 @@ export function TournamenSportApp() {
                 margin: "1rem 0"
               }}
             >
-              <div style={{ minWidth: 0, padding: ".9rem", display: "flex", flexDirection: "column", gap: ".75rem", background: "#171c27", border: "1px solid #b5122a", borderRadius: "14px", color: "#fff" }}>
+              <div style={{ minWidth: 0, padding: ".9rem", display: "flex", flexDirection: "column", gap: ".75rem", background: "#171c27", border: "1px solid #ff0000", borderRadius: "14px", color: "#fff" }}>
                 <strong style={{ color: "#fff", fontSize: ".95rem", letterSpacing: ".08em", textAlign: "center" }}>PRE-JORNADA</strong>
                 <button
                   type="button"
                   onClick={() => setActiveView("referee-pre-jornada")}
-                  style={{ minWidth: 0, minHeight: "92px", padding: ".8rem .55rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: ".45rem", background: "#fff", border: "1px solid #b5122a", borderRadius: "10px", color: "#171c27", textAlign: "center", cursor: "pointer" }}
+                  style={{ minWidth: 0, minHeight: "92px", padding: ".8rem .55rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: ".45rem", background: "#fff", border: "1px solid #ff0000", borderRadius: "10px", color: "#171c27", textAlign: "center", cursor: "pointer" }}
                 >
-                  <span aria-hidden="true" style={{ width: "58px", height: "58px", minWidth: "58px", display: "flex", alignItems: "center", justifyContent: "center", background: "#b5122a", border: "2px solid #171c27", borderRadius: "15px", boxShadow: "0 4px 10px rgba(181,18,42,.28)" }}>
+                  <span aria-hidden="true" style={{ width: "58px", height: "58px", minWidth: "58px", display: "flex", alignItems: "center", justifyContent: "center", background: "#ff0000", border: "2px solid #171c27", borderRadius: "15px", boxShadow: "0 4px 10px rgba(255,0,0,.28)" }}>
                     <svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44" style={{ display: "block", width: "44px", height: "44px", maxWidth: "none" }} xmlns="http://www.w3.org/2000/svg">
                       <rect x="7" y="10" width="34" height="31" rx="4" fill="none" stroke="#ffffff" strokeWidth="3.2" />
                       <path d="M15 6v8M33 6v8M7 19h34" fill="none" stroke="#ffffff" strokeWidth="3.2" strokeLinecap="round" />
@@ -6059,14 +6059,14 @@ export function TournamenSportApp() {
                   <small style={{ color: "#4b5563", fontSize: ".7rem", lineHeight: 1.3 }}>Gestioná árbitros y asignaciones</small>
                 </button>
               </div>
-              <div style={{ minWidth: 0, padding: ".9rem", display: "flex", flexDirection: "column", gap: ".75rem", background: "#171c27", border: "1px solid #b5122a", borderRadius: "14px", color: "#fff" }}>
+              <div style={{ minWidth: 0, padding: ".9rem", display: "flex", flexDirection: "column", gap: ".75rem", background: "#171c27", border: "1px solid #ff0000", borderRadius: "14px", color: "#fff" }}>
                 <strong style={{ color: "#fff", fontSize: ".95rem", letterSpacing: ".08em", textAlign: "center" }}>POST-JORNADA</strong>
                 <button
                   type="button"
                   onClick={() => setActiveView("sheet-archive")}
-                  style={{ minWidth: 0, minHeight: "92px", padding: ".8rem .55rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: ".45rem", background: "#fff", border: "1px solid #b5122a", borderRadius: "10px", color: "#171c27", textAlign: "center", cursor: "pointer" }}
+                  style={{ minWidth: 0, minHeight: "92px", padding: ".8rem .55rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: ".45rem", background: "#fff", border: "1px solid #ff0000", borderRadius: "10px", color: "#171c27", textAlign: "center", cursor: "pointer" }}
                 >
-                  <span aria-hidden="true" style={{ width: "58px", height: "58px", minWidth: "58px", display: "flex", alignItems: "center", justifyContent: "center", background: "#b5122a", border: "2px solid #171c27", borderRadius: "15px", boxShadow: "0 4px 10px rgba(181,18,42,.28)" }}>
+                  <span aria-hidden="true" style={{ width: "58px", height: "58px", minWidth: "58px", display: "flex", alignItems: "center", justifyContent: "center", background: "#ff0000", border: "2px solid #171c27", borderRadius: "15px", boxShadow: "0 4px 10px rgba(255,0,0,.28)" }}>
                     <svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44" style={{ display: "block", width: "44px", height: "44px", maxWidth: "none" }} xmlns="http://www.w3.org/2000/svg">
                       <path d="M13 8h17l7 7v25H13a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3Z" fill="none" stroke="#ffffff" strokeWidth="3.2" strokeLinejoin="round" />
                       <path d="M30 8v8h7M17 23h16M17 29h16M17 35h10" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
@@ -6090,7 +6090,7 @@ export function TournamenSportApp() {
                 </button>
               ) : isReferente && currentUser?.clubId && currentUser?.approvalStatus === "aprobado" ? null
               : isReferente && currentUser?.clubId ? (
-                <div role="status" style={{ minHeight: "132px", padding: "1.1rem", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: ".45rem", textAlign: "left", background: "#171c27", border: "1px solid #b5122a", borderRadius: "12px", color: "#fff" }}>
+                <div role="status" style={{ minHeight: "132px", padding: "1.1rem", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: ".45rem", textAlign: "left", background: "#171c27", border: "1px solid #ff0000", borderRadius: "12px", color: "#fff" }}>
                   <span style={{ fontSize: "1.6rem" }}>⌛</span>
                   <strong style={{ fontSize: ".9rem", letterSpacing: ".04em" }}>CLUB REGISTRADO</strong>
                   <span style={{ color: "#facc15", fontSize: ".88rem", fontWeight: 800 }}>PENDIENTE DE APROBACIÓN</span>
@@ -6136,8 +6136,8 @@ export function TournamenSportApp() {
               <>
                 <style>{`
                   @keyframes fefutinGeneralPendingPulse {
-                    0%, 100% { box-shadow: 0 0 0 1px rgba(181,18,42,.25), 0 0 8px rgba(181,18,42,.18); border-color: #b5122a; }
-                    50% { box-shadow: 0 0 0 2px rgba(255,255,255,.5), 0 0 19px rgba(181,18,42,.85); border-color: #fff; }
+                    0%, 100% { box-shadow: 0 0 0 1px rgba(255,0,0,.25), 0 0 8px rgba(255,0,0,.18); border-color: #ff0000; }
+                    50% { box-shadow: 0 0 0 2px rgba(255,255,255,.5), 0 0 19px rgba(255,0,0,.85); border-color: #fff; }
                   }
                   @media (prefers-reduced-motion: reduce) {
                     .tc-home-general-approvals-pending { animation: none !important; }
@@ -6157,7 +6157,7 @@ export function TournamenSportApp() {
                     <small>{hasPendingGeneral ? totalPendingGeneral + " solicitud" + (totalPendingGeneral === 1 ? "" : "es") + " pendiente" + (totalPendingGeneral === 1 ? "" : "s") + " · Revisá y gestioná las altas" : "Gestioná solicitudes, jugadores, clubes y árbitros"}</small>
                   </span>
                   {hasPendingGeneral && (
-                    <span style={{ position: "absolute", top: "-9px", right: "-8px", minWidth: "25px", height: "25px", padding: "0 .35rem", display: "grid", placeItems: "center", boxSizing: "border-box", borderRadius: "999px", border: "2px solid #fff", background: "#b5122a", color: "#fff", fontSize: ".72rem", fontWeight: 900, boxShadow: "0 0 12px rgba(255,255,255,.45)" }}>
+                    <span style={{ position: "absolute", top: "-9px", right: "-8px", minWidth: "25px", height: "25px", padding: "0 .35rem", display: "grid", placeItems: "center", boxSizing: "border-box", borderRadius: "999px", border: "2px solid #fff", background: "#ff0000", color: "#fff", fontSize: ".72rem", fontWeight: 900, boxShadow: "0 0 12px rgba(255,255,255,.45)" }}>
                       {totalPendingGeneral}
                     </span>
                   )}
@@ -6294,9 +6294,9 @@ export function TournamenSportApp() {
               onClick={handleLogout}
               style={{
                 padding: "0.35rem 0.75rem",
-                backgroundColor: "rgba(127, 29, 29, 0.4)",
-                border: "1px solid rgba(239, 68, 68, 0.5)",
-                color: "#f87171",
+                backgroundColor: "rgba(255, 0, 0, 0.4)",
+                border: "1px solid rgba(255, 0, 0, 0.5)",
+                color: "#ff0000",
                 fontWeight: "bold",
                 borderRadius: "6px",
                 fontSize: "0.75rem",
@@ -6493,7 +6493,7 @@ export function TournamenSportApp() {
                       padding: canDeleteTournaments ? "42px 10px 10px" : "10px",
                       backgroundColor: "#171c27",
                       border: "1px solid rgba(255,255,255,.28)",
-                      borderLeft: "4px solid #b5122a",
+                      borderLeft: "4px solid #ff0000",
                       borderRadius: "10px",
                       cursor: "pointer",
                     }}
@@ -6517,10 +6517,10 @@ export function TournamenSportApp() {
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          background: deletingTournamentId === t.id ? "#374151" : "rgba(127,29,29,.35)",
-                          border: "1px solid rgba(239,68,68,.65)",
+                          background: deletingTournamentId === t.id ? "#374151" : "rgba(255,0,0,.35)",
+                          border: "1px solid rgba(255,0,0,.65)",
                           borderRadius: "7px",
-                          color: "#f87171",
+                          color: "#ff0000",
                           cursor: deletingTournamentId === t.id ? "not-allowed" : "pointer",
                           padding: 0,
                           zIndex: 2,
@@ -6714,7 +6714,7 @@ export function TournamenSportApp() {
           }}
         >
           {String(activeTournament?.status || "").trim().toLocaleLowerCase("es") === "inscripciones" ? (
-            <div className="cr-card" style={{ width: "100%", maxWidth: "900px", boxSizing: "border-box", background: "#080808", backgroundColor: "#080808", color: "#fff", border: "1px solid #b5122a" }}>
+            <div className="cr-card" style={{ width: "100%", maxWidth: "900px", boxSizing: "border-box", background: "#080808", backgroundColor: "#080808", color: "#fff", border: "1px solid #ff0000" }}>
               <div className="cr-card-glow"></div>
               {(() => {
                 const registration = (activeTournament.groups || []).find((group) => group?.name === "__INSCRIPCIONES__");
@@ -6738,18 +6738,18 @@ export function TournamenSportApp() {
                         ))}
                       </div>
                     )}
-                    <section style={{ marginBottom: "1rem", padding: "0.85rem", borderRadius: "10px", background: "#10090b", border: "1px solid #b5122a" }}>
+                    <section style={{ marginBottom: "1rem", padding: "0.85rem", borderRadius: "10px", background: "#10090b", border: "1px solid #ff0000" }}>
                       <h3 style={{ color: "#fff", fontSize: "0.95rem", margin: "0 0 0.65rem" }}>🏟️ CLUBES INSCRIPTOS · FEFUTIN</h3>
                       {loadingFefutinTournamentClubs ? (
                         <p style={{ color: "#d1d5db", margin: 0 }}>Cargando clubes inscriptos...</p>
                       ) : fefutinTournamentClubs.length > 0 ? (
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "0.6rem" }}>
                           {fefutinTournamentClubs.map((club) => (
-                            <div key={club.club_tournament_id} style={{ display: "flex", alignItems: "center", gap: "0.7rem", padding: "0.7rem", borderRadius: "8px", background: "#121019", border: "1px solid #4b2029", color: "#fff" }}>
+                            <div key={club.club_tournament_id} style={{ display: "flex", alignItems: "center", gap: "0.7rem", padding: "0.7rem", borderRadius: "8px", background: "#121019", border: "1px solid #ff0000", color: "#fff" }}>
                               {club.logo_path ? (
                                 <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(club.logo_path).data.publicUrl} alt="" style={{ width: "42px", height: "42px", objectFit: "contain", borderRadius: "6px", background: "#fff", flexShrink: 0 }} />
                               ) : (
-                                <div style={{ width: "42px", height: "42px", display: "grid", placeItems: "center", borderRadius: "6px", background: "#2a1117", color: "#fff", fontSize: "1.2rem", flexShrink: 0 }}>⚽</div>
+                                <div style={{ width: "42px", height: "42px", display: "grid", placeItems: "center", borderRadius: "6px", background: "#ff0000", color: "#fff", fontSize: "1.2rem", flexShrink: 0 }}>⚽</div>
                               )}
                               <div style={{ minWidth: 0 }}>
                                 <strong style={{ display: "block", color: "#fff", overflowWrap: "anywhere" }}>{club.club_name}</strong>
@@ -6897,7 +6897,7 @@ export function TournamenSportApp() {
                 setTopScorersReturnView("playoffs");
                 setActiveView("top-scorers");
               }}
-              style={{ padding: "0.65rem 1rem", background: "#171c27", border: "1px solid #b5122a", borderRadius: "8px", color: "#fff", fontWeight: 800, cursor: "pointer" }}
+              style={{ padding: "0.65rem 1rem", background: "#171c27", border: "1px solid #ff0000", borderRadius: "8px", color: "#fff", fontWeight: 800, cursor: "pointer" }}
             >
               ⚽ Goleadores
             </button>

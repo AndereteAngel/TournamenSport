@@ -475,7 +475,7 @@ export function GroupStageView({
                       const outcome = myScore > opponentScore
                         ? { label: "GANADO", color: "#4ade80", background: "rgba(34,197,94,0.12)" }
                         : myScore < opponentScore
-                          ? { label: "PERDIDO", color: "#f87171", background: "rgba(239,68,68,0.12)" }
+                          ? { label: "PERDIDO", color: "#ff0000", background: "rgba(255,0,0,0.12)" }
                           : { label: "EMPATE", color: "#facc15", background: "rgba(250,204,21,0.12)" };
                       return (
                         <div key={match.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.6rem", padding: "0.6rem 0.65rem", borderRadius: "8px", background: "rgba(0,0,0,0.2)", border: "1px solid rgba(255,255,255,0.06)", color: "#fff", fontSize: "0.8rem" }}>
@@ -562,7 +562,7 @@ export function GroupStageView({
               flex: "0 0 auto",
               padding: "0.5rem 0.75rem",
               background: "#171c27",
-              border: "1px solid #b5122a",
+              border: "1px solid #ff0000",
               borderRadius: "8px",
               color: "#fff",
               fontWeight: 800,
@@ -720,7 +720,7 @@ export function GroupStageView({
             placeholder="Buscar equipo..."
             value={matchSearch}
             onChange={(e) => setMatchSearch(e.target.value)}
-            style={{ width: "100%", boxSizing: "border-box", padding: "0.65rem 0.8rem", borderRadius: "9px", border: "1px solid #B5122A", background: "#fff", color: "#171C27", fontSize: "0.85rem", outline: "none" }}
+            style={{ width: "100%", boxSizing: "border-box", padding: "0.65rem 0.8rem", borderRadius: "9px", border: "1px solid #ff0000", background: "#fff", color: "#171C27", fontSize: "0.85rem", outline: "none" }}
           />
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
             {isLeague && (
@@ -732,7 +732,7 @@ export function GroupStageView({
                   id="filtro-fecha-torneo"
                   value={selectedRound}
                   onChange={(e) => setSelectedRound(e.target.value)}
-                  style={{ padding: "0.55rem 0.7rem", borderRadius: "8px", border: "1px solid #B5122A", background: "#fff", color: "#171C27", fontSize: "0.8rem" }}
+                  style={{ padding: "0.55rem 0.7rem", borderRadius: "8px", border: "1px solid #ff0000", background: "#fff", color: "#171C27", fontSize: "0.8rem" }}
                 >
                   <option value="all">Todas</option>
                   {availableRounds.map((round) => (
@@ -846,8 +846,8 @@ export function GroupStageView({
                     width: "100%",
                     padding: "0.55rem 0.7rem",
                     borderRadius: "7px",
-                    border: "1px solid #b5122a",
-                    background: "#241015",
+                    border: "1px solid #ff0000",
+                    background: "#ff0000",
                     color: "#fff",
                     fontSize: "0.72rem",
                     fontWeight: 900,

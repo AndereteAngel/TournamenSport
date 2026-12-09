@@ -165,9 +165,9 @@ export function ReferenteInscripcion({ currentUser, onBack, onSubmitted }) {
 
   return (
     <div className="tc-form-screen" style={{ width: "100%", maxWidth: "100%", minWidth: 0, padding: "0", minHeight: "70vh", boxSizing: "border-box" }}>
-      <section className="cr-card" style={{ width: "100%", maxWidth: "100%", minWidth: 0, margin: 0, padding: "clamp(1rem, 2.5vw, 2rem)", boxSizing: "border-box", background: "#080808", color: "#fff", border: "1px solid #b5122a" }}>
+      <section className="cr-card" style={{ width: "100%", maxWidth: "100%", minWidth: 0, margin: 0, padding: "clamp(1rem, 2.5vw, 2rem)", boxSizing: "border-box", background: "#080808", color: "#fff", border: "1px solid #ff0000" }}>
         <button type="button" className="tc-form-back" onClick={onBack}>← Volver al inicio</button>
-        <p style={{ color: "#b5122a", fontWeight: 900, letterSpacing: ".12em", fontSize: ".72rem", margin: "1.25rem 0 .35rem" }}>ÁREA DEL REFERENTE</p>
+        <p style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em", fontSize: ".72rem", margin: "1.25rem 0 .35rem" }}>ÁREA DEL REFERENTE</p>
         <h2 className="cr-title" style={{ color: "#fff", margin: "0 0 .5rem" }}>INSCRIPCIÓN INSTITUCIONAL</h2>
         <p style={{ color: "#d1d5db", lineHeight: 1.6, marginTop: 0 }}>
           Registrá tu institución en FEFUTIN. Primero se aprueba el club y su estructura permanente; la participación en torneos se solicita después, por separado.
@@ -245,14 +245,14 @@ export function ReferenteInscripcion({ currentUser, onBack, onSubmitted }) {
             </p>
           </section>
 
-          {formError && <p role="alert" style={{ color: "#ff8a8a", margin: 0, fontWeight: 700, whiteSpace: "pre-wrap", textAlign: "left" }}>{formError}</p>}
-          <button type="submit" style={{ width: "100%", padding: ".9rem 1rem", border: "1px solid #fff", borderRadius: "9px", background: "#b5122a", color: "#fff", fontWeight: 900, letterSpacing: ".04em", cursor: "pointer" }}>
+          {formError && <p role="alert" style={{ color: "#ff0000", margin: 0, fontWeight: 700, whiteSpace: "pre-wrap", textAlign: "left" }}>{formError}</p>}
+          <button type="submit" style={{ width: "100%", padding: ".9rem 1rem", border: "1px solid #fff", borderRadius: "9px", background: "#ff0000", color: "#fff", fontWeight: 900, letterSpacing: ".04em", cursor: "pointer" }}>
             REVISAR INSCRIPCIÓN INSTITUCIONAL
           </button>
         </form>
 
         {showReview && (
-          <section style={{ marginTop: "1.25rem", border: "1px solid #b5122a", borderRadius: "12px", padding: "1rem", background: "#171717" }}>
+          <section style={{ marginTop: "1.25rem", border: "1px solid #ff0000", borderRadius: "12px", padding: "1rem", background: "#171717" }}>
             <h3 style={{ color: "#fff", marginTop: 0 }}>4. Confirmación</h3>
             <p style={{ color: "#fff" }}><strong>Club:</strong> {clubName.trim()}</p>
             <p style={{ color: "#fff" }}><strong>Domicilio:</strong> {clubAddress.trim()}</p>
@@ -264,8 +264,8 @@ export function ReferenteInscripcion({ currentUser, onBack, onSubmitted }) {
             <p style={{ color: "#ffcf7a", fontSize: ".85rem", lineHeight: 1.5 }}>
               La solicitud institucional quedará pendiente de aprobación de FEFUTIN. No se inscribirá al club en ningún torneo en esta etapa.
             </p>
-            {formError && <p role="alert" style={{ color: "#ff8a8a", fontWeight: 700, whiteSpace: "pre-wrap" }}>{formError}</p>}
-            <button type="button" onClick={handleSendRegistration} disabled={saving} style={{ width: "100%", padding: ".9rem 1rem", border: "1px solid #fff", borderRadius: "9px", background: saving ? "#555" : "#b5122a", color: "#fff", fontWeight: 900, cursor: saving ? "wait" : "pointer" }}>
+            {formError && <p role="alert" style={{ color: "#ff0000", fontWeight: 700, whiteSpace: "pre-wrap" }}>{formError}</p>}
+            <button type="button" onClick={handleSendRegistration} disabled={saving} style={{ width: "100%", padding: ".9rem 1rem", border: "1px solid #fff", borderRadius: "9px", background: saving ? "#555" : "#ff0000", color: "#fff", fontWeight: 900, cursor: saving ? "wait" : "pointer" }}>
               {saving ? "ENVIANDO INSCRIPCIÓN..." : "ENVIAR SOLICITUD DE ALTA A FEFUTIN"}
             </button>
           </section>

@@ -4,7 +4,7 @@ import { supabase } from "../supabaseClient";
 const panelStyle = {
   background: "#080808",
   color: "#fff",
-  border: "1px solid #b5122a",
+  border: "1px solid #ff0000",
   borderRadius: "12px",
   padding: "1rem",
 };
@@ -12,7 +12,7 @@ const buttonStyle = {
   border: "1px solid #fff",
   borderRadius: "8px",
   padding: ".65rem .9rem",
-  background: "#b5122a",
+  background: "#ff0000",
   color: "#fff",
   fontWeight: 900,
   cursor: "pointer",
@@ -69,12 +69,12 @@ export function ReferenteTorneoSolicitudes({ tournaments = [], currentUser, onBa
     <div className="tc-form-screen" style={{ width: "100%", maxWidth: "100%", padding: 0, minHeight: "70vh", boxSizing: "border-box" }}>
       <section className="cr-card" style={{ ...panelStyle, width: "100%", boxSizing: "border-box", padding: "clamp(1rem, 3vw, 2rem)" }}>
         <button type="button" className="tc-form-back" onClick={onBack}>← Volver al inicio</button>
-        <p style={{ color: "#b5122a", fontWeight: 900, letterSpacing: ".12em", fontSize: ".72rem", margin: "1.25rem 0 .35rem" }}>ÁREA DEL REFERENTE</p>
+        <p style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em", fontSize: ".72rem", margin: "1.25rem 0 .35rem" }}>ÁREA DEL REFERENTE</p>
         <h2 className="cr-title" style={{ color: "#fff", margin: "0 0 .5rem" }}>SOLICITAR PARTICIPACIÓN</h2>
         <p style={{ color: "#d1d5db", lineHeight: 1.55, marginTop: 0 }}>
           Elegí el torneo y el turno. Una sola solicitud incluye todas las categorías activas de ese turno; cada categoría tendrá su competencia y plantel independiente.
         </p>
-        {error && <p role="alert" style={{ color: "#fecaca", background: "#450a0a", border: "1px solid #b5122a", borderRadius: "8px", padding: ".75rem", whiteSpace: "pre-wrap" }}>{error}</p>}
+        {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", borderRadius: "8px", padding: ".75rem", whiteSpace: "pre-wrap" }}>{error}</p>}
         {notice && <p role="status" style={{ color: "#bbf7d0", background: "#052e16", border: "1px solid #166534", borderRadius: "8px", padding: ".75rem" }}>{notice}</p>}
 
         <section style={{ ...panelStyle, borderColor: "#444", marginTop: "1rem" }}>
@@ -110,7 +110,7 @@ export function ReferenteTorneoSolicitudes({ tournaments = [], currentUser, onBa
                           SOLICITUD PENDIENTE DE APROBACIÓN
                         </span>
                       ) : request?.status === "desestimado" ? (
-                        <span style={{ color: "#fca5a5", fontSize: ".82rem" }}>SOLICITUD DESESTIMADA · Contactá a FEFUTIN si necesitás revisar la decisión.</span>
+                        <span style={{ color: "#ff0000", fontSize: ".82rem" }}>SOLICITUD DESESTIMADA · Contactá a FEFUTIN si necesitás revisar la decisión.</span>
                       ) : (
                         <button
                           type="button"
@@ -196,9 +196,9 @@ export function FefutinClubTournamentRequests({ onChanged }) {
         </div>
         <button type="button" className="tc-form-back" onClick={loadRequests} disabled={loading}>↻ Actualizar solicitudes</button>
       </div>
-      {error && <p role="alert" style={{ color: "#fecaca", background: "#450a0a", border: "1px solid #b5122a", borderRadius: "8px", padding: ".75rem", whiteSpace: "pre-wrap" }}>{error}</p>}
+      {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", borderRadius: "8px", padding: ".75rem", whiteSpace: "pre-wrap" }}>{error}</p>}
       {!loading && requests.length > 0 && (
-        <div role="status" style={{ margin: ".75rem 0", padding: ".85rem", border: "1px solid #b5122a", borderRadius: "9px", background: "#391018", color: "#fff", fontWeight: 800 }}>
+        <div role="status" style={{ margin: ".75rem 0", padding: ".85rem", border: "1px solid #ff0000", borderRadius: "9px", background: "#ff0000", color: "#fff", fontWeight: 800 }}>
           🔔 Hay {requests.length} solicitud(es) nueva(s) esperando aprobación de Admin o Directivo.
         </div>
       )}
@@ -207,7 +207,7 @@ export function FefutinClubTournamentRequests({ onChanged }) {
       ) : (
         <div style={{ display: "grid", gap: ".75rem" }}>
           {requests.map((request) => (
-            <article key={request.id} style={{ border: "1px solid #b5122a", borderRadius: "10px", background: "#111", padding: ".9rem" }}>
+            <article key={request.id} style={{ border: "1px solid #ff0000", borderRadius: "10px", background: "#111", padding: ".9rem" }}>
               <strong style={{ color: "#fff", display: "block" }}>{request.club_name}</strong>
               <span style={{ color: "#ccc", display: "block", fontSize: ".8rem", marginTop: ".2rem" }}>Referente: {request.referente_name || "Sin nombre"} · {request.referente_email || "Sin email"}</span>
               <div style={{ margin: ".7rem 0", padding: ".7rem", background: "#1b1b1b", borderRadius: "8px" }}>

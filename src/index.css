@@ -966,8 +966,8 @@ td {
 .tc-theme-toggle {
   flex: 0 0 auto;
   padding: 0.4rem 0.65rem;
-  border: 2px solid #ef4444;
-  border-bottom: 4px solid #991b1b;
+  border: 2px solid #ff0000;
+  border-bottom: 4px solid #ff0000;
   border-radius: 8px;
   background: linear-gradient(180deg, #ffffff 0%, #e5e5e5 100%);
   color: #111111 !important;
@@ -988,7 +988,7 @@ td {
 body[data-tc-theme="arena"] {
   background-color: #f4f4f5 !important;
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.13), transparent 48%),
+    radial-gradient(circle at 50% 0%, rgba(255, 0, 0, 0.13), transparent 48%),
     linear-gradient(180deg, #ffffff 0%, #eeeeef 100%) !important;
   color: #171717 !important;
 }
@@ -1007,7 +1007,7 @@ body[data-tc-theme="arena"] .tc-navbar {
 
 body[data-tc-theme="arena"] .cr-card-glow,
 body[data-tc-theme="arena"] .tc-navbar > div:first-child {
-  background: linear-gradient(90deg, #111111, #e32636, #ffffff, #e32636, #111111) !important;
+  background: linear-gradient(90deg, #111111, #ff0000, #ffffff, #ff0000, #111111) !important;
 }
 
 body[data-tc-theme="arena"] .cr-title,
@@ -1025,7 +1025,7 @@ body[data-tc-theme="arena"] .cr-card th {
 }
 
 body[data-tc-theme="arena"] .cr-logo-title {
-  color: #e32636 !important;
+  color: #ff0000 !important;
   -webkit-text-stroke: 1px #111111;
   text-shadow: 2px 2px 0 #ffffff, 4px 4px 0 rgba(0, 0, 0, 0.2) !important;
 }
@@ -1040,17 +1040,17 @@ body[data-tc-theme="arena"] [style*="#100e1a"],
 body[data-tc-theme="arena"] [style*="#090811"] {
   background: #ffffff !important;
   color: #171717 !important;
-  border-color: #b91c1c !important;
+  border-color: #ff0000 !important;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08) !important;
 }
 
 body[data-tc-theme="arena"] .cr-btn-gold {
-  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%) !important;
-  border-color: #7f1d1d !important;
-  border-bottom-color: #450a0a !important;
+  background: linear-gradient(180deg, #ff0000 0%, #ff0000 100%) !important;
+  border-color: #ff0000 !important;
+  border-bottom-color: #ff0000 !important;
   color: #ffffff !important;
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25) !important;
-  box-shadow: 0 5px 0 #450a0a, 0 8px 18px rgba(185, 28, 28, 0.18) !important;
+  box-shadow: 0 5px 0 #ff0000, 0 8px 18px rgba(255, 0, 0, 0.18) !important;
 }
 
 body[data-tc-theme="arena"] .tc-navbar span {
@@ -1058,7 +1058,7 @@ body[data-tc-theme="arena"] .tc-navbar span {
 }
 
 body[data-tc-theme="arena"] .tc-navbar button:not(.tc-theme-toggle) {
-  border-color: #b91c1c !important;
+  border-color: #ff0000 !important;
 }
 
 body[data-tc-theme="arena"] .tc-navbar button:not(.tc-theme-toggle),
@@ -1071,7 +1071,7 @@ body[data-tc-theme="arena"] table th {
 }
 
 body[data-tc-theme="arena"] * {
-  scrollbar-color: #b91c1c #e5e5e5;
+  scrollbar-color: #ff0000 #e5e5e5;
 }
 
 @media (max-width: 640px) {
@@ -1162,8 +1162,8 @@ body[data-tc-theme="arena"] * {
 
 body[data-tc-theme="arena"] .tc-arena-hero,
 body[data-tc-theme="arena"] .tc-create-artwork {
-  border-color: #b91c1c;
-  box-shadow: 0 12px 30px rgba(185, 28, 28, 0.12);
+  border-color: #ff0000;
+  box-shadow: 0 12px 30px rgba(255, 0, 0, 0.12);
 }
 
 body[data-tc-theme="arena"] .tc-create-artwork > div {
@@ -1171,7 +1171,7 @@ body[data-tc-theme="arena"] .tc-create-artwork > div {
 }
 
 body[data-tc-theme="arena"] .tc-create-artwork strong {
-  color: #ff4b55;
+  color: #ff0000;
 }
 
 @media (max-width: 600px) {
@@ -1327,13 +1327,13 @@ body[data-tc-theme="arena"] .tc-create-artwork strong {
 }
 
 .tc-home-screen .tc-home-logout {
-  border: 1px solid rgba(248, 113, 113, 0.4) !important;
+  border: 1px solid rgba(255, 0, 0, 0.4) !important;
   border-radius: 7px !important;
   transition: background 0.18s ease, transform 0.18s ease;
 }
 
 .tc-home-screen .tc-home-logout:hover {
-  background: rgba(127, 29, 29, 0.65) !important;
+  background: rgba(255, 0, 0, 0.65) !important;
   transform: translateY(-1px);
 }
 
@@ -1807,9 +1807,9 @@ body[data-tc-theme="arena"] .tc-create-artwork strong {
 }
 
 body[data-tc-theme="arena"] .tc-champion-card {
-  border-color: #ef4444 !important;
-  background: radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.16), transparent 52%), linear-gradient(145deg, #ffffff, #ededed 80%) !important;
-  box-shadow: 0 0 28px rgba(239, 68, 68, 0.12), inset 0 1px 0 rgba(255,255,255,0.9) !important;
+  border-color: #ff0000 !important;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 0, 0, 0.16), transparent 52%), linear-gradient(145deg, #ffffff, #ededed 80%) !important;
+  box-shadow: 0 0 28px rgba(255, 0, 0, 0.12), inset 0 1px 0 rgba(255,255,255,0.9) !important;
 }
 
 body[data-tc-theme="arena"] .tc-champion-card h2,
@@ -1893,8 +1893,8 @@ body[data-tc-theme="arena"] .tc-champion-card .tc-champion-trophy {
 }
 
 body[data-tc-theme="arena"] .tc-join-artwork {
-  border-color: #b91c1c;
-  box-shadow: 0 12px 30px rgba(185, 28, 28, 0.12);
+  border-color: #ff0000;
+  box-shadow: 0 12px 30px rgba(255, 0, 0, 0.12);
 }
 
 @media (max-width: 640px) {
@@ -1971,17 +1971,17 @@ button:hover .tc-close-symbol {
 
 body[data-tc-theme="arena"] .tc-close-button,
 body[data-tc-theme="arena"] .tc-champion-close {
-  border-color: rgba(185, 28, 28, 0.45) !important;
+  border-color: rgba(255, 0, 0, 0.45) !important;
   background: linear-gradient(145deg, #fff, #e5e7eb) !important;
-  color: #991b1b !important;
+  color: #ff0000 !important;
   box-shadow: 0 3px 10px rgba(0,0,0,0.12);
 }
 
 body[data-tc-theme="arena"] .tc-close-button:hover,
 body[data-tc-theme="arena"] .tc-champion-close:hover {
-  border-color: #ef4444 !important;
+  border-color: #ff0000 !important;
   background: linear-gradient(145deg, #fff, #fee2e2) !important;
-  color: #dc2626 !important;
+  color: #ff0000 !important;
 }
 
 @media (max-width: 640px) {
@@ -2528,7 +2528,7 @@ a:hover .tc-icon-frame,
 .tc-icon-crown,.tc-icon-trophy,.tc-icon-medal,.tc-icon-medalGold { color:#fcd34d; border-color:rgba(250,204,21,.62); background:linear-gradient(145deg,rgba(161,98,7,.28),rgba(10,12,22,.94)); }
 .tc-icon-medalSilver { color:#e5e7eb; border-color:rgba(209,213,219,.55); }
 .tc-icon-medalBronze { color:#fdba74; border-color:rgba(217,119,6,.6); }
-.tc-icon-trash { color:#fca5a5; border-color:rgba(248,113,113,.45); background:linear-gradient(145deg,rgba(127,29,29,.25),rgba(10,12,22,.94)); }
+.tc-icon-trash { color:#ff0000; border-color:rgba(255,0,0,.45); background:linear-gradient(145deg,rgba(255,0,0,.25),rgba(10,12,22,.94)); }
 .tc-stat-icon { display:flex; justify-content:center; margin:0 auto .35rem; }
 .tc-stat-icon .tc-icon-frame { padding:6px; border-radius:10px; }
 .tc-medal-emblem { display:inline-flex; align-items:center; justify-content:center; }
@@ -2825,8 +2825,8 @@ table td { color: #f1f1f3 !important; }
    Capa visual: no modifica la lógica de torneos.
 ========================================================= */
 :root {
-  --fefutin-red: #b5122a;
-  --fefutin-red-dark: #850d20;
+  --fefutin-red: #ff0000;
+  --fefutin-red-dark: #ff0000;
   --fefutin-graphite: #171c27;
   --fefutin-paper: #ffffff;
 }
@@ -2860,7 +2860,7 @@ body, body[data-tc-theme="clash"], body[data-tc-theme="arena"] {
   border-bottom: 3px solid var(--fefutin-red-dark) !important;
   color: #fff !important;
   text-shadow: none !important;
-  box-shadow: 0 4px 10px rgba(181,18,42,.16) !important;
+  box-shadow: 0 4px 10px rgba(255,0,0,.16) !important;
 }
 .cr-input, .cr-card input, .cr-card select, .cr-card textarea {
   background: #fff !important;
@@ -2870,7 +2870,7 @@ body, body[data-tc-theme="clash"], body[data-tc-theme="arena"] {
 }
 .cr-input:focus, .cr-card input:focus, .cr-card select:focus, .cr-card textarea:focus {
   border-color: var(--fefutin-red) !important;
-  outline: 2px solid rgba(181,18,42,.12) !important;
+  outline: 2px solid rgba(255,0,0,.12) !important;
 }
 .cr-card p, .cr-card label, .cr-card span, .cr-card strong,
 .cr-card td, .cr-card th, .cr-card h1, .cr-card h2, .cr-card h3 {
@@ -3010,8 +3010,8 @@ body, body[data-tc-theme="clash"], body[data-tc-theme="arena"] {
    Nueva identidad visual para toda la interfaz.
 ========================================================= */
 :root {
-  --fefutin-red: #b5122a;
-  --fefutin-red-dark: #780d20;
+  --fefutin-red: #ff0000;
+  --fefutin-red-dark: #ff0000;
   --fefutin-red-soft: #f8e9ec;
   --fefutin-ink: #202633;
   --fefutin-muted: #687181;
@@ -3025,7 +3025,7 @@ html, body, #root {
 }
 body, body[data-tc-theme], body[data-tc-theme="clash"], body[data-tc-theme="arena"] {
   background:
-    radial-gradient(ellipse at 12% 0%, rgba(181,18,42,.08), transparent 34%),
+    radial-gradient(ellipse at 12% 0%, rgba(255,0,0,.08), transparent 34%),
     linear-gradient(180deg,#f7f8fa 0%,#eceef2 100%) !important;
   color: var(--fefutin-ink) !important;
 }
@@ -3073,7 +3073,7 @@ body, body[data-tc-theme], body[data-tc-theme="clash"], body[data-tc-theme="aren
   border-bottom: 3px solid var(--fefutin-red-dark) !important;
   border-radius: 9px !important;
   text-shadow: none !important;
-  box-shadow: 0 5px 12px rgba(181,18,42,.16) !important;
+  box-shadow: 0 5px 12px rgba(255,0,0,.16) !important;
 }
 .cr-card button:hover, .tc-home-panel button:hover,
 .tc-form-screen button:hover { background: var(--fefutin-red-dark) !important; }
@@ -3242,7 +3242,7 @@ table td { color:var(--fefutin-ink) !important; }
    ========================================================= */
 :root {
   --fefutin-ink: #171c27;
-  --fefutin-red: #b5122a;
+  --fefutin-red: #ff0000;
   --fefutin-paper: #ffffff;
 }
 
@@ -3302,7 +3302,7 @@ body[data-tc-theme="arena"] {
   color: #171c27 !important;
 }
 .tc-home-action-icon {
-  color: #b5122a !important;
+  color: #ff0000 !important;
   background: #fff !important;
   border: 1px solid #171c27 !important;
 }
@@ -3356,7 +3356,7 @@ body[data-tc-theme="arena"] {
   color: #fff !important;
 }
 .tc-home-admin-action:hover {
-  background: #b5122a !important;
+  background: #ff0000 !important;
   border-color: #171c27 !important;
 }
 
@@ -3372,7 +3372,7 @@ body[data-tc-theme="arena"] {
 }
 .tc-navbar .desktop-nav-actions button:last-child,
 .tc-navbar .mobile-admin-btn {
-  background: #b5122a !important;
+  background: #ff0000 !important;
   color: #fff !important;
   border: 2px solid #171c27 !important;
 }
@@ -3383,7 +3383,7 @@ body[data-tc-theme="arena"] {
   color-scheme: light !important;
   --fefutin-ink: #171717;
   --fefutin-paper: #ffffff;
-  --fefutin-red: #b5122a;
+  --fefutin-red: #ff0000;
 }
 
 /* Fondo de página completo: blanco sólido. Sin fondos azules ni degradados. */
@@ -3447,7 +3447,7 @@ body[data-tc-theme="arena"],
   background: #ffffff !important;
 }
 .tc-home-action-icon {
-  color: #b5122a !important;
+  color: #ff0000 !important;
   background: #ffffff !important;
   border: 1px solid #171717 !important;
 }
@@ -3473,7 +3473,7 @@ body[data-tc-theme="arena"],
 }
 .tc-navbar .desktop-nav-actions button:last-child,
 .tc-navbar .mobile-admin-btn {
-  background: #b5122a !important;
+  background: #ff0000 !important;
   border: 2px solid #ffffff !important;
   color: #ffffff !important;
 }
@@ -3539,7 +3539,7 @@ body[data-tc-theme="arena"],
 .tc-playoffs-screen .cr-card, .tc-stats-screen .cr-card {
   background: #171717 !important;
   background-image: none !important;
-  border: 1px solid #b5122a !important;
+  border: 1px solid #ff0000 !important;
   color: #ffffff !important;
 }
 .tc-form-screen .cr-card *,
@@ -3573,7 +3573,7 @@ body[data-tc-theme="arena"],
   color-scheme: dark !important;
   --fefutin-black: #080808;
   --fefutin-white: #ffffff;
-  --fefutin-red: #b5122a;
+  --fefutin-red: #ff0000;
 }
 
 /* El negro corresponde al fondo de toda la página, no a las tarjetas. */
@@ -3612,7 +3612,7 @@ body[data-tc-theme="arena"],
   padding: clamp(14px, 2.2vw, 22px) !important;
   background: #f4f4f4 !important;
   border: 1px solid #171717 !important;
-  border-top: 4px solid #b5122a !important;
+  border-top: 4px solid #ff0000 !important;
   border-radius: 13px !important;
   color: #171717 !important;
 }
@@ -3654,7 +3654,7 @@ body[data-tc-theme="arena"],
   font-size: .72rem !important;
   font-weight: 800 !important;
 }
-.tc-home-tournaments-heading button svg { color: #b5122a !important; }
+.tc-home-tournaments-heading button svg { color: #ff0000 !important; }
 .tc-home-tournaments > div > label {
   color: #333 !important;
 }
@@ -3666,14 +3666,14 @@ body[data-tc-theme="arena"],
 .tc-home-tournament-item {
   background: #fff !important;
   border: 1px solid #b8b8b8 !important;
-  border-left: 4px solid #b5122a !important;
+  border-left: 4px solid #ff0000 !important;
   border-radius: 9px !important;
   color: #171717 !important;
 }
 .tc-home-tournament-item * { text-shadow: none !important; }
 .tc-home-tournament-item > div:first-child { min-width: 0; }
 .tc-home-tournament-item:hover {
-  border-color: #b5122a !important;
+  border-color: #ff0000 !important;
   box-shadow: 0 5px 14px rgba(0,0,0,.09) !important;
 }
 .tc-home-tournaments > p {
@@ -3700,8 +3700,8 @@ body[data-tc-theme="arena"],
 }
 .tc-admin-ball:hover {
   opacity: 1;
-  background: rgba(181,18,42,.22) !important;
-  border-color: #b5122a !important;
+  background: rgba(255,0,0,.22) !important;
+  border-color: #ff0000 !important;
 }
 @media (max-width: 760px) {
   .tc-home-tournaments { padding: 13px !important; }
@@ -3728,7 +3728,7 @@ body[data-tc-theme="arena"],
   justify-content: center !important;
   background: #080808 !important;
   color: #ffffff !important;
-  border: 2px solid #b5122a !important;
+  border: 2px solid #ff0000 !important;
   border-radius: 50% !important;
   cursor: pointer !important;
   box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 2px 9px rgba(0,0,0,.6) !important;
@@ -3740,7 +3740,7 @@ body[data-tc-theme="arena"],
 }
 .tc-navbar-admin-logo:hover {
   transform: translateY(-1px);
-  box-shadow: 0 0 0 3px rgba(181,18,42,.25) !important;
+  box-shadow: 0 0 0 3px rgba(255,0,0,.25) !important;
 }
 
 /* Imagen deportiva integrada en la parte superior de la tarjeta principal. */
@@ -3757,7 +3757,7 @@ body[data-tc-theme="arena"],
   padding: 16px 22px !important;
   overflow: hidden !important;
   border-radius: 13px 13px 8px 8px !important;
-  background: linear-gradient(105deg, #101010 0%, #292929 62%, #b5122a 100%) !important;
+  background: linear-gradient(105deg, #101010 0%, #292929 62%, #ff0000 100%) !important;
 }
 .tc-home-panel-art img {
   position: absolute !important;
@@ -3838,7 +3838,7 @@ body[data-tc-theme="arena"],
   background-color: #171c27 !important;
   background-image: none !important;
   border: 2px solid #fff !important;
-  border-top: 4px solid #b5122a !important;
+  border-top: 4px solid #ff0000 !important;
   color: #fff !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.06) !important;
 }
@@ -3867,7 +3867,7 @@ body[data-tc-theme="arena"],
   background: #fff !important;
   color: #171717 !important;
   border: 1px solid #fff !important;
-  border-left: 4px solid #b5122a !important;
+  border-left: 4px solid #ff0000 !important;
 }
 .tc-home-tournament-item * {
   color: #171717 !important;
@@ -3899,8 +3899,8 @@ body[data-tc-theme="arena"],
   color: #fff !important;
 }
 .tc-home-tournaments-heading .tc-home-refresh:hover {
-  background: #b5122a !important;
-  border-color: #b5122a !important;
+  background: #ff0000 !important;
+  border-color: #ff0000 !important;
   opacity: 1;
 }
 @media (max-width: 600px) {
@@ -3971,7 +3971,7 @@ body[data-tc-theme="arena"],
 .tc-home-panel-art {
   justify-content: flex-start !important;
   gap: clamp(16px, 3vw, 32px) !important;
-  background: linear-gradient(110deg, #080808 0%, #171c27 68%, #b5122a 100%) !important;
+  background: linear-gradient(110deg, #080808 0%, #171c27 68%, #ff0000 100%) !important;
 }
 .tc-home-panel-art img {
   position: relative !important;
@@ -3984,7 +3984,7 @@ body[data-tc-theme="arena"],
   object-fit: contain !important;
   padding: 5px !important;
   background: #fff !important;
-  border: 2px solid #b5122a !important;
+  border: 2px solid #ff0000 !important;
   border-radius: 12px !important;
   opacity: 1 !important;
   filter: none !important;
@@ -4070,7 +4070,7 @@ body[data-tc-theme="arena"],
 .tc-home-panel-art {
   min-height: 150px !important;
   justify-content: flex-start !important;
-  background: linear-gradient(110deg, #080808 0%, #171c27 72%, #b5122a 100%) !important;
+  background: linear-gradient(110deg, #080808 0%, #171c27 72%, #ff0000 100%) !important;
 }
 .tc-home-panel-art > div {
   max-width: 100% !important;
@@ -4180,7 +4180,7 @@ body[data-tc-theme="arena"],
   min-height: 82px;
   padding: .85rem 1rem !important;
   border: 1px solid rgba(255,255,255,.14) !important;
-  border-left: 4px solid #b5122a !important;
+  border-left: 4px solid #ff0000 !important;
   background: linear-gradient(110deg, rgba(27,95,168,.19), rgba(18,16,25,.96)) !important;
   box-shadow: 0 4px 12px rgba(0,0,0,.18);
   transition: transform .18s ease, border-color .18s ease;
@@ -4264,9 +4264,9 @@ body[data-tc-theme="arena"],
     color: #c5e8ff !important;
   }
   .tc-navbar .desktop-nav-actions > button.tc-nav-home {
-    background: #b5122a !important;
-    border: 1px solid #e36a7d !important;
-    border-bottom: 3px solid #690b1b !important;
+    background: #ff0000 !important;
+    border: 1px solid #ff0000 !important;
+    border-bottom: 3px solid #ff0000 !important;
     color: #fff !important;
   }
   .tc-navbar .desktop-nav-actions > button.tc-nav-code:hover,
@@ -4353,9 +4353,9 @@ body[data-tc-theme="arena"],
   box-sizing: border-box !important;
   text-align: left !important;
   color: #fff !important;
-  background: linear-gradient(110deg, #171c27 0%, #10141d 72%, rgba(181,18,42,.28) 100%) !important;
+  background: linear-gradient(110deg, #171c27 0%, #10141d 72%, rgba(255,0,0,.28) 100%) !important;
   border: 1px solid rgba(255,255,255,.32) !important;
-  border-left: 4px solid #b5122a !important;
+  border-left: 4px solid #ff0000 !important;
   border-radius: 12px !important;
   box-shadow: 0 5px 14px rgba(0,0,0,.25) !important;
   cursor: pointer !important;
@@ -4363,8 +4363,8 @@ body[data-tc-theme="arena"],
 }
 .tc-home-about-card:hover {
   transform: translateY(-2px) !important;
-  border-color: #b5122a !important;
-  box-shadow: 0 7px 18px rgba(181,18,42,.2) !important;
+  border-color: #ff0000 !important;
+  box-shadow: 0 7px 18px rgba(255,0,0,.2) !important;
 }
 .tc-home-about-icon {
   display: flex !important;
@@ -4374,8 +4374,8 @@ body[data-tc-theme="arena"],
   width: 42px !important;
   height: 42px !important;
   border-radius: 9px !important;
-  background: rgba(181,18,42,.2) !important;
-  border: 1px solid rgba(181,18,42,.65) !important;
+  background: rgba(255,0,0,.2) !important;
+  border: 1px solid rgba(255,0,0,.65) !important;
   font-size: 22px !important;
 }
 .tc-home-about-copy {
@@ -4425,9 +4425,9 @@ body[data-tc-theme="arena"],
   color: #fff !important;
   background: linear-gradient(145deg, #171c27 0%, #0d1119 100%) !important;
   border: 2px solid #fff !important;
-  border-top: 5px solid #b5122a !important;
+  border-top: 5px solid #ff0000 !important;
   border-radius: 18px !important;
-  box-shadow: 0 22px 70px rgba(0,0,0,.65), 0 0 0 1px rgba(181,18,42,.25) !important;
+  box-shadow: 0 22px 70px rgba(0,0,0,.65), 0 0 0 1px rgba(255,0,0,.25) !important;
   font-family: 'Montserrat', sans-serif !important;
 }
 .tc-about-accent {
@@ -4436,7 +4436,7 @@ body[data-tc-theme="arena"],
   left: 28px !important;
   width: 72px !important;
   height: 3px !important;
-  background: #b5122a !important;
+  background: #ff0000 !important;
 }
 .tc-about-close {
   position: absolute !important;
@@ -4496,7 +4496,7 @@ body[data-tc-theme="arena"],
   padding: 12px !important;
   background: rgba(255,255,255,.045) !important;
   border: 1px solid rgba(255,255,255,.13) !important;
-  border-left: 3px solid #b5122a !important;
+  border-left: 3px solid #ff0000 !important;
   border-radius: 8px !important;
 }
 .tc-about-values strong {
@@ -4551,9 +4551,9 @@ body[data-tc-theme="arena"],
   align-items: center !important;
   justify-content: center !important;
   text-align: center !important;
-  background: linear-gradient(135deg, #b5122a 0%, #8f1026 100%) !important;
-  border: 2px solid #f07889 !important;
-  box-shadow: 0 4px 0 #590a18, 0 8px 16px rgba(0,0,0,.25) !important;
+  background: linear-gradient(135deg, #ff0000 0%, #ff0000 100%) !important;
+  border: 2px solid #ff0000 !important;
+  box-shadow: 0 4px 0 #ff0000, 0 8px 16px rgba(0,0,0,.25) !important;
 }
 .tc-home-screen .tc-home-action-create .tc-home-action-icon {
   width: 52px !important;
@@ -4566,14 +4566,14 @@ body[data-tc-theme="arena"],
 .tc-home-screen .tc-home-action-create .tc-home-action-icon svg {
   width: 30px !important;
   height: 30px !important;
-  color: #b5122a !important;
+  color: #ff0000 !important;
   stroke-width: 2.5 !important;
 }
 .tc-home-screen .tc-home-action-create h3 {
   color: #fff !important;
   font-size: 1rem !important;
   font-weight: 950 !important;
-  text-shadow: 0 1px 3px #560817 !important;
+  text-shadow: 0 1px 3px #ff0000 !important;
 }
 .tc-home-screen .tc-home-action-create p {
   color: #ffe5e9 !important;
@@ -4605,11 +4605,11 @@ body[data-tc-theme="arena"],
   min-width: 42px !important;
   height: 42px !important;
   min-height: 42px !important;
-  background: #b5122a !important;
-  border: 2px solid #f07889 !important;
+  background: #ff0000 !important;
+  border: 2px solid #ff0000 !important;
   color: #fff !important;
   opacity: 1 !important;
-  box-shadow: 0 3px 0 #590a18 !important;
+  box-shadow: 0 3px 0 #ff0000 !important;
 }
 .tc-home-tournaments-heading .tc-home-refresh svg {
   width: 19px !important;
@@ -4650,7 +4650,7 @@ body[data-tc-theme="arena"],
   color: #fff !important;
   background: linear-gradient(110deg, #202633, #10141d) !important;
   border: 1px solid rgba(255,255,255,.3) !important;
-  border-left: 4px solid #b5122a !important;
+  border-left: 4px solid #ff0000 !important;
 }
 .tc-home-tournament-item.tc-home-tournament-card * {
   color: #f8fafc !important;
@@ -4726,8 +4726,8 @@ h2.tc-admin-username {
 .tc-home-action-create .tc-home-action-icon svg * {
   width: 42px !important;
   height: 42px !important;
-  color: #b5122a !important;
-  stroke: #b5122a !important;
+  color: #ff0000 !important;
+  stroke: #ff0000 !important;
   stroke-width: 2.8 !important;
 }
 /* Iconos reales del encabezado de Torneos en la Nube */
@@ -4830,8 +4830,8 @@ h2.tc-admin-username {
   height: 58px !important;
   max-width: none !important;
   max-height: none !important;
-  color: #b5122a !important;
-  stroke: #b5122a !important;
+  color: #ff0000 !important;
+  stroke: #ff0000 !important;
   stroke-width: 2.8 !important;
 }
 .tc-home-actions .tc-home-action-create h3,
@@ -4855,16 +4855,16 @@ h2.tc-admin-username {
 
 
 /* FEFUTIN — sistema cromático unificado de alto contraste */
-:root { --fefutin-black:#050505; --fefutin-charcoal:#111111; --fefutin-panel:#171717; --fefutin-red:#b5122a; --fefutin-red-dark:#8f1026; --fefutin-white:#ffffff; --fefutin-muted:#d1d5db; --fefutin-border:rgba(255,255,255,.28); }
+:root { --fefutin-black:#050505; --fefutin-charcoal:#111111; --fefutin-panel:#171717; --fefutin-red:#ff0000; --fefutin-red-dark:#ff0000; --fefutin-white:#ffffff; --fefutin-muted:#d1d5db; --fefutin-border:rgba(255,255,255,.28); }
 html, body, #root { background-color:var(--fefutin-black) !important; color:var(--fefutin-white) !important; }
 body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 58%, #000 100%) !important; color:var(--fefutin-white) !important; }
 .cr-card { color:#fff !important; background:linear-gradient(145deg,#191919 0%,#0b0b0b 100%) !important; border-color:var(--fefutin-border) !important; }
-.cr-card-glow { background:linear-gradient(90deg,#8f1026,#b5122a,#8f1026) !important; }
-.cr-btn-gold { background:linear-gradient(180deg,#c51b36 0%,#8f1026 100%) !important; border-color:#f07889 !important; border-bottom-color:#590a18 !important; color:#fff !important; text-shadow:none !important; box-shadow:0 5px 0 #590a18,0 8px 18px rgba(181,18,42,.2) !important; }
-.cr-btn-gold:active { box-shadow:0 2px 0 #590a18,0 4px 10px rgba(181,18,42,.18) !important; }
+.cr-card-glow { background:linear-gradient(90deg,#ff0000,#ff0000,#ff0000) !important; }
+.cr-btn-gold { background:linear-gradient(180deg,#ff0000 0%,#ff0000 100%) !important; border-color:#ff0000 !important; border-bottom-color:#ff0000 !important; color:#fff !important; text-shadow:none !important; box-shadow:0 5px 0 #ff0000,0 8px 18px rgba(255,0,0,.2) !important; }
+.cr-btn-gold:active { box-shadow:0 2px 0 #ff0000,0 4px 10px rgba(255,0,0,.18) !important; }
 .cr-input { color:#fff !important; background:#090909 !important; border-color:rgba(255,255,255,.38) !important; }
 .cr-input::placeholder { color:#c4c4c4 !important; opacity:1 !important; }
-.cr-input:focus { border-color:#b5122a !important; box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 0 0 3px rgba(181,18,42,.2) !important; }
+.cr-input:focus { border-color:#ff0000 !important; box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 0 0 3px rgba(255,0,0,.2) !important; }
 
 
 /* FEFUTIN — corrección de detalles señalados en móvil */
@@ -4878,7 +4878,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   justify-content: center !important;
   background: #080808 !important;
   color: #fff !important;
-  border: 2px solid #b5122a !important;
+  border: 2px solid #ff0000 !important;
   border-radius: 10px !important;
   box-shadow: 0 0 0 1px rgba(255,255,255,.85), 0 3px 9px rgba(0,0,0,.45) !important;
 }
@@ -4895,16 +4895,16 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 .tc-home-screen .tc-home-actions .tc-home-action-join {
   box-sizing: border-box !important;
   color: #fff !important;
-  background: linear-gradient(145deg,#c01835 0%,#a20f28 58%,#800b20 100%) !important;
+  background: linear-gradient(145deg,#ff0000 0%,#ff0000 58%,#ff0000 100%) !important;
   border: 2px solid rgba(255,255,255,.92) !important;
-  box-shadow: 0 5px 0 #590a18, 0 9px 20px rgba(0,0,0,.32) !important;
+  box-shadow: 0 5px 0 #ff0000, 0 9px 20px rgba(0,0,0,.32) !important;
 }
 .tc-home-screen .tc-home-actions .tc-home-action h3,
 .tc-home-screen .tc-home-actions .tc-home-action p,
 .tc-home-screen .tc-home-actions .tc-home-action strong,
 .tc-home-screen .tc-home-actions .tc-home-action span {
   color: #fff !important;
-  text-shadow: 0 1px 3px rgba(50,0,10,.65) !important;
+  text-shadow: 0 1px 3px rgba(255,0,0,.65) !important;
 }
 .tc-home-screen .tc-home-actions .tc-home-action .tc-home-action-icon {
   background: #fff !important;
@@ -4913,8 +4913,8 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 }
 .tc-home-screen .tc-home-actions .tc-home-action .tc-home-action-icon svg,
 .tc-home-screen .tc-home-actions .tc-home-action .tc-home-action-icon svg * {
-  color: #b5122a !important;
-  stroke: #b5122a !important;
+  color: #ff0000 !important;
+  stroke: #ff0000 !important;
 }
 
 
@@ -4925,16 +4925,16 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 .tc-home-screen .tc-home-actions .tc-home-action,
 .tc-home-screen .tc-home-tournament-card {
   border: 2px solid rgba(255,255,255,.92) !important;
-  box-shadow: 0 4px 0 #590a18, 0 8px 18px rgba(0,0,0,.3) !important;
+  box-shadow: 0 4px 0 #ff0000, 0 8px 18px rgba(0,0,0,.3) !important;
 }
 .tc-home-screen .tc-home-division-card {
   border-color: #fff !important;
-  outline: 1px solid rgba(181,18,42,.8) !important;
+  outline: 1px solid rgba(255,0,0,.8) !important;
   outline-offset: 2px !important;
 }
 .tc-home-screen .tc-home-about-card,
 .tc-home-screen .tc-home-admin-action {
-  background: linear-gradient(145deg,#c01835 0%,#a20f28 58%,#800b20 100%) !important;
+  background: linear-gradient(145deg,#ff0000 0%,#ff0000 58%,#ff0000 100%) !important;
   color: #fff !important;
 }
 .tc-home-screen .tc-home-about-card strong,
@@ -4946,7 +4946,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   border-color: rgba(255,255,255,.92) !important;
 }
 .tc-home-screen .tc-home-tournament-card {
-  background: linear-gradient(145deg,#c01835 0%,#a20f28 58%,#800b20 100%) !important;
+  background: linear-gradient(145deg,#ff0000 0%,#ff0000 58%,#ff0000 100%) !important;
   border-left: 4px solid #fff !important;
   color: #fff !important;
 }
@@ -4958,12 +4958,12 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 
 /* FEFUTIN — limpieza final de colores heredados en toda la navbar */
 .tc-navbar::after {
-  background: linear-gradient(90deg, transparent 0%, #8f1026 18%, #b5122a 50%, #8f1026 82%, transparent 100%) !important;
+  background: linear-gradient(90deg, transparent 0%, #ff0000 18%, #ff0000 50%, #ff0000 82%, transparent 100%) !important;
 }
 .tc-navbar,
 .tc-navbar * {
-  --tc-nav-accent-blue: #b5122a;
-  --tc-nav-accent-gold: #b5122a;
+  --tc-nav-accent-blue: #ff0000;
+  --tc-nav-accent-gold: #ff0000;
 }
 .tc-navbar .desktop-nav-actions > .tc-nav-code,
 .tc-navbar .desktop-nav-actions > .tc-nav-medals,
@@ -4971,11 +4971,11 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 .tc-navbar .desktop-nav-actions > .tc-nav-home,
 .tc-navbar .mobile-nav-quick-btn,
 .tc-navbar .mobile-menu-btn {
-  background: linear-gradient(145deg,#b5122a 0%,#8f1026 100%) !important;
-  border: 1px solid #f07889 !important;
-  border-bottom: 3px solid #590a18 !important;
+  background: linear-gradient(145deg,#ff0000 0%,#ff0000 100%) !important;
+  border: 1px solid #ff0000 !important;
+  border-bottom: 3px solid #ff0000 !important;
   color: #fff !important;
-  box-shadow: 0 3px 10px rgba(181,18,42,.18) !important;
+  box-shadow: 0 3px 10px rgba(255,0,0,.18) !important;
 }
 .tc-navbar .desktop-nav-actions > .tc-nav-code svg,
 .tc-navbar .desktop-nav-actions > .tc-nav-medals svg,
@@ -4994,7 +4994,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 }
 .tc-navbar .tc-navbar-admin-logo {
   background: #080808 !important;
-  border: 2px solid #b5122a !important;
+  border: 2px solid #ff0000 !important;
   box-shadow: 0 0 0 1px rgba(255,255,255,.85) !important;
 }
 
@@ -5152,7 +5152,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   border: 3px solid #ffffff !important;
   outline: 2px solid rgba(255,255,255,.45) !important;
   outline-offset: 2px !important;
-  box-shadow: 0 4px 0 #590a18, 0 8px 18px rgba(0,0,0,.3) !important;
+  box-shadow: 0 4px 0 #ff0000, 0 8px 18px rgba(0,0,0,.3) !important;
 }
 .tc-home-screen .tc-home-about-card strong,
 .tc-home-screen .tc-home-about-card small {
@@ -5272,11 +5272,11 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   border: 1px solid rgba(255,255,255,.9);
   border-left: 4px solid #fff;
   border-radius: 8px;
-  background: linear-gradient(145deg,#b5122a 0%,#8f1026 100%);
+  background: linear-gradient(145deg,#ff0000 0%,#ff0000 100%);
   color: #fff;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 3px 0 #590a18;
+  box-shadow: 0 3px 0 #ff0000;
   transition: transform .16s ease, filter .16s ease;
 }
 .tc-home-division-tournament:hover {
@@ -5613,9 +5613,9 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   gap: 6px !important;
   min-width: 0 !important;
   padding: 12px !important;
-  background: rgba(181,18,42,.12) !important;
+  background: rgba(255,0,0,.12) !important;
   border: 1px solid rgba(255,255,255,.2) !important;
-  border-top: 3px solid #b5122a !important;
+  border-top: 3px solid #ff0000 !important;
   border-radius: 9px !important;
 }
 .tc-about-divisions strong {
@@ -5664,7 +5664,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 .tc-about-divisions > div {
   background: rgba(255,255,255,.055) !important;
   border: 0 !important;
-  border-left: 3px solid #b5122a !important;
+  border-left: 3px solid #ff0000 !important;
   border-radius: 3px !important;
 }
 @media (max-width: 520px) {
@@ -5684,12 +5684,12 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   padding: 9px 12px;
   box-sizing: border-box;
   background: #fff;
-  border: 2px solid #b5122a;
+  border: 2px solid #ff0000;
   border-radius: 9px;
   box-shadow: 0 3px 0 rgba(0,0,0,.28);
 }
 .tc-division-search > span {
-  color: #b5122a !important;
+  color: #ff0000 !important;
   font-size: 1.25rem;
   font-weight: 900;
   line-height: 1;
@@ -5711,7 +5711,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 }
 .tc-division-search button {
   padding: 0 3px;
-  color: #b5122a !important;
+  color: #ff0000 !important;
   background: transparent !important;
   border: 0 !important;
   font-size: 1.25rem;
@@ -5723,7 +5723,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   padding: 14px;
   color: #fff !important;
   background: rgba(255,255,255,.06);
-  border-left: 3px solid #b5122a;
+  border-left: 3px solid #ff0000;
   border-radius: 5px;
   font-size: .78rem;
   text-align: center;
@@ -5748,13 +5748,13 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   padding: 12px 18px !important;
   box-sizing: border-box !important;
   background: #ffffff !important;
-  border: 3px solid #b5122a !important;
+  border: 3px solid #ff0000 !important;
   border-radius: 14px !important;
-  box-shadow: 0 5px 0 rgba(181,18,42,.24), 0 9px 22px rgba(0,0,0,.22) !important;
+  box-shadow: 0 5px 0 rgba(255,0,0,.24), 0 9px 22px rgba(0,0,0,.22) !important;
 }
 #root .cr-container .tc-division-tournaments-screen .tc-division-search > span {
   flex: 0 0 auto !important;
-  color: #b5122a !important;
+  color: #ff0000 !important;
   font-size: 1.45rem !important;
 }
 #root .cr-container .tc-division-tournaments-screen .tc-division-search input {
@@ -5773,7 +5773,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 #root .cr-container .tc-division-tournaments-screen .tc-division-search button {
   flex: 0 0 auto !important;
   min-width: 28px !important;
-  color: #b5122a !important;
+  color: #ff0000 !important;
   font-size: 1.45rem !important;
 }
 @media (max-width: 520px) {
@@ -5871,9 +5871,9 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
     height: 36px !important;
     min-height: 36px !important;
     padding: 0 9px !important;
-    border: 1px solid #f07889 !important;
+    border: 1px solid #ff0000 !important;
     border-radius: 6px !important;
-    background: linear-gradient(135deg, #b5122a 0%, #8f1026 100%) !important;
+    background: linear-gradient(135deg, #ff0000 0%, #ff0000 100%) !important;
     color: #fff !important;
     font: 800 12px/1 'Montserrat', sans-serif !important;
     white-space: nowrap !important;
@@ -5897,10 +5897,10 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 
 /* FEFUTIN — estilo exclusivo de la tarjeta ÁRBITROS del inicio */
 #root .cr-container .tc-home-referee-card {
-  background: linear-gradient(110deg, #171c27 0%, #10141d 72%, rgba(181,18,42,.28) 100%) !important;
+  background: linear-gradient(110deg, #171c27 0%, #10141d 72%, rgba(255,0,0,.28) 100%) !important;
   color: #fff !important;
   border: 1px solid rgba(255,255,255,.32) !important;
-  border-left: 4px solid #b5122a !important;
+  border-left: 4px solid #ff0000 !important;
 }
 #root .cr-container .tc-home-referee-card :is(strong, small, span) {
   color: inherit !important;
@@ -5936,7 +5936,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   background-color: #0b0b0d !important;
   background-image: none !important;
   color: #ffffff !important;
-  border-color: #b5122a !important;
+  border-color: #ff0000 !important;
 }
 #root .tc-home-screen .tc-home-tournament-card *,
 #root .tc-home-screen .tc-home-division-tournament *,
@@ -5964,7 +5964,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   background: #10223c !important;
   background-color: #10223c !important;
   background-image: linear-gradient(145deg, #142a47, #0d1b30) !important;
-  border: 1px solid #b5122a !important;
+  border: 1px solid #ff0000 !important;
 }
 
 
@@ -6029,8 +6029,8 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 
 .referee-mini-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(181, 18, 42, .8);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, .34), 0 0 0 1px rgba(181, 18, 42, .12);
+  border-color: rgba(255, 0, 0, .8);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .34), 0 0 0 1px rgba(255, 0, 0, .12);
 }
 
 .referee-mini-card .referee-stat-card-button {
@@ -6078,9 +6078,9 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   background-color: #ffffff !important;
   background-image: none !important;
   color: #171c27 !important;
-  border: 2px solid #b5122a !important;
-  border-bottom: 2px solid #b5122a !important;
-  box-shadow: 0 3px 12px rgba(181,18,42,.12) !important;
+  border: 2px solid #ff0000 !important;
+  border-bottom: 2px solid #ff0000 !important;
+  box-shadow: 0 3px 12px rgba(255,0,0,.12) !important;
   text-align: left !important;
 }
 #root .tc-home-screen button.tc-home-designations-card strong,
@@ -6088,7 +6088,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   color: #171c27 !important;
 }
 #root .tc-home-screen button.tc-home-designations-card > span:last-child {
-  color: #b5122a !important;
+  color: #ff0000 !important;
 }
 
 /* FEFUTIN — centrado definitivo del icono hamburguesa.
@@ -6207,7 +6207,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   min-height: clamp(150px, 23vw, 220px) !important;
   margin: 0 0 .15rem !important;
   border: 1px solid rgba(255,255,255,.22) !important;
-  box-shadow: 0 10px 28px rgba(0,0,0,.38), 0 0 20px rgba(181,18,42,.16) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.38), 0 0 20px rgba(255,0,0,.16) !important;
 }
 #root .tc-division-tournaments-screen .tc-division-heading-search .tc-home-panel-art span {
   font-size: clamp(1.8rem, 5vw, 2.8rem) !important;
@@ -6230,7 +6230,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   font-weight: 950 !important;
   line-height: 1.08 !important;
   letter-spacing: .045em !important;
-  text-shadow: 0 3px 14px rgba(181,18,42,.28) !important;
+  text-shadow: 0 3px 14px rgba(255,0,0,.28) !important;
 }
 #root .tc-division-tournaments-screen .tc-division-heading-search > .cr-title::after {
   content: "";
@@ -6240,16 +6240,16 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   width: clamp(76px, 18vw, 150px);
   height: 4px;
   border-radius: 5px;
-  background: linear-gradient(90deg,#b5122a 0%,#f4a1ad 72%,transparent 100%);
-  box-shadow: 0 0 12px rgba(181,18,42,.55);
+  background: linear-gradient(90deg,#ff0000 0%,#ff0000 72%,transparent 100%);
+  box-shadow: 0 0 12px rgba(255,0,0,.55);
 }
 #root .tc-division-tournaments-screen .tc-division-heading-search .tc-division-search {
   width: min(100%, 620px) !important;
   min-height: 52px !important;
   margin-top: .25rem !important;
-  border: 1px solid rgba(181,18,42,.8) !important;
+  border: 1px solid rgba(255,0,0,.8) !important;
   border-radius: 11px !important;
-  box-shadow: 0 5px 18px rgba(0,0,0,.28), 0 0 12px rgba(181,18,42,.12) !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.28), 0 0 12px rgba(255,0,0,.12) !important;
 }
 #root .tc-division-tournaments-screen .tc-division-tournament-carousel {
   gap: 1.2rem !important;
@@ -6259,7 +6259,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 }
 #root .tc-division-tournaments-screen .tc-division-tournament-carousel {
   scroll-behavior: smooth;
-  scrollbar-color: rgba(181,18,42,.75) rgba(255,255,255,.08);
+  scrollbar-color: rgba(255,0,0,.75) rgba(255,255,255,.08);
 }
 #root .tc-division-tournaments-screen .tc-division-tournament-carousel > div {
   flex: 0 0 min(76%, 330px) !important;
@@ -6279,12 +6279,12 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   min-height: 178px !important;
   padding: 1.35rem 1.25rem !important;
   border: 1px solid rgba(255,255,255,.72) !important;
-  border-left: 6px solid #b5122a !important;
+  border-left: 6px solid #ff0000 !important;
   border-radius: 14px !important;
-  background: linear-gradient(135deg,#292929 0%,#171717 58%,#310d16 100%) !important;
+  background: linear-gradient(135deg,#292929 0%,#171717 58%,#ff0000 100%) !important;
   color: #fff !important;
   text-align: left !important;
-  box-shadow: 0 7px 0 #590a18, 0 12px 26px rgba(0,0,0,.38), 0 0 16px rgba(181,18,42,.16) !important;
+  box-shadow: 0 7px 0 #ff0000, 0 12px 26px rgba(0,0,0,.38), 0 0 16px rgba(255,0,0,.16) !important;
   transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, filter .22s ease !important;
 }
 #root .tc-division-tournaments-screen .tc-division-tournament-card::after {
@@ -6307,7 +6307,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 #root .tc-division-tournaments-screen .tc-division-tournament-card:hover {
   transform: none !important;
   border-color: #fff !important;
-  box-shadow: 0 9px 0 #590a18, 0 18px 34px rgba(0,0,0,.52), 0 0 28px rgba(181,18,42,.42) !important;
+  box-shadow: 0 9px 0 #ff0000, 0 18px 34px rgba(0,0,0,.52), 0 0 28px rgba(255,0,0,.42) !important;
   filter: brightness(1.1);
 }
 #root .tc-division-tournaments-screen .tc-division-tournament-card:hover::after {
@@ -6481,7 +6481,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   padding: 0;
   border: 1px solid rgba(255,255,255,.7);
   border-radius: 12px;
-  background: rgba(181,18,42,.96);
+  background: rgba(255,0,0,.96);
   color: #fff;
   font-size: 2rem;
   font-weight: 800;
@@ -6493,7 +6493,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 #root .tc-division-carousel-arrow-left { left: 4px; }
 #root .tc-division-carousel-arrow-right { right: 4px; }
 #root .tc-division-carousel-arrow:hover:not(:disabled) {
-  background: #d51b38;
+  background: #ff0000;
   transform: translateY(-50%) scale(1.06);
 }
 #root .tc-division-carousel-arrow:disabled {
@@ -6519,9 +6519,9 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 .tc-home-screen .tc-home-panel-art {
   position: relative !important;
   isolation: isolate;
-  border: 1px solid rgba(181, 18, 42, .72) !important;
+  border: 1px solid rgba(255, 0, 0, .72) !important;
   background:
-    radial-gradient(circle at 78% 48%, rgba(181,18,42,.28), transparent 34%),
+    radial-gradient(circle at 78% 48%, rgba(255,0,0,.28), transparent 34%),
     linear-gradient(112deg, #171c27 0%, #111722 58%, #2b101a 100%) !important;
   box-shadow: 0 12px 30px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.08) !important;
 }
@@ -6560,13 +6560,13 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 
 .tc-home-screen .tc-home-division-card {
   border-color: rgba(255,255,255,.68) !important;
-  box-shadow: 0 7px 20px rgba(0,0,0,.3), 0 0 0 1px rgba(181,18,42,.12);
+  box-shadow: 0 7px 20px rgba(0,0,0,.3), 0 0 0 1px rgba(255,0,0,.12);
 }
 
 .tc-home-screen .tc-home-division-card:hover {
   transform: translateY(-4px) scale(1.012);
-  border-color: #ff8798 !important;
-  box-shadow: 0 13px 26px rgba(0,0,0,.4), 0 0 20px rgba(181,18,42,.2);
+  border-color: #ff0000 !important;
+  box-shadow: 0 13px 26px rgba(0,0,0,.4), 0 0 20px rgba(255,0,0,.2);
 }
 
 .tc-home-screen .tc-home-division-card span,
@@ -6590,7 +6590,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   line-height: 1;
   pointer-events: none;
   filter: drop-shadow(0 0 9px rgba(255,255,255,.38))
-          drop-shadow(-13px 0 15px rgba(181,18,42,.72));
+          drop-shadow(-13px 0 15px rgba(255,0,0,.72));
   animation: fefutin-ball-sweep 7.2s cubic-bezier(.45,.05,.55,.95) infinite;
 }
 
@@ -6666,8 +6666,8 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   border: 0 !important;
   border-radius: 4px 34px 4px 34px !important;
   background:
-    radial-gradient(ellipse at 88% 50%, rgba(181,18,42,.5), transparent 38%),
-    linear-gradient(112deg, #10151f 0%, #202938 54%, #7e1025 100%) !important;
+    radial-gradient(ellipse at 88% 50%, rgba(255,0,0,.5), transparent 38%),
+    linear-gradient(112deg, #10151f 0%, #202938 54%, #ff0000 100%) !important;
   box-shadow: 0 18px 38px rgba(0,0,0,.28) !important;
 }
 
@@ -6719,7 +6719,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   grid-column: 1 / -1;
   display: block;
   padding: 0 0 .55rem;
-  border-bottom: 2px solid #b5122a;
+  border-bottom: 2px solid #ff0000;
   color: #fff;
   font-family: "Barlow Condensed", sans-serif;
   font-size: clamp(1.25rem, 3vw, 1.7rem);
@@ -6752,7 +6752,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   inset: 0 !important;
   background:
     linear-gradient(0deg, rgba(10,14,21,.96) 0%, rgba(10,14,21,.35) 48%, rgba(10,14,21,.04) 100%),
-    linear-gradient(110deg, rgba(181,18,42,.26), transparent 65%) !important;
+    linear-gradient(110deg, rgba(255,0,0,.26), transparent 65%) !important;
   transition: background .25s ease !important;
 }
 
@@ -6774,7 +6774,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 .tc-home-screen .tc-home-division-card:hover::after {
   background:
     linear-gradient(0deg, rgba(10,14,21,.96), rgba(10,14,21,.16)),
-    linear-gradient(110deg, rgba(181,18,42,.48), transparent 72%) !important;
+    linear-gradient(110deg, rgba(255,0,0,.48), transparent 72%) !important;
 }
 
 .tc-home-screen .tc-home-division-card:focus-visible {
@@ -6790,7 +6790,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 }
 
 .tc-home-screen .tc-home-tournaments-heading {
-  border-bottom: 2px solid #b5122a !important;
+  border-bottom: 2px solid #ff0000 !important;
   padding-bottom: .65rem !important;
 }
 
@@ -6802,7 +6802,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 }
 
 .tc-home-screen .tc-home-tournament-item {
-  border-left: 5px solid #b5122a !important;
+  border-left: 5px solid #ff0000 !important;
   border-radius: 3px 12px 3px 12px !important;
   box-shadow: 0 8px 18px rgba(0,0,0,.2) !important;
 }
@@ -6871,14 +6871,14 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   padding: .65rem 1rem !important;
   background: linear-gradient(112deg, #171c27 0%, #10141d 72%, #29101a 100%) !important;
   border: 1px solid rgba(255,255,255,.13) !important;
-  border-bottom: 3px solid #b5122a !important;
+  border-bottom: 3px solid #ff0000 !important;
   border-radius: 14px !important;
   box-shadow: 0 10px 28px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.06) !important;
   backdrop-filter: blur(14px);
 }
 #root .tc-navbar > div:first-child {
   height: 2px !important;
-  background: linear-gradient(90deg, transparent, #b5122a 18%, #f07889 50%, #b5122a 82%, transparent) !important;
+  background: linear-gradient(90deg, transparent, #ff0000 18%, #ff0000 50%, #ff0000 82%, transparent) !important;
   opacity: .9;
 }
 #root .tc-navbar .tc-navbar-title {
@@ -6897,7 +6897,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   padding: 3px !important;
   border-radius: 50% !important;
   background: #fff !important;
-  box-shadow: 0 0 0 3px rgba(181,18,42,.24), 0 5px 14px rgba(0,0,0,.28) !important;
+  box-shadow: 0 0 0 3px rgba(255,0,0,.24), 0 5px 14px rgba(0,0,0,.28) !important;
 }
 #root .tc-navbar .desktop-nav-actions > button,
 #root .tc-navbar .mobile-nav-quick-btn,
@@ -6909,16 +6909,16 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 #root .tc-navbar .desktop-nav-actions > button:not(.tc-nav-home) {
   background: rgba(255,255,255,.055) !important;
   border: 1px solid rgba(255,255,255,.16) !important;
-  border-bottom: 2px solid rgba(181,18,42,.8) !important;
+  border-bottom: 2px solid rgba(255,0,0,.8) !important;
   color: #fff !important;
   box-shadow: none !important;
 }
 #root .tc-navbar .desktop-nav-actions > .tc-nav-home,
 #root .tc-navbar .mobile-nav-home {
-  background: linear-gradient(135deg, #c51c37, #8f1026) !important;
-  border: 1px solid #e66a7e !important;
+  background: linear-gradient(135deg, #ff0000, #ff0000) !important;
+  border: 1px solid #ff0000 !important;
   color: #fff !important;
-  box-shadow: 0 4px 12px rgba(181,18,42,.22) !important;
+  box-shadow: 0 4px 12px rgba(255,0,0,.22) !important;
 }
 #root .tc-navbar .desktop-nav-actions > button:hover,
 #root .tc-navbar .mobile-nav-quick-btn:hover {
@@ -6933,7 +6933,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 #root .tc-navbar > div[style*="position: absolute"] {
   background: #171c27 !important;
   border: 1px solid rgba(255,255,255,.16) !important;
-  border-top: 2px solid #b5122a !important;
+  border-top: 2px solid #ff0000 !important;
   border-radius: 12px !important;
 }
 @media (max-width: 640px) {
@@ -6961,10 +6961,10 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   overflow: hidden;
   color: #f8fafc;
   background:
-    radial-gradient(ellipse at 92% 0%, rgba(181,18,42,.22), transparent 42%),
+    radial-gradient(ellipse at 92% 0%, rgba(255,0,0,.22), transparent 42%),
     linear-gradient(125deg, #171c27, #0d1119 72%, #241019);
   border: 1px solid rgba(255,255,255,.12);
-  border-top: 3px solid #b5122a;
+  border-top: 3px solid #ff0000;
   border-radius: 14px;
   box-shadow: 0 12px 28px rgba(0,0,0,.22);
   font-family: "Outfit", sans-serif;
@@ -7055,7 +7055,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   overflow: hidden;
   padding: clamp(18px, 5vw, 42px);
   background:
-    radial-gradient(ellipse at 50% 38%, rgba(181,18,42,.24) 0%, rgba(181,18,42,.07) 34%, transparent 66%),
+    radial-gradient(ellipse at 50% 38%, rgba(255,0,0,.24) 0%, rgba(255,0,0,.07) 34%, transparent 66%),
     radial-gradient(ellipse at 50% 100%, rgba(67,83,111,.19), transparent 55%),
     linear-gradient(145deg, #080b12 0%, #111824 48%, #090b11 100%) !important;
 }
@@ -7083,7 +7083,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   transform: translate(-50%,-50%);
   border-radius: 50%;
   border: 1px solid rgba(255,255,255,.045);
-  box-shadow: 0 0 0 34px rgba(255,255,255,.018), 0 0 0 75px rgba(255,255,255,.012), 0 0 100px rgba(181,18,42,.12);
+  box-shadow: 0 0 0 34px rgba(255,255,255,.018), 0 0 0 75px rgba(255,255,255,.012), 0 0 100px rgba(255,0,0,.12);
   pointer-events: none;
 }
 #root .fefutin-welcome-panel {
@@ -7107,7 +7107,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   border-radius: 50%;
   object-fit: contain;
   background: #fff;
-  box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 0 0 9px rgba(181,18,42,.13), 0 0 55px rgba(181,18,42,.3);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 0 0 9px rgba(255,0,0,.13), 0 0 55px rgba(255,0,0,.3);
   animation: fefutin-crest-arrive 1.05s .12s cubic-bezier(.16,1,.3,1) both;
 }
 #root .fefutin-welcome-kicker {
@@ -7122,7 +7122,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   color: #fff !important;
   font: 400 clamp(4rem, 16vw, 7.4rem)/.88 "Bebas Neue", sans-serif !important;
   letter-spacing: .105em !important;
-  text-shadow: 0 5px 28px rgba(0,0,0,.5), 0 0 32px rgba(181,18,42,.2);
+  text-shadow: 0 5px 28px rgba(0,0,0,.5), 0 0 32px rgba(255,0,0,.2);
   animation: fefutin-title-arrive .85s .42s cubic-bezier(.16,1,.3,1) both;
 }
 #root .fefutin-welcome-panel p {
@@ -7139,11 +7139,11 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   padding: 16px 24px;
   border: 1px solid rgba(255,255,255,.22) !important;
   border-radius: 999px !important;
-  background: linear-gradient(110deg, #c51b38, #8f1027 72%, #6f0d20) !important;
+  background: linear-gradient(110deg, #ff0000, #ff0000 72%, #ff0000) !important;
   color: #fff !important;
   font: 700 .88rem "Outfit", sans-serif !important;
   letter-spacing: .17em !important;
-  box-shadow: 0 10px 28px rgba(181,18,42,.28), inset 0 1px 0 rgba(255,255,255,.18) !important;
+  box-shadow: 0 10px 28px rgba(255,0,0,.28), inset 0 1px 0 rgba(255,255,255,.18) !important;
   transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease, filter .28s ease !important;
   animation: fefutin-button-arrive .7s .76s both;
 }
@@ -7161,13 +7161,13 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 #root .fefutin-welcome-panel button:hover:not(:disabled) {
   transform: translateY(-3px) scale(1.025);
   filter: brightness(1.1);
-  box-shadow: 0 15px 34px rgba(181,18,42,.4), inset 0 1px 0 rgba(255,255,255,.2) !important;
+  box-shadow: 0 15px 34px rgba(255,0,0,.4), inset 0 1px 0 rgba(255,255,255,.2) !important;
 }
 #root .fefutin-welcome-panel button:hover:not(:disabled)::after { left: 125%; }
 #root .fefutin-welcome-panel button:active:not(:disabled) { transform: scale(.975); }
 #root .fefutin-football-rain { z-index: 2; }
 #root .fefutin-football-rain span {
-  filter: drop-shadow(0 5px 12px rgba(0,0,0,.72)) drop-shadow(0 0 8px rgba(181,18,42,.32));
+  filter: drop-shadow(0 5px 12px rgba(0,0,0,.72)) drop-shadow(0 0 8px rgba(255,0,0,.32));
 }
 @keyframes fefutin-welcome-arrive {
   from { opacity: 0; transform: translateY(22px) scale(.975); }
@@ -7201,7 +7201,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   padding: 1.15rem clamp(16px, 4vw, 42px) 1rem !important;
   overflow: visible;
   border: 0 !important;
-  border-top: 1px solid rgba(181,18,42,.85) !important;
+  border-top: 1px solid rgba(255,0,0,.85) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   background: linear-gradient(180deg, rgba(23,28,39,.98), rgba(13,17,25,.98)) !important;
@@ -7213,7 +7213,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   left: 0;
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #b5122a 15%, #e45b70 50%, #b5122a 85%, transparent);
+  background: linear-gradient(90deg, transparent, #ff0000 15%, #ff0000 50%, #ff0000 85%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
   #root .fefutin-welcome-panel,
@@ -7250,7 +7250,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   z-index: 1;
   filter:
     drop-shadow(0 7px 12px rgba(0,0,0,.85))
-    drop-shadow(0 0 10px rgba(181,18,42,.42));
+    drop-shadow(0 0 10px rgba(255,0,0,.42));
 }
 @media (prefers-reduced-motion: reduce) {
   #root .fefutin-football-rain span {
@@ -7273,7 +7273,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   max-width: 920px !important;
   padding: clamp(.85rem, 3vw, 1.35rem) !important;
   background: linear-gradient(155deg, #171c27 0%, #0d1017 72%, #180b10 100%) !important;
-  border: 1px solid rgba(181,18,42,.72) !important;
+  border: 1px solid rgba(255,0,0,.72) !important;
   border-radius: 18px !important;
   box-shadow: 0 18px 42px rgba(0,0,0,.28);
 }
@@ -7283,9 +7283,9 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 .tc-fefutin-screen-hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(115deg, #202938 0%, #121722 62%, #3a101b 100%) !important;
-  border: 1px solid rgba(181,18,42,.8) !important;
-  border-left: 4px solid #b5122a !important;
+  background: linear-gradient(115deg, #202938 0%, #121722 62%, #ff0000 100%) !important;
+  border: 1px solid rgba(255,0,0,.8) !important;
+  border-left: 4px solid #ff0000 !important;
   border-radius: 14px !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 10px 25px rgba(0,0,0,.2);
 }
@@ -7313,7 +7313,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   padding: 1rem !important;
   background: linear-gradient(145deg, #222b3a 0%, #151a24 68%, #241018 100%) !important;
   border: 1px solid rgba(255,255,255,.18) !important;
-  border-left: 4px solid #b5122a !important;
+  border-left: 4px solid #ff0000 !important;
   border-radius: 13px !important;
   box-shadow: 0 8px 20px rgba(0,0,0,.22);
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
@@ -7322,8 +7322,8 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 .tc-fefutin-tournament-card:hover,
 .tc-fefutin-turn-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(243,160,173,.75) !important;
-  box-shadow: 0 12px 26px rgba(0,0,0,.3), 0 0 0 1px rgba(181,18,42,.2);
+  border-color: rgba(255,0,0,.75) !important;
+  box-shadow: 0 12px 26px rgba(0,0,0,.3), 0 0 0 1px rgba(255,0,0,.2);
 }
 .tc-fefutin-tournament-card h2,
 .tc-fefutin-turn-card strong {
@@ -7338,9 +7338,9 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 }
 .tc-fefutin-create-turn {
   min-height: 48px;
-  border: 1px dashed rgba(243,160,173,.75) !important;
+  border: 1px dashed rgba(255,0,0,.75) !important;
   border-radius: 11px !important;
-  background: rgba(181,18,42,.1) !important;
+  background: rgba(255,0,0,.1) !important;
   color: #ffdce2 !important;
   letter-spacing: .045em;
 }
@@ -7351,7 +7351,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 }
 .tc-fefutin-competition-tabs {
   scrollbar-width: thin;
-  scrollbar-color: #b5122a #171c27;
+  scrollbar-color: #ff0000 #171c27;
   padding: .75rem .1rem !important;
   border-bottom: 1px solid rgba(255,255,255,.12);
 }
@@ -7424,7 +7424,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   max-width: 100%;
   border-radius: 9px;
   scrollbar-width: thin;
-  scrollbar-color: #b5122a #171c27;
+  scrollbar-color: #ff0000 #171c27;
 }
 .tc-fefutin-general-table table,
 .fefutin-standings table {
@@ -7438,7 +7438,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   top: 0;
   z-index: 2;
   padding: .65rem .45rem !important;
-  background: #b5122a;
+  background: #ff0000;
   color: #fff;
   font-size: .7rem;
   letter-spacing: .035em;
@@ -7466,9 +7466,9 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 .tc-fefutin-table-actions button {
   min-height: 38px;
   padding: .45rem .65rem;
-  border: 1px solid rgba(243,160,173,.55);
+  border: 1px solid rgba(255,0,0,.55);
   border-radius: 8px;
-  background: rgba(181,18,42,.12);
+  background: rgba(255,0,0,.12);
   color: #ffc4ce;
   font-size: .66rem;
   font-weight: 900;
@@ -7489,7 +7489,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 .tc-fefutin-match-card {
   min-width: 0;
   border: 1px solid rgba(255,255,255,.12) !important;
-  border-left: 3px solid #b5122a !important;
+  border-left: 3px solid #ff0000 !important;
   border-radius: 11px !important;
   background: linear-gradient(110deg, #202938, #141923 55%, #20131a) !important;
   box-shadow: 0 5px 14px rgba(0,0,0,.18);
@@ -7507,10 +7507,10 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 }
 .tc-fefutin-team-filter select {
   min-height: 46px;
-  border: 1px solid rgba(243,160,173,.55) !important;
+  border: 1px solid rgba(255,0,0,.55) !important;
 }
 .tc-fefutin-scorers {
-  border-left: 3px solid #b5122a !important;
+  border-left: 3px solid #ff0000 !important;
 }
 @media (max-width: 600px) {
   .tc-fefutin-general-standings,
@@ -7572,19 +7572,19 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 .tc-auth-screen {
   min-height: min(82vh, 860px) !important;
   padding: clamp(1rem, 3vw, 2.5rem) !important;
-  background: radial-gradient(ellipse at 18% 20%, rgba(181,18,42,.18), transparent 42%), radial-gradient(ellipse at 88% 82%, rgba(181,18,42,.10), transparent 38%), #0b0e14 !important;
+  background: radial-gradient(ellipse at 18% 20%, rgba(255,0,0,.18), transparent 42%), radial-gradient(ellipse at 88% 82%, rgba(255,0,0,.10), transparent 38%), #0b0e14 !important;
 }
-.tc-auth-screen::before,.tc-auth-screen::after { border-color: rgba(181,18,42,.12) !important; }
+.tc-auth-screen::before,.tc-auth-screen::after { border-color: rgba(255,0,0,.12) !important; }
 .tc-auth-card.tc-auth-layout {
   display:grid !important;grid-template-columns:minmax(260px,.88fr) minmax(0,1.12fr);
   align-items:stretch;gap:0 !important;width:min(100%,940px) !important;max-width:940px !important;
   padding:0 !important;border:1px solid rgba(255,255,255,.12) !important;border-radius:24px !important;
-  background:#171c27 !important;box-shadow:0 28px 85px rgba(0,0,0,.55),0 0 45px rgba(181,18,42,.12) !important;overflow:hidden;
+  background:#171c27 !important;box-shadow:0 28px 85px rgba(0,0,0,.55),0 0 45px rgba(255,0,0,.12) !important;overflow:hidden;
 }
 .tc-auth-layout::before { display:none; }
 .tc-auth-brand-panel {
   display:flex;align-items:center;justify-content:center;min-width:0;padding:clamp(1.5rem,4vw,3rem);
-  background:linear-gradient(150deg,rgba(181,18,42,.96),rgba(94,10,28,.98) 72%),#8f1026;
+  background:linear-gradient(150deg,rgba(255,0,0,.96),rgba(255,0,0,.98) 72%),#ff0000;
   position:relative;overflow:hidden;
 }
 .tc-auth-brand-panel::before {
@@ -7613,8 +7613,8 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   border:1px solid transparent !important;font-weight:800;transition:background .18s ease,color .18s ease;
 }
 .tc-auth-tabs button.cr-btn-gold {
-  color:#fff !important;background:#b5122a !important;border:1px solid #d42b45 !important;
-  box-shadow:0 5px 14px rgba(181,18,42,.24) !important;
+  color:#fff !important;background:#ff0000 !important;border:1px solid #ff0000 !important;
+  box-shadow:0 5px 14px rgba(255,0,0,.24) !important;
 }
 .tc-auth-form { gap:1.1rem !important; }
 .tc-auth-form label { color:#e8ebf0 !important; }
@@ -7622,14 +7622,14 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   min-height:50px;padding:.75rem .9rem !important;color:#fff !important;background:#0e131c !important;
   border:1px solid #3b4555 !important;border-radius:10px !important;
 }
-.tc-auth-form .cr-input:focus { border-color:#d32a43 !important;box-shadow:0 0 0 3px rgba(181,18,42,.17) !important; }
-.tc-auth-field-icon { color:#fff;background:rgba(181,18,42,.2);border-color:rgba(211,42,67,.55);box-shadow:none; }
+.tc-auth-form .cr-input:focus { border-color:#ff0000 !important;box-shadow:0 0 0 3px rgba(255,0,0,.17) !important; }
+.tc-auth-field-icon { color:#fff;background:rgba(255,0,0,.2);border-color:rgba(255,0,0,.55);box-shadow:none; }
 .tc-auth-submit {
-  min-height:52px;border:0 !important;border-radius:10px !important;color:#fff !important;background:#b5122a !important;
-  box-shadow:0 7px 18px rgba(181,18,42,.25) !important;font-weight:900;letter-spacing:.04em;
+  min-height:52px;border:0 !important;border-radius:10px !important;color:#fff !important;background:#ff0000 !important;
+  box-shadow:0 7px 18px rgba(255,0,0,.25) !important;font-weight:900;letter-spacing:.04em;
 }
-.tc-auth-submit:hover { transform:translateY(-1px);filter:brightness(1.1);box-shadow:0 9px 22px rgba(181,18,42,.32) !important; }
-.tc-auth-form button[aria-label="Mostrar contraseña"],.tc-auth-form button[aria-label="Ocultar contraseña"] { color:#ff8293 !important; }
+.tc-auth-submit:hover { transform:translateY(-1px);filter:brightness(1.1);box-shadow:0 9px 22px rgba(255,0,0,.32) !important; }
+.tc-auth-form button[aria-label="Mostrar contraseña"],.tc-auth-form button[aria-label="Ocultar contraseña"] { color:#ff0000 !important; }
 .tc-auth-form > div:last-child button { color:#c0c6d0 !important; }
 @media (max-width:680px) {
   .tc-auth-screen { min-height:0 !important;padding:1rem .25rem !important; }
@@ -7662,7 +7662,7 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 .tc-auth-tabs button:hover {
   transform:translateY(-2px);
   color:#fff !important;
-  background:rgba(181,18,42,.18) !important;
+  background:rgba(255,0,0,.18) !important;
 }
 .tc-auth-tabs button.cr-btn-gold {
   position:relative;
@@ -7685,8 +7685,8 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   transform:translateY(0) scale(.98);
 }
 @keyframes tc-auth-tab-focus {
-  0%,100% { box-shadow:0 5px 14px rgba(181,18,42,.2) !important; }
-  50% { box-shadow:0 6px 20px rgba(181,18,42,.38) !important; }
+  0%,100% { box-shadow:0 5px 14px rgba(255,0,0,.2) !important; }
+  50% { box-shadow:0 6px 20px rgba(255,0,0,.38) !important; }
 }
 @keyframes tc-auth-tab-shine {
   0%,55% { left:-45%;opacity:0; }
@@ -7728,11 +7728,11 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 .tc-home-screen .tc-home-management-card {
   background:
     radial-gradient(ellipse at 88% 8%, rgba(255,255,255,.20), transparent 34%),
-    linear-gradient(132deg, #ff3030 0%, #ff0000 48%, #b90000 100%) !important;
+    linear-gradient(132deg, #ff0000 0%, #ff0000 48%, #ff0000 100%) !important;
   border-color: rgba(255,255,255,.48) !important;
-  box-shadow: 0 9px 22px rgba(120,0,0,.28), inset 0 1px 0 rgba(255,255,255,.25) !important;
+  box-shadow: 0 9px 22px rgba(255,0,0,.28), inset 0 1px 0 rgba(255,255,255,.25) !important;
 }
 .tc-home-screen .tc-home-management-card:hover {
   border-color: rgba(255,255,255,.9) !important;
-  box-shadow: 0 14px 26px rgba(120,0,0,.34), 0 0 18px rgba(255,0,0,.24) !important;
+  box-shadow: 0 14px 26px rgba(255,0,0,.34), 0 0 18px rgba(255,0,0,.24) !important;
 }

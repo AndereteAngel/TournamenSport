@@ -42,9 +42,9 @@ export function FefutinTopScorers({ tournament, onBack }) {
 
   return (
     <section style={{ width: "100%", maxWidth: "900px", margin: "0 auto", padding: "1rem", boxSizing: "border-box", color: "#fff" }}>
-      <div style={{ background: "#080808", border: "1px solid #b5122a", borderRadius: "12px", padding: "1rem", boxSizing: "border-box" }}>
-        <div style={{ borderBottom: "1px solid rgba(181,18,42,.75)", paddingBottom: ".8rem", marginBottom: ".8rem" }}>
-          <div style={{ color: "#b5122a", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".12em" }}>FEFUTIN · ESTADÍSTICAS</div>
+      <div style={{ background: "#080808", border: "1px solid #ff0000", borderRadius: "12px", padding: "1rem", boxSizing: "border-box" }}>
+        <div style={{ borderBottom: "1px solid rgba(255,0,0,.75)", paddingBottom: ".8rem", marginBottom: ".8rem" }}>
+          <div style={{ color: "#ff0000", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".12em" }}>FEFUTIN · ESTADÍSTICAS</div>
           <h2 style={{ margin: ".35rem 0", color: "#fff", fontSize: "1.25rem" }}>TABLA DE GOLEADORES</h2>
           <p style={{ margin: 0, color: "#d1d5db", fontSize: ".9rem" }}>{tournament?.title || "Torneo"}</p>
           <p style={{ margin: ".35rem 0 0", color: "#9ca3af", fontSize: ".78rem" }}>Goles contabilizados únicamente en planillas cerradas y vigentes.</p>
@@ -53,14 +53,14 @@ export function FefutinTopScorers({ tournament, onBack }) {
         {loading ? (
           <p style={{ color: "#d1d5db", textAlign: "center" }}>Cargando goleadores...</p>
         ) : error ? (
-          <p role="alert" style={{ color: "#fca5a5", textAlign: "center" }}>{error}</p>
+          <p role="alert" style={{ color: "#ff0000", textAlign: "center" }}>{error}</p>
         ) : scorers.length === 0 ? (
           <p style={{ color: "#d1d5db", textAlign: "center", padding: "1rem .25rem" }}>Todavía no hay goles registrados en planillas cerradas de este torneo.</p>
         ) : (
           <div style={{ display: "grid", gap: "1.1rem" }}>
             {scorersByCategory.map(([category, categoryScorers]) => (
               <section key={category} style={{ minWidth: 0 }}>
-                <h3 style={{ margin: "0 0 .55rem", padding: ".65rem .75rem", color: "#fff", background: "#b5122a", borderRadius: "7px", fontSize: ".95rem", fontWeight: 900, letterSpacing: ".04em" }}>
+                <h3 style={{ margin: "0 0 .55rem", padding: ".65rem .75rem", color: "#fff", background: "#ff0000", borderRadius: "7px", fontSize: ".95rem", fontWeight: 900, letterSpacing: ".04em" }}>
                   {category.toUpperCase()}
                 </h3>
                 <div style={{ display: "grid", gap: ".45rem" }}>
@@ -68,7 +68,7 @@ export function FefutinTopScorers({ tournament, onBack }) {
                     <span>#</span><span>JUGADOR · CLUB</span><span style={{ textAlign: "center" }}>GOLES</span>
                   </div>
                   {categoryScorers.map((item, index) => (
-                    <div key={item.player_id + "-" + (item.club || "")} style={{ display: "grid", gridTemplateColumns: "34px minmax(0,1fr) 58px", alignItems: "center", gap: ".55rem", padding: ".7rem .6rem", background: "#171c27", border: "1px solid rgba(181,18,42,.55)", borderRadius: "8px" }}>
+                    <div key={item.player_id + "-" + (item.club || "")} style={{ display: "grid", gridTemplateColumns: "34px minmax(0,1fr) 58px", alignItems: "center", gap: ".55rem", padding: ".7rem .6rem", background: "#171c27", border: "1px solid rgba(255,0,0,.55)", borderRadius: "8px" }}>
                       <strong style={{ color: "#fff", textAlign: "center" }}>{index + 1}</strong>
                       <div style={{ minWidth: 0 }}>
                         <strong style={{ display: "block", color: "#fff", fontSize: ".9rem", overflowWrap: "anywhere" }}>{item.jugador || "Jugador"}</strong>

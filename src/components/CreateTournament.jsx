@@ -421,7 +421,7 @@ export function CreateTournament({
         </div>
 
         {/* RAMAS Y CATEGORÍAS HABILITADAS */}
-        <div style={{ padding: "0.9rem", border: "1px solid rgba(181,18,42,0.55)", borderRadius: "10px", background: "rgba(181,18,42,0.08)" }}>
+        <div style={{ padding: "0.9rem", border: "1px solid rgba(255,0,0,0.55)", borderRadius: "10px", background: "rgba(255,0,0,0.08)" }}>
           <label className="sports-label">Ramas y categorías del torneo</label>
           <p className="sports-help">Seleccioná las ramas y categorías. Se creará un torneo por rama; cada turno tendrá sus propias inscripciones, jornadas y partidos.</p>
           <div style={{ display: "grid", gap: "0.65rem", marginTop: "0.75rem" }}>
@@ -476,7 +476,7 @@ export function CreateTournament({
           ) : (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: ".55rem" }}>
               {["Semanal", "Fin de semana"].map((turno) => (
-                <label key={turno} style={{ display: "flex", alignItems: "center", gap: ".5rem", padding: ".7rem", border: "1px solid #555", borderRadius: "8px", color: "#fff", background: (formData.turnos || []).includes(turno) ? "rgba(181,18,42,.18)" : "#111", cursor: "pointer" }}>
+                <label key={turno} style={{ display: "flex", alignItems: "center", gap: ".5rem", padding: ".7rem", border: "1px solid #555", borderRadius: "8px", color: "#fff", background: (formData.turnos || []).includes(turno) ? "rgba(255,0,0,.18)" : "#111", cursor: "pointer" }}>
                   <input type="checkbox" checked={(formData.turnos || []).includes(turno)} onChange={(e) => toggleTurn(turno, e.target.checked)} />
                   <strong>{turno}</strong>
                 </label>
@@ -597,7 +597,7 @@ export function CreateTournament({
         )}
 
         {!isEditing ? (
-          <div style={{ padding: "0.9rem", border: "1px solid rgba(181,18,42,0.55)", borderRadius: "10px", background: "rgba(181,18,42,0.08)" }}>
+          <div style={{ padding: "0.9rem", border: "1px solid rgba(255,0,0,0.55)", borderRadius: "10px", background: "rgba(255,0,0,0.08)" }}>
             <label className="sports-label">Cupo máximo total del torneo</label>
             <input
               type="number"
@@ -628,7 +628,7 @@ export function CreateTournament({
           <button type="button" onClick={loadTeamsCatalog} disabled={loadingTeamsCatalog} style={{ width: "100%", padding: "0.65rem", borderRadius: "8px", background: "#1b5fa8", border: "1px solid #60a5fa", color: "#fff", cursor: loadingTeamsCatalog ? "wait" : "pointer", fontWeight: "bold" }}>
             {loadingTeamsCatalog ? "Cargando equipos..." : teamsCatalog.length ? "↻ Actualizar catálogo" : "🔎 Cargar equipos disponibles"}
           </button>
-          {teamCatalogError && <p role="alert" style={{ color: "#fca5a5", fontSize: "0.75rem", lineHeight: 1.4 }}>{teamCatalogError}</p>}
+          {teamCatalogError && <p role="alert" style={{ color: "#ff0000", fontSize: "0.75rem", lineHeight: 1.4 }}>{teamCatalogError}</p>}
           {teamsCatalog.length > 0 && (
             <>
               <input type="search" value={teamSearch} onChange={(e) => setTeamSearch(e.target.value)} placeholder="Buscar equipo..." aria-label="Filtrar equipos disponibles" className="cr-input" style={{ marginTop: "0.65rem" }} />

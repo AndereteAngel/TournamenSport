@@ -8,7 +8,7 @@ const statusLabel = {
 
 const statusColor = {
   habilitado: "#86efac",
-  no_habilitado: "#fca5a5",
+  no_habilitado: "#ff0000",
 };
 
 // La organización trabaja con dos estados operativos. Todo jugador que
@@ -100,7 +100,7 @@ export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId =
   const photoUrl = selectedPlayer?.photo_path
     ? supabase.storage.from("fefutin-player-photos").getPublicUrl(selectedPlayer.photo_path).data.publicUrl
     : "";
-  const samplePhotoUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420"><rect width="320" height="420" fill="#242424"/><circle cx="160" cy="132" r="72" fill="#555"/><path d="M38 390c8-91 55-139 122-139s114 48 122 139" fill="#555"/><circle cx="160" cy="132" r="72" fill="none" stroke="#b5122a" stroke-width="8"/><text x="160" y="400" fill="#ddd" font-family="Arial,sans-serif" font-size="18" text-anchor="middle">FOTO DE MUESTRA</text></svg>');
+  const samplePhotoUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420"><rect width="320" height="420" fill="#242424"/><circle cx="160" cy="132" r="72" fill="#555"/><path d="M38 390c8-91 55-139 122-139s114 48 122 139" fill="#555"/><circle cx="160" cy="132" r="72" fill="none" stroke="#ff0000" stroke-width="8"/><text x="160" y="400" fill="#ddd" font-family="Arial,sans-serif" font-size="18" text-anchor="middle">FOTO DE MUESTRA</text></svg>');
   const logoUrl = selectedPlayer?.logo_path
     ? supabase.storage.from("fefutin-clubs").getPublicUrl(selectedPlayer.logo_path).data.publicUrl
     : "";
@@ -157,10 +157,10 @@ export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId =
 
   return (
     <div className="tc-form-screen" style={{ width: "100%", maxWidth: "100%", padding: embedded ? 0 : "1rem", minHeight: "70vh", boxSizing: "border-box" }}>
-      <section className={embedded ? "" : "cr-card"} style={{ width: "100%", maxWidth: "100%", margin: "auto", padding: embedded ? 0 : "clamp(1rem, 3vw, 2rem)", boxSizing: "border-box", background: embedded ? "transparent" : "#090909", color: "#fff", border: embedded ? 0 : "1px solid #b5122a" }}>
+      <section className={embedded ? "" : "cr-card"} style={{ width: "100%", maxWidth: "100%", margin: "auto", padding: embedded ? 0 : "clamp(1rem, 3vw, 2rem)", boxSizing: "border-box", background: embedded ? "transparent" : "#090909", color: "#fff", border: embedded ? 0 : "1px solid #ff0000" }}>
         {!embedded && <button type="button" className="tc-form-back" onClick={onBack}>← Volver</button>}
         <header style={{ textAlign: "center", margin: "1.2rem 0" }}>
-          <p style={{ color: "#b5122a", fontWeight: 900, letterSpacing: ".15em", margin: 0 }}>FEFUTIN · IDENTIFICACIÓN OFICIAL</p>
+          <p style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".15em", margin: 0 }}>FEFUTIN · IDENTIFICACIÓN OFICIAL</p>
           <h2 className="cr-title" style={{ margin: ".35rem 0" }}>{embedded ? "JUGADORES REGISTRADOS" : "CARNET DE JUGADOR"}</h2>
         </header>
 
@@ -184,7 +184,7 @@ export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId =
               <option value="no_habilitado">No habilitado</option>
             </select>
           </label>
-          <button type="button" onClick={() => { setSearch(""); setCategoryFilter("todas"); setStatusFilter("todos"); }} style={{ alignSelf: "end", border: "1px solid #b5122a", borderRadius: "8px", padding: ".7rem .9rem", background: "#171c27", color: "#fff", fontWeight: 800, cursor: "pointer" }}>Limpiar filtros</button>
+          <button type="button" onClick={() => { setSearch(""); setCategoryFilter("todas"); setStatusFilter("todos"); }} style={{ alignSelf: "end", border: "1px solid #ff0000", borderRadius: "8px", padding: ".7rem .9rem", background: "#171c27", color: "#fff", fontWeight: 800, cursor: "pointer" }}>Limpiar filtros</button>
         </div>
 
         {!embedded && filteredPlayers.length > 0 && (
@@ -203,12 +203,12 @@ export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId =
         {loading ? (
           <p style={{ color: "#ddd", textAlign: "center" }}>{embedded ? "Cargando jugadores..." : "Cargando carnets..."}</p>
         ) : error ? (
-          <p role="alert" style={{ color: "#fca5a5" }}>{error}</p>
+          <p role="alert" style={{ color: "#ff0000" }}>{error}</p>
         ) : embedded ? (
           <>
             <div style={{ overflowX: "auto", border: "1px solid #444", borderRadius: "9px", marginTop: ".5rem" }}>
               <table style={{ width: "100%", minWidth: "620px", borderCollapse: "collapse", background: "#101010", color: "#fff", textAlign: "left" }}>
-                <thead><tr style={{ background: "#b5122a" }}>
+                <thead><tr style={{ background: "#ff0000" }}>
                   {["N.º", "FOTO", "JUGADOR", "DNI", "CATEGORÍA", "CARNET", "ESTADO"].map((heading) => <th key={heading} style={{ padding: ".65rem .5rem", fontSize: ".68rem", whiteSpace: "nowrap" }}>{heading}</th>)}
                 </tr></thead>
                 <tbody>
@@ -217,7 +217,7 @@ export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId =
                     const playerStatusColor = statusColor[playerStatus];
                     return (
                       <tr key={player.id || player.carnet_number || index} style={{ borderTop: "1px solid #333" }}>
-                        <td style={{ padding: ".55rem", color: "#fca5a5", fontWeight: 900 }}>{index + 1}</td>
+                        <td style={{ padding: ".55rem", color: "#ff0000", fontWeight: 900 }}>{index + 1}</td>
                         <td style={{ padding: ".4rem" }}><img src={player.photo_path ? supabase.storage.from("fefutin-player-photos").getPublicUrl(player.photo_path).data.publicUrl : samplePhotoUrl} alt="" style={{ width: "42px", height: "48px", borderRadius: "5px", objectFit: "cover", display: "block" }} /></td>
                         <td style={{ padding: ".55rem", minWidth: "125px" }}><strong>{[player.last_name, player.first_name].filter(Boolean).join(", ") || "Sin nombre"}</strong></td>
                         <td style={{ padding: ".55rem", whiteSpace: "nowrap" }}>{player.dni || "—"}</td>
@@ -238,10 +238,10 @@ export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId =
                 <div style={{ width: "min(100%, 820px)", maxHeight: "92vh", overflowY: "auto", padding: "clamp(.6rem,2vw,1rem)", border: "1px solid #555", borderRadius: "14px", background: "#171717", boxShadow: "0 20px 70px rgba(0,0,0,.65)" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem", marginBottom: ".65rem" }}>
                     <strong style={{ color: "#fff", fontSize: ".85rem" }}>CARNET DEL JUGADOR</strong>
-                    <button type="button" onClick={() => setCarnetAlertOpen(false)} style={{ border: "1px solid #b5122a", borderRadius: "8px", background: "#111", color: "#fff", padding: ".5rem .8rem", cursor: "pointer" }}>✕ Cerrar</button>
+                    <button type="button" onClick={() => setCarnetAlertOpen(false)} style={{ border: "1px solid #ff0000", borderRadius: "8px", background: "#111", color: "#fff", padding: ".5rem .8rem", cursor: "pointer" }}>✕ Cerrar</button>
                   </div>
-                  <article className="fefutin-carnet-motion fefutin-carnet-card" style={{ width: "100%", maxWidth: "760px", aspectRatio: "1.586 / 1", minHeight: "250px", boxSizing: "border-box", margin: "0 auto", border: "2px solid #b5122a", borderRadius: "14px", overflow: "hidden", background: "linear-gradient(135deg,#242424 0%,#101010 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)", animation: "fefutinCarnetSway 5.5s ease-in-out infinite", transformOrigin: "50% 85%" }}>
-              <div style={{ boxSizing: "border-box", width: "100%", padding: ".8rem 1rem", background: "#b5122a", display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem" }}>
+                  <article className="fefutin-carnet-motion fefutin-carnet-card" style={{ width: "100%", maxWidth: "760px", aspectRatio: "1.586 / 1", minHeight: "250px", boxSizing: "border-box", margin: "0 auto", border: "2px solid #ff0000", borderRadius: "14px", overflow: "hidden", background: "linear-gradient(135deg,#242424 0%,#101010 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)", animation: "fefutinCarnetSway 5.5s ease-in-out infinite", transformOrigin: "50% 85%" }}>
+              <div style={{ boxSizing: "border-box", width: "100%", padding: ".8rem 1rem", background: "#ff0000", display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem" }}>
                 <div style={{ minWidth: 0 }}>
                   <p style={{ margin: 0, color: "#fff", fontSize: ".78rem", fontWeight: 900, letterSpacing: ".1em" }}>FEFUTIN</p>
                   <p style={{ margin: ".15rem 0 0", color: "#fff", fontSize: ".62rem", fontWeight: 700, letterSpacing: ".06em" }}>FEDERACIÓN DE FÚTBOL INFANTIL</p>
@@ -250,7 +250,7 @@ export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId =
               </div>
 
               <div style={{ boxSizing: "border-box", width: "100%", height: "calc(100% - 108px)", minHeight: 0, padding: "clamp(.45rem,1.5vw,.8rem)", display: "grid", gridTemplateColumns: "clamp(92px,19%,140px) minmax(0,1fr)", gap: "clamp(.5rem,1.5vw,.9rem)", alignItems: "center" }}>
-                <button type="button" onClick={() => setPhotoPreviewOpen(true)} aria-label="Ampliar fotografía del jugador" style={{ width: "100%", aspectRatio: "3/4", minWidth: 0, boxSizing: "border-box", padding: 0, border: "2px solid #b5122a", borderRadius: "10px", overflow: "hidden", background: "#202020", display: "block", cursor: "zoom-in" }}>
+                <button type="button" onClick={() => setPhotoPreviewOpen(true)} aria-label="Ampliar fotografía del jugador" style={{ width: "100%", aspectRatio: "3/4", minWidth: 0, boxSizing: "border-box", padding: 0, border: "2px solid #ff0000", borderRadius: "10px", overflow: "hidden", background: "#202020", display: "block", cursor: "zoom-in" }}>
                   <img src={photoUrl || samplePhotoUrl} alt={photoUrl ? "Fotografía de " + selectedPlayer.first_name + " " + selectedPlayer.last_name : "Fotografía de muestra"} style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
                 </button>
                 <div style={{ minWidth: 0, overflowWrap: "anywhere", wordBreak: "break-word" }}>
@@ -284,7 +284,7 @@ export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId =
                 </div>
               </div>
 
-              <div style={{ boxSizing: "border-box", width: "100%", padding: ".6rem 1rem", borderTop: "1px solid #b5122a", background: "#090909", display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem" }}>
+              <div style={{ boxSizing: "border-box", width: "100%", padding: ".6rem 1rem", borderTop: "1px solid #ff0000", background: "#090909", display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem" }}>
                 <span style={{ color: "#ddd", fontSize: ".62rem", fontWeight: 800, letterSpacing: ".08em" }}>JUGADOR FEFUTIN</span>
                 <span style={{ color: "#e7a0aa", fontSize: ".6rem", fontWeight: 800 }}>CARNET DIGITAL · FEFUTIN</span>
               </div>
@@ -395,8 +395,8 @@ export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId =
           </p>
         ) : (
           <>
-            <article className="fefutin-carnet-motion fefutin-carnet-card" style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", margin: "0 auto", border: "2px solid #b5122a", borderRadius: "18px", overflow: "hidden", background: "linear-gradient(135deg,#242424 0%,#101010 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)", animation: "fefutinCarnetSway 5.5s ease-in-out infinite", transformOrigin: "50% 85%" }}>
-              <div style={{ boxSizing: "border-box", width: "100%", padding: ".8rem 1rem", background: "#b5122a", display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem" }}>
+            <article className="fefutin-carnet-motion fefutin-carnet-card" style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", margin: "0 auto", border: "2px solid #ff0000", borderRadius: "18px", overflow: "hidden", background: "linear-gradient(135deg,#242424 0%,#101010 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)", animation: "fefutinCarnetSway 5.5s ease-in-out infinite", transformOrigin: "50% 85%" }}>
+              <div style={{ boxSizing: "border-box", width: "100%", padding: ".8rem 1rem", background: "#ff0000", display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem" }}>
                 <div style={{ minWidth: 0 }}>
                   <p style={{ margin: 0, color: "#fff", fontSize: ".78rem", fontWeight: 900, letterSpacing: ".1em" }}>FEFUTIN</p>
                   <p style={{ margin: ".15rem 0 0", color: "#fff", fontSize: ".62rem", fontWeight: 700, letterSpacing: ".06em" }}>FEDERACIÓN DE FÚTBOL INFANTIL</p>
@@ -405,7 +405,7 @@ export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId =
               </div>
 
               <div style={{ boxSizing: "border-box", width: "100%", padding: "clamp(.75rem,3vw,1.15rem)", display: "grid", gridTemplateColumns: "clamp(110px,22%,190px) minmax(0,1fr)", gap: "clamp(.75rem,2.5vw,1.25rem)", alignItems: "center" }}>
-                <button type="button" onClick={() => setPhotoPreviewOpen(true)} aria-label="Ampliar fotografía del jugador" style={{ width: "100%", aspectRatio: "3/4", minWidth: 0, boxSizing: "border-box", padding: 0, border: "2px solid #b5122a", borderRadius: "10px", overflow: "hidden", background: "#202020", display: "block", cursor: "zoom-in" }}>
+                <button type="button" onClick={() => setPhotoPreviewOpen(true)} aria-label="Ampliar fotografía del jugador" style={{ width: "100%", aspectRatio: "3/4", minWidth: 0, boxSizing: "border-box", padding: 0, border: "2px solid #ff0000", borderRadius: "10px", overflow: "hidden", background: "#202020", display: "block", cursor: "zoom-in" }}>
                   <img src={photoUrl || samplePhotoUrl} alt={photoUrl ? "Fotografía de " + selectedPlayer.first_name + " " + selectedPlayer.last_name : "Fotografía de muestra"} style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
                 </button>
                 <div style={{ minWidth: 0, overflowWrap: "anywhere", wordBreak: "break-word" }}>
@@ -439,7 +439,7 @@ export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId =
                 </div>
               </div>
 
-              <div style={{ boxSizing: "border-box", width: "100%", padding: ".6rem 1rem", borderTop: "1px solid #b5122a", background: "#090909", display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem" }}>
+              <div style={{ boxSizing: "border-box", width: "100%", padding: ".6rem 1rem", borderTop: "1px solid #ff0000", background: "#090909", display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem" }}>
                 <span style={{ color: "#ddd", fontSize: ".62rem", fontWeight: 800, letterSpacing: ".08em" }}>JUGADOR FEFUTIN</span>
                 <span style={{ color: "#e7a0aa", fontSize: ".6rem", fontWeight: 800 }}>CARNET DIGITAL · FEFUTIN</span>
               </div>
@@ -461,23 +461,23 @@ export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId =
 
         {photoPreviewOpen && selectedPlayer && (
           <div role="dialog" aria-modal="true" aria-label="Fotografía ampliada del jugador" onClick={(event) => { if (event.target === event.currentTarget) setPhotoPreviewOpen(false); }} style={{ position: "fixed", inset: 0, zIndex: 11000, display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem", background: "rgba(0,0,0,.94)" }}>
-            <button type="button" onClick={() => setPhotoPreviewOpen(false)} style={{ position: "absolute", top: "1rem", right: "1rem", zIndex: 1, border: "1px solid #b5122a", borderRadius: "9px", padding: ".65rem .9rem", color: "#fff", background: "#171717", cursor: "pointer" }}>✕ Cerrar</button>
-            <img src={photoUrl || samplePhotoUrl} alt={photoUrl ? "Fotografía ampliada de " + selectedPlayer.first_name + " " + selectedPlayer.last_name : "Fotografía de muestra"} style={{ display: "block", maxWidth: "min(94vw, 720px)", maxHeight: "84vh", objectFit: "contain", border: "2px solid #b5122a", borderRadius: "12px", boxShadow: "0 16px 60px rgba(0,0,0,.7)" }} />
+            <button type="button" onClick={() => setPhotoPreviewOpen(false)} style={{ position: "absolute", top: "1rem", right: "1rem", zIndex: 1, border: "1px solid #ff0000", borderRadius: "9px", padding: ".65rem .9rem", color: "#fff", background: "#171717", cursor: "pointer" }}>✕ Cerrar</button>
+            <img src={photoUrl || samplePhotoUrl} alt={photoUrl ? "Fotografía ampliada de " + selectedPlayer.first_name + " " + selectedPlayer.last_name : "Fotografía de muestra"} style={{ display: "block", maxWidth: "min(94vw, 720px)", maxHeight: "84vh", objectFit: "contain", border: "2px solid #ff0000", borderRadius: "12px", boxShadow: "0 16px 60px rgba(0,0,0,.7)" }} />
           </div>
         )}
 
         {dniPreviewOpen && (
           <div role="dialog" aria-modal="true" aria-label="Documentos del DNI" onClick={(event) => { if (event.target === event.currentTarget) setDniPreviewOpen(false); }} style={{ position: "fixed", inset: 0, zIndex: 11001, display: "flex", alignItems: "center", justifyContent: "center", padding: ".75rem", background: "rgba(0,0,0,.94)" }}>
-            <div style={{ width: "min(100%, 960px)", maxHeight: "94vh", overflowY: "auto", padding: "1rem", border: "1px solid #b5122a", borderRadius: "14px", background: "#171717", color: "#fff" }}>
+            <div style={{ width: "min(100%, 960px)", maxHeight: "94vh", overflowY: "auto", padding: "1rem", border: "1px solid #ff0000", borderRadius: "14px", background: "#171717", color: "#fff" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".7rem", marginBottom: "1rem" }}>
                 <div>
                   <strong style={{ display: "block" }}>DOCUMENTO DE IDENTIDAD</strong>
                   <span style={{ color: "#aaa", fontSize: ".8rem" }}>{selectedPlayer ? [selectedPlayer.first_name, selectedPlayer.last_name].filter(Boolean).join(" ") : ""}</span>
                 </div>
-                <button type="button" onClick={() => setDniPreviewOpen(false)} style={{ border: "1px solid #b5122a", borderRadius: "8px", background: "#101010", color: "#fff", padding: ".55rem .8rem", cursor: "pointer" }}>✕ Cerrar</button>
+                <button type="button" onClick={() => setDniPreviewOpen(false)} style={{ border: "1px solid #ff0000", borderRadius: "8px", background: "#101010", color: "#fff", padding: ".55rem .8rem", cursor: "pointer" }}>✕ Cerrar</button>
               </div>
               {dniLoading && <p style={{ textAlign: "center", color: "#ddd" }}>Cargando documentos...</p>}
-              {dniError && <p role="alert" style={{ color: "#fca5a5" }}>{dniError}</p>}
+              {dniError && <p role="alert" style={{ color: "#ff0000" }}>{dniError}</p>}
               {dniDocuments && (
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: "1rem" }}>
                   {[

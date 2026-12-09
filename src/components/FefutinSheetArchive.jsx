@@ -318,7 +318,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
 
   return (
     <main className="tc-form-screen" style={{ width: "100%", maxWidth: "100%", minWidth: 0, minHeight: "70vh", padding: "0", color: "#fff", boxSizing: "border-box" }}>
-      <section style={{ width: "100%", maxWidth: "100%", minWidth: 0, margin: 0, padding: "clamp(.85rem, 2vw, 1.25rem)", background: "#101010", border: "1px solid #b5122a", borderRadius: "14px", boxSizing: "border-box" }}>
+      <section style={{ width: "100%", maxWidth: "100%", minWidth: 0, margin: 0, padding: "clamp(.85rem, 2vw, 1.25rem)", background: "#101010", border: "1px solid #ff0000", borderRadius: "14px", boxSizing: "border-box" }}>
         <button type="button" className="tc-form-back" onClick={onBack}>← Volver</button>
         <h2 style={{ color: "#fff", margin: "1rem 0 .35rem", letterSpacing: ".06em" }}>
           {mode === "upload" ? "FOTO DE PLANILLA GENERAL" : "ARCHIVO DE PLANILLAS"}
@@ -350,12 +350,12 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
               <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={(event) => setPhotoFile(event.target.files?.[0] || null)} style={{ padding: ".65rem", borderRadius: "8px", background: "#171c27", color: "#fff", border: "1px solid #555" }} />
               <small style={{ color: "#aaa" }}>JPG, PNG o WEBP · Máximo 12 MB.</small>
             </label>
-            {error && <p role="alert" style={{ color: "#fca5a5", margin: 0 }}>{error}</p>}
+            {error && <p role="alert" style={{ color: "#ff0000", margin: 0 }}>{error}</p>}
             {notice && <p role="status" style={{ color: "#86efac", margin: 0 }}>{notice}</p>}
-            <button type="submit" disabled={uploading || !assignedJourneys.length} style={{ padding: ".8rem", border: "1px solid #b5122a", borderRadius: "8px", background: "#b5122a", color: "#fff", fontWeight: 900, cursor: "pointer", opacity: uploading ? .65 : 1 }}>
+            <button type="submit" disabled={uploading || !assignedJourneys.length} style={{ padding: ".8rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, cursor: "pointer", opacity: uploading ? .65 : 1 }}>
               {uploading ? "GUARDANDO FOTO..." : "GUARDAR FOTO DE LA JORNADA"}
             </button>
-            {!assignedJourneys.length && <p style={{ color: "#fca5a5", fontSize: ".8rem" }}>No tenés jornadas designadas que permitan asociar la foto a un turno y una fecha.</p>}
+            {!assignedJourneys.length && <p style={{ color: "#ff0000", fontSize: ".8rem" }}>No tenés jornadas designadas que permitan asociar la foto a un turno y una fecha.</p>}
           </form>
         ) : (
           <>
@@ -378,7 +378,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
               )}
             </div>
             {filterBranch && (
-              <p style={{ color: "#f3a0ad", textAlign: "center", fontSize: ".8rem", margin: "0 0 .8rem" }}>
+              <p style={{ color: "#ff0000", textAlign: "center", fontSize: ".8rem", margin: "0 0 .8rem" }}>
                 {filterBranch} · {filterTurn} · Todas las categorías
               </p>
             )}
@@ -390,7 +390,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
               <strong style={{ color: "#fff", fontSize: ".85rem" }}>PLANILLAS CARGADAS</strong>
               <span style={{ color: "#bbb", fontSize: ".75rem" }}>{filteredSheets.length + filteredJornadaSheets.length + filteredPhotos.length} resultado(s)</span>
             </div>
-            {loading ? <p style={{ color: "#ccc", textAlign: "center", padding: "1.5rem" }}>Cargando archivo...</p> : error ? <p role="alert" style={{ color: "#fca5a5" }}>{error}</p> : (
+            {loading ? <p style={{ color: "#ccc", textAlign: "center", padding: "1.5rem" }}>Cargando archivo...</p> : error ? <p role="alert" style={{ color: "#ff0000" }}>{error}</p> : (
               <div style={{ display: "grid", gap: ".75rem" }}>
                 {filteredSheets.map((sheet) => {
                   const players = playersBySheet[sheet.id] || [];
@@ -398,17 +398,17 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                   const relatedPhotos = photosForSheet(sheet);
                   const selectedView = documentViewBySheet[sheet.id] || "digital";
                   return (
-                    <article key={sheet.id} style={{ border: "1px solid #b5122a", borderRadius: "10px", background: "#171c27", padding: ".85rem" }}>
+                    <article key={sheet.id} style={{ border: "1px solid #ff0000", borderRadius: "10px", background: "#171c27", padding: ".85rem" }}>
                       <strong style={{ color: "#fff", display: "block", lineHeight: 1.45 }}>{sheet.club_local} {score.local} - {score.visitor} {sheet.club_visitante}</strong>
                       {voidedSheetIds.has(String(sheet.id)) && (
-                        <strong style={{ display: "inline-block", marginTop: ".35rem", padding: ".25rem .45rem", border: "1px solid #b5122a", borderRadius: "5px", color: "#f3a0ad", fontSize: ".68rem", letterSpacing: ".05em" }}>
+                        <strong style={{ display: "inline-block", marginTop: ".35rem", padding: ".25rem .45rem", border: "1px solid #ff0000", borderRadius: "5px", color: "#ff0000", fontSize: ".68rem", letterSpacing: ".05em" }}>
                           RESULTADO ANULADO · SOLO HISTORIAL
                         </strong>
                       )}
                       <small style={{ display: "block", color: "#bbb", marginTop: ".25rem" }}>{getTournamentTitle(sheet.tournament_id)} · {sheet.categoria || "Sin categoría"} · {sheet.jornada ? `Jornada ${sheet.jornada}` : "Jornada sin indicar"} · {formatDate(sheet.fecha_partido)}</small>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".55rem", marginTop: ".8rem" }}>
-                        <button type="button" onClick={() => setDocumentViewBySheet((previous) => ({ ...previous, [sheet.id]: "digital" }))} style={{ padding: ".65rem .35rem", border: "1px solid #b5122a", borderRadius: "8px", background: selectedView === "digital" ? "#b5122a" : "#101010", color: "#fff", fontWeight: 900, fontSize: ".75rem" }}>PLANILLA DIGITAL</button>
-                        <button type="button" onClick={() => setDocumentViewBySheet((previous) => ({ ...previous, [sheet.id]: "physical" }))} style={{ padding: ".65rem .35rem", border: "1px solid #b5122a", borderRadius: "8px", background: selectedView === "physical" ? "#b5122a" : "#101010", color: "#fff", fontWeight: 900, fontSize: ".75rem" }}>PLANILLA FÍSICA</button>
+                        <button type="button" onClick={() => setDocumentViewBySheet((previous) => ({ ...previous, [sheet.id]: "digital" }))} style={{ padding: ".65rem .35rem", border: "1px solid #ff0000", borderRadius: "8px", background: selectedView === "digital" ? "#ff0000" : "#101010", color: "#fff", fontWeight: 900, fontSize: ".75rem" }}>PLANILLA DIGITAL</button>
+                        <button type="button" onClick={() => setDocumentViewBySheet((previous) => ({ ...previous, [sheet.id]: "physical" }))} style={{ padding: ".65rem .35rem", border: "1px solid #ff0000", borderRadius: "8px", background: selectedView === "physical" ? "#ff0000" : "#101010", color: "#fff", fontWeight: 900, fontSize: ".75rem" }}>PLANILLA FÍSICA</button>
                       </div>
                       {selectedView === "digital" ? (
                         <div style={{ marginTop: ".8rem", borderTop: "1px solid #444", paddingTop: ".7rem" }}>
@@ -416,7 +416,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: ".7rem", marginTop: ".65rem" }}>
                             {[sheet.club_local, sheet.club_visitante].map((club) => (
                               <div key={club}>
-                                <strong style={{ color: "#f3a0ad", fontSize: ".78rem" }}>{club}</strong>
+                                <strong style={{ color: "#ff0000", fontSize: ".78rem" }}>{club}</strong>
                                 {players.filter((player) => String(player.club || "").trim().toLocaleLowerCase("es") === String(club || "").trim().toLocaleLowerCase("es")).map((player) => (
                                   <div key={player.id} style={{ display: "flex", justifyContent: "space-between", gap: ".4rem", padding: ".25rem 0", borderBottom: "1px solid #333", color: "#eee", fontSize: ".76rem" }}>
                                     <span>{player.apellido} {player.nombre}</span><strong>{Number(player.goles || 0)} gol(es)</strong>
@@ -433,9 +433,9 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                               <div>
                                 <strong style={{ color: "#fff", fontSize: ".8rem" }}>{photo.document_type === "category" ? `Planilla firmada · ${photo.categoria || sheet.categoria || "Categoría"}` : (photo.jornada_label || "Planilla general de jornada")}</strong>
                                 <small style={{ display: "block", color: "#aaa", marginTop: ".2rem" }}>Firmada · {formatDate(photo.jornada_date)} · {photo.referee_name || "Árbitro sin identificar"}</small>
-                                {photo.signedUrl && <a href={photo.signedUrl} target="_blank" rel="noreferrer" style={{ color: "#f3a0ad", display: "inline-block", marginTop: ".35rem", fontSize: ".78rem" }}>Abrir foto</a>}
+                                {photo.signedUrl && <a href={photo.signedUrl} target="_blank" rel="noreferrer" style={{ color: "#ff0000", display: "inline-block", marginTop: ".35rem", fontSize: ".78rem" }}>Abrir foto</a>}
                               </div>
-                              {photo.signedUrl ? <a href={photo.signedUrl} target="_blank" rel="noreferrer"><img src={photo.signedUrl} alt={photo.document_type === "category" ? "Planilla de categoría firmada" : "Planilla general de jornada firmada"} style={{ width: "100%", maxHeight: "125px", objectFit: "cover", borderRadius: "6px" }} /></a> : <span style={{ color: "#fca5a5", fontSize: ".75rem" }}>Foto sin acceso disponible</span>}
+                              {photo.signedUrl ? <a href={photo.signedUrl} target="_blank" rel="noreferrer"><img src={photo.signedUrl} alt={photo.document_type === "category" ? "Planilla de categoría firmada" : "Planilla general de jornada firmada"} style={{ width: "100%", maxHeight: "125px", objectFit: "cover", borderRadius: "6px" }} /></a> : <span style={{ color: "#ff0000", fontSize: ".75rem" }}>Foto sin acceso disponible</span>}
                             </div>
                           )) : <p style={{ color: "#f0c3ca", fontSize: ".8rem", margin: 0 }}>Pendiente de archivo: todavía no se cargó la foto física de esta jornada.</p>}
                         </div>
@@ -444,9 +444,9 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                   );
                 })}
                 {filteredJornadaSheets.map((sheet) => (
-                  <article key={sheet.id} style={{ border: "1px solid #b5122a", borderRadius: "10px", background: "#171c27", padding: ".9rem" }}>
+                  <article key={sheet.id} style={{ border: "1px solid #ff0000", borderRadius: "10px", background: "#171c27", padding: ".9rem" }}>
                     <strong style={{ display: "block", color: "#fff", textAlign: "center", fontSize: ".95rem" }}>
-                      {sheet.team_local} · {sheet.puntos_local} pts <span style={{ color: "#f3a0ad" }}>VS.</span> {sheet.team_visitante} · {sheet.puntos_visitante} pts
+                      {sheet.team_local} · {sheet.puntos_local} pts <span style={{ color: "#ff0000" }}>VS.</span> {sheet.team_visitante} · {sheet.puntos_visitante} pts
                     </strong>
                     <small style={{ display: "block", color: "#bbb", marginTop: ".35rem", textAlign: "center" }}>
                       {sheet.tournament_title} · {sheet.rama} · {sheet.turno || "Turno histórico"} · Jornada {sheet.journey_number || "—"} · {formatDate(sheet.jornada_date)} · {sheet.referee_name || "Árbitro sin identificar"}
@@ -454,7 +454,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                     <div style={{ display: "grid", gap: ".4rem", marginTop: ".75rem" }}>
                       {(Array.isArray(sheet.detalles) ? sheet.detalles : []).map((detail, index) => (
                         <div key={`${sheet.id}-${index}`} style={{ display: "grid", gridTemplateColumns: "minmax(0, .7fr) minmax(0, 1.5fr) auto auto", gap: ".45rem", alignItems: "center", padding: ".5rem", borderBottom: "1px solid #3a3a3a", color: "#eee", fontSize: ".76rem" }}>
-                          <strong style={{ color: "#f3a0ad" }}>{detail.categoria || "Categoría"}</strong>
+                          <strong style={{ color: "#ff0000" }}>{detail.categoria || "Categoría"}</strong>
                           <span>{detail.team1 || sheet.team_local} {detail.score1 == null ? "—" : detail.score1} - {detail.score2 == null ? "—" : detail.score2} {detail.team2 || sheet.team_visitante}</span>
                           <strong>{detail.resultadoCargado ? `${detail.puntosTeam1 || 0}` : "—"}</strong>
                           <strong>{detail.resultadoCargado ? `${detail.puntosTeam2 || 0}` : "—"}</strong>
@@ -468,7 +468,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                   <article key={`photo-${photo.id}`} style={{ border: "1px solid #555", borderRadius: "10px", background: "#171c27", padding: ".85rem" }}>
                     <strong style={{ color: "#fff" }}>{getTournamentTitle(photo.tournament_id)} · {photo.jornada_label || "Jornada"}</strong>
                     <small style={{ display: "block", color: "#bbb", margin: ".25rem 0 .6rem" }}>{formatDate(photo.jornada_date)} · {photo.referee_name || "Árbitro sin identificar"}</small>
-                    {photo.signedUrl ? <a href={photo.signedUrl} target="_blank" rel="noreferrer" style={{ color: "#f3a0ad" }}>Abrir planilla física de la jornada</a> : <span style={{ color: "#fca5a5", fontSize: ".8rem" }}>Foto sin acceso disponible</span>}
+                    {photo.signedUrl ? <a href={photo.signedUrl} target="_blank" rel="noreferrer" style={{ color: "#ff0000" }}>Abrir planilla física de la jornada</a> : <span style={{ color: "#ff0000", fontSize: ".8rem" }}>Foto sin acceso disponible</span>}
                   </article>
                 ))}
                 {!filteredSheets.length && !filteredJornadaSheets.length && !filteredPhotos.length && <p style={{ color: "#bbb", textAlign: "center", padding: "1.2rem" }}>No hay documentos que coincidan con esos filtros.</p>}
