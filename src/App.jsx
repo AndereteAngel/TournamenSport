@@ -5596,36 +5596,6 @@ export function TournamenSportApp() {
             <p style={{ color: "#bbb", margin: 0, fontSize: ".86rem" }}>Seleccioná el día para continuar.</p>
           </header>
           <div className="tc-fefutin-turn-grid" style={{ display: "grid", gap: ".7rem" }}>
-            {canManageTournaments && FEFUTIN_DAYS
-              .filter((dia) => !fefutinTurnsForActiveTournament.some((turn) => turn.turno === dia))
-              .map((dia) => (
-                <button
-                  key={dia}
-                  type="button"
-                  onClick={async () => {
-                    const { error: createTurnError } = await supabase.rpc("create_fefutin_tournament_day", {
-                      p_tournament_id: activeTournament.id,
-                      p_day: dia,
-                    });
-                    if (createTurnError) {
-                      showNotice(createTurnError.message || "No se pudo crear el día.");
-                      return;
-                    }
-                    const { data, error: refreshError } = await supabase.rpc("get_fefutin_tournament_turns", {
-                      p_tournament_id: activeTournament.id,
-                    });
-                    if (refreshError) {
-                      showNotice(refreshError.message || "El día se creó, pero no se pudo actualizar la lista.");
-                      return;
-                    }
-                    setFefutinTurnsForActiveTournament(data || []);
-                    showNotice(`Se creó el día ${dia} con las categorías de la rama. Las inscripciones comienzan vacías.`);
-                  }}
-                  className="tc-fefutin-create-turn" style={{ padding: ".8rem", border: "1px dashed #ff0000", borderRadius: "9px", background: "#111", color: "#ffb3bf", fontWeight: 900 }}
-                >
-                  + CREAR DÍA {dia.toLocaleUpperCase("es")}
-                </button>
-              ))}
             {fefutinTurnsForActiveTournament.map((turn) => (
               <button key={turn.turn_id} type="button" className="tc-fefutin-turn-card" onClick={() => { setActiveFefutinTurn(turn); setActiveView("fefutin-turn-competition"); }} style={{ display: "grid", gap: ".4rem", padding: "1rem", border: "1px solid #ff0000", borderRadius: "10px", background: "#171c27", color: "#fff", textAlign: "left" }}>
                 <strong style={{ color: "#ff0000", fontSize: "1rem" }}>{turn.turno.charAt(0).toLocaleUpperCase("es") + turn.turno.slice(1)}</strong>
