@@ -100,6 +100,7 @@ class RefereePreJornadaErrorBoundary extends Component {
 
 function RefereePreJornada({ onBack }) {
   const [turnos, setTurnos] = useState([]);
+  const [ramasDisponibles, setRamasDisponibles] = useState([]);
   const [jornadas, setJornadas] = useState([]);
   const [arbitros, setArbitros] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -119,12 +120,15 @@ function RefereePreJornada({ onBack }) {
         const [
           { data: turnRows, error: turnError },
           { data: carnetRows, error: carnetError },
+          { data: branchRows, error: branchError },
         ] = await Promise.all([
           supabase.rpc("get_fefutin_tournament_turn_ids"),
           supabase.rpc("get_fefutin_referee_carnets"),
+          supabase.from("fefutin_branches").select("name").eq("active", true).order("name"),
         ]);
         if (turnError) throw turnError;
         if (carnetError) throw carnetError;
+        if (branchError) throw branchError;
 
         const activeReferees = (carnetRows || []).filter(
           (carnet) => carnet.referee_number && carnet.first_name && carnet.last_name &&
@@ -203,6 +207,7 @@ function RefereePreJornada({ onBack }) {
           );
 
         setTurnos(competitions.filter(Boolean));
+        setRamasDisponibles((branchRows || []).map((branch) => branch.name).filter(Boolean));
         setJornadas(normalizedJourneys);
         setArbitros(activeReferees);
       } catch (error) {
@@ -216,8 +221,10 @@ function RefereePreJornada({ onBack }) {
     return () => { activo = false; };
   }, []);
 
-  const ramas = [...new Set(turnos.map((turn) => turn.branch_name).filter(Boolean))]
-    .sort((a, b) => a.localeCompare(b, "es"));
+  const ramas = ramasDisponibles;
+  const torneosFiltrados = turnos.filter((turn) =>
+    turn.branch_name === ramaSeleccionada && turn.turno === turnoSeleccionado
+  );
   const jornadasFiltradas = jornadas.filter((journey) =>
     journey.rama === ramaSeleccionada && journey.turno === turnoSeleccionado
   );
@@ -361,8 +368,42 @@ function RefereePreJornada({ onBack }) {
       <h3 style={{ margin: ".5rem 0 1rem", textAlign: "center" }}>
         {ramaSeleccionada} · {turnoSeleccionado} · Todas las categorías
       </h3>
+      {!jornada && torneosFiltrados.length > 0 && (
+        <section style={{ marginBottom: "1rem" }}>
+          <h4 style={{ margin: "0 0 .65rem", textAlign: "center", color: "#ff0000" }}>TORNEOS CONFIGURADOS</h4>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: ".8rem" }}>
+            {torneosFiltrados.map((turn) => {
+              const categories = Array.isArray(turn.categories) ? turn.categories : [];
+              const matchCount = categories.reduce((total, category) =>
+                total + (Array.isArray(category.rounds) ? category.rounds.reduce((roundTotal, round) =>
+                  roundTotal + (Array.isArray(round.matches) ? round.matches.length : 0), 0) : 0), 0);
+              const roundCount = new Set(categories.flatMap((category) =>
+                (Array.isArray(category.rounds) ? category.rounds : [])
+                  .map((round) => round.turn_journey_id).filter(Boolean))).size;
+              return (
+                <article key={turn.turn_id} style={{ ...estilo, textAlign: "left" }}>
+                  <strong style={{ display: "block", fontSize: ".98rem" }}>{turn.tournament_title || "Torneo FEFUTIN"}</strong>
+                  <span style={{ display: "block", color: "#d1d5db", fontSize: ".8rem", marginTop: ".35rem" }}>
+                    {categories.length} categoría(s) · {turn.turn_status || "Sin estado"}
+                  </span>
+                  <p style={{ color: "#fff", fontSize: ".82rem", lineHeight: 1.5, margin: ".55rem 0" }}>
+                    {categories.length ? categories.map((category) => category.name).join(" · ") : "Todavía no hay categorías cargadas para este día."}
+                  </p>
+                  <span style={{ display: "block", color: "#d1d5db", fontSize: ".78rem" }}>
+                    {roundCount} jornada(s) · {matchCount} partido(s)
+                  </span>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
       {!jornadasFiltradas.length ? (
-        <p style={{ ...estilo, textAlign: "center" }}>Todavía no hay jornadas generadas para esta selección.</p>
+        <p style={{ ...estilo, textAlign: "center" }}>
+          {torneosFiltrados.length
+            ? "El torneo está configurado, pero todavía no tiene jornadas con partidos para designar."
+            : "No hay un torneo configurado para esta rama y día."}
+        </p>
       ) : !jornada ? (
         <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: ".8rem" }}>
           {jornadasFiltradas.map((item) => {
