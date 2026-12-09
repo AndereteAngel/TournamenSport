@@ -716,7 +716,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                     )}
                   </section>
                 )}
-                {archived && <div style={{ padding: ".7rem", textAlign: "center", color: "#86efac", fontWeight: 900 }}>JORNADA CERRADA · FOTOS ARCHIVADAS</div>}
+                {archived && <div style={{ padding: ".7rem", textAlign: "center", color: "#86efac", fontWeight: 900 }}>RESUMEN DIGITAL CERRADO · FOTOS FÍSICAS INDEPENDIENTES</div>}
               </div>
             )}
             </div>
