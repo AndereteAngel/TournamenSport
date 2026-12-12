@@ -5221,17 +5221,9 @@ export function TournamenSportApp() {
           setTournamentCategoryFilter("Todas");
           setActiveDivisionTournamentIndex(0);
 
-          // Las ramas nuevas abren directamente su selector de turnos.
-          // Las ramas antiguas conservan la pantalla de torneos anterior.
-          const branchTournament = tournaments.find(
-            (item) => getTournamentDivision(item) === division && item?.fefutin_branch_id
-          );
-
-          if (branchTournament) {
-            openTournament(branchTournament);
-          } else {
-            setActiveView("division-tournaments");
-          }
+          // Todas las ramas muestran primero el listado completo de torneos
+          // disponibles. El usuario elige cuál quiere abrir.
+          setActiveView("division-tournaments");
         }}
       >
         <img src={image} alt="" />
