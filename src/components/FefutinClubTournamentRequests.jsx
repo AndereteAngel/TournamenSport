@@ -18,8 +18,9 @@ const buttonStyle = {
   cursor: "pointer",
 };
 
-export function ReferenteTorneoSolicitudes({ tournaments = [], currentUser, onBack, onSubmitted, onRefresh }) {
+export function ReferenteTorneoSolicitudes({ onBack, onSubmitted }) {
   const [requests, setRequests] = useState([]);
+  const [availableTurns, setAvailableTurns] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sendingId, setSendingId] = useState(null);
   const [error, setError] = useState("");
@@ -28,42 +29,67 @@ export function ReferenteTorneoSolicitudes({ tournaments = [], currentUser, onBa
   const loadData = useCallback(async () => {
     setLoading(true);
     setError("");
-    const requestsResult = await supabase.rpc("get_fefutin_my_tournament_requests");
-    const failed = requestsResult.error ? requestsResult : null;
-    if (failed) {
-      console.error("Error al consultar inscripciones del nuevo esquema:", failed.error);
-      setError(failed.error.message || "No se pudieron cargar las inscripciones.");
+    try {
+      const [requestsResult, turnsResult] = await Promise.all([
+        supabase.rpc("get_fefutin_my_tournament_requests"),
+        supabase.rpc("get_fefutin_tournament_turns"),
+      ]);
+
+      if (requestsResult.error) throw requestsResult.error;
+      if (turnsResult.error) throw turnsResult.error;
+
+      const openTurns = (turnsResult.data || [])
+        .filter((turn) => String(turn.turn_status || "").toLowerCase() === "inscripcion")
+        .map((turn) => ({
+          tournamentId: turn.tournament_id,
+          tournamentTitle: turn.tournament_title || "Torneo FEFUTIN",
+          branchName: turn.branch_name || "Rama sin identificar",
+          id: turn.turn_id,
+          turno: turn.turno || "Día sin identificar",
+          categories: (Array.isArray(turn.categories) ? turn.categories : [])
+            .filter((category) =>
+              String(category?.status || "").toLowerCase() === "inscripcion" &&
+              String(category?.name || "").trim()
+            ),
+        }))
+        .filter((turn) => turn.categories.length > 0);
+
+      setRequests(requestsResult.data || []);
+      setAvailableTurns(openTurns);
+    } catch (loadError) {
+      console.error("Error al cargar la oferta normalizada de torneos:", loadError);
+      setError(loadError.message || "No se pudieron cargar los torneos y las inscripciones.");
+      setAvailableTurns([]);
+    } finally {
       setLoading(false);
-      return;
     }
-    setRequests(requestsResult.data || []);
-    setLoading(false);
   }, []);
 
   useEffect(() => { loadData(); }, [loadData]);
 
-  const requestTournament = async (tournament, turn) => {
-    if (sendingId || !tournament?.id || !turn?.id) return;
-    const requestKey = `${tournament.id}-${turn.id}`;
+  const requestTournament = async (turn) => {
+    if (sendingId || !turn?.tournamentId || !turn?.id) return;
+    const requestKey = `${turn.tournamentId}-${turn.id}`;
     setSendingId(requestKey);
     setError("");
     setNotice("");
-    const { error: requestError } = await supabase.rpc("submit_fefutin_club_tournament_request", {
-      p_tournament_id: tournament.id,
-      p_turn_id: turn.id,
-    });
-    if (requestError) {
-      console.error("Error al solicitar participación en el nuevo torneo:", requestError);
-      setError(requestError.message || "No se pudo enviar la solicitud.");
-    } else {
-      setNotice(`Solicitud enviada para ${tournament.title || tournament.nombre || "el torneo"} · ${turn.turno}. Incluye las categorías activas de ese día y quedó pendiente de aprobación.`);
+    try {
+      const { error: requestError } = await supabase.rpc("submit_fefutin_club_tournament_request", {
+        p_tournament_id: turn.tournamentId,
+        p_turn_id: turn.id,
+      });
+      if (requestError) throw requestError;
+
+      setNotice(`Solicitud enviada para ${turn.tournamentTitle} · ${turn.turno}. Incluye las categorías abiertas de ese día y quedó pendiente de aprobación.`);
       await loadData();
       onSubmitted?.();
+    } catch (requestError) {
+      console.error("Error al solicitar participación en el torneo:", requestError);
+      setError(requestError.message || "No se pudo enviar la solicitud.");
+    } finally {
+      setSendingId(null);
     }
-    setSendingId(null);
   };
-
-  const normalizedTournaments = tournaments.filter((item) => item?.fefutinNewSchema);
 
   return (
     <div className="tc-form-screen" style={{ width: "100%", maxWidth: "100%", padding: 0, minHeight: "70vh", boxSizing: "border-box" }}>
@@ -72,7 +98,7 @@ export function ReferenteTorneoSolicitudes({ tournaments = [], currentUser, onBa
         <p style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em", fontSize: ".72rem", margin: "1.25rem 0 .35rem" }}>ÁREA DEL REFERENTE</p>
         <h2 className="cr-title" style={{ color: "#fff", margin: "0 0 .5rem" }}>SOLICITAR PARTICIPACIÓN</h2>
         <p style={{ color: "#d1d5db", lineHeight: 1.55, marginTop: 0 }}>
-          Elegí el torneo y el día. Una sola solicitud incluye todas las categorías activas de ese día; cada categoría tendrá su competencia y plantel independiente.
+          Elegí el torneo y el día. Una sola solicitud incluye todas las categorías abiertas de ese día; cada categoría tendrá su competencia y plantel independiente.
         </p>
         {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", borderRadius: "8px", padding: ".75rem", whiteSpace: "pre-wrap" }}>{error}</p>}
         {notice && <p role="status" style={{ color: "#bbf7d0", background: "#052e16", border: "1px solid #166534", borderRadius: "8px", padding: ".75rem" }}>{notice}</p>}
@@ -80,59 +106,56 @@ export function ReferenteTorneoSolicitudes({ tournaments = [], currentUser, onBa
         <section style={{ ...panelStyle, borderColor: "#444", marginTop: "1rem" }}>
           <h3 style={{ color: "#fff", margin: 0 }}>TORNEOS DISPONIBLES</h3>
           <p style={{ color: "#aaa", fontSize: ".82rem", margin: ".3rem 0 0" }}>
-            La inscripción se solicita por día, no categoría por categoría.
+            Se muestran todos los torneos públicos con días y categorías que tienen la inscripción abierta.
           </p>
           {loading ? <p style={{ color: "#ccc" }}>Cargando torneos e inscripciones...</p> : (
             <div style={{ display: "grid", gap: ".85rem", width: "100%", marginTop: "1rem" }}>
-              {normalizedTournaments.flatMap((tournament) =>
-                (tournament.normalizedTurnos || []).map((turn) => {
-                  const request = requests.find((item) =>
-                    String(item.tournament_id) === String(tournament.id) &&
-                    String(item.turn_id) === String(turn.id)
-                  );
-                  const isApproved = request?.status === "aprobado";
-                  const isPending = request?.status === "pendiente";
-                  const categories = (turn.categories || [])
-                    .map((category) => typeof category === "string" ? category : category.name)
-                    .filter(Boolean);
-                  const requestKey = `${tournament.id}-${turn.id}`;
-                  return (
-                    <article key={requestKey} style={{ display: "grid", gap: ".65rem", padding: ".9rem", border: "1px solid #444", borderRadius: "9px", background: "#111", minWidth: 0 }}>
-                      <strong style={{ color: "#fff", display: "block", overflowWrap: "anywhere" }}>{tournament.title || tournament.nombre || "Torneo FEFUTIN"}</strong>
-                      <span style={{ color: "#ffb3bf", fontSize: ".82rem" }}>{tournament.normalizedBranchName} · {turn.turno}</span>
-                      <span style={{ color: "#ddd", fontSize: ".82rem" }}>{categories.length ? categories.join(" · ") : "Sin categorías disponibles"}</span>
-                      {isApproved ? (
-                        <span style={{ display: "inline-flex", width: "100%", boxSizing: "border-box", justifyContent: "center", color: "#86efac", background: "#052e16", border: "1px solid #166534", borderRadius: "7px", padding: ".7rem", fontWeight: 900, fontSize: ".8rem" }}>
-                          ✓ CLUB HABILITADO · {categories.length} CATEGORÍA(S)
-                        </span>
-                      ) : isPending ? (
-                        <span style={{ display: "inline-flex", width: "100%", boxSizing: "border-box", justifyContent: "center", color: "#fde68a", background: "#422006", border: "1px solid #a16207", borderRadius: "7px", padding: ".7rem", fontWeight: 900, fontSize: ".8rem", textAlign: "center" }}>
-                          SOLICITUD PENDIENTE DE APROBACIÓN
-                        </span>
-                      ) : request?.status === "desestimado" ? (
-                        <span style={{ color: "#ff0000", fontSize: ".82rem" }}>SOLICITUD DESESTIMADA · Contactá a FEFUTIN si necesitás revisar la decisión.</span>
-                      ) : (
-                        <button
-                          type="button"
-                          style={{ ...buttonStyle, display: "block", width: "100%", minHeight: "44px", boxSizing: "border-box", fontSize: ".86rem" }}
-                          disabled={Boolean(sendingId)}
-                          onClick={() => requestTournament(tournament, turn)}
-                        >
-                          {sendingId === requestKey ? "ENVIANDO..." : "SOLICITAR INSCRIPCIÓN · TODA LA TIRA"}
-                        </button>
-                      )}
-                    </article>
-                  );
-                })
-              )}
-              {!normalizedTournaments.length && (
-                <p style={{ color: "#aaa", marginBottom: 0 }}>Todavía no hay torneos nuevos disponibles para inscripción.</p>
+              {availableTurns.map((turn) => {
+                const request = requests.find((item) =>
+                  String(item.tournament_id) === String(turn.tournamentId) &&
+                  String(item.turn_id) === String(turn.id)
+                );
+                const isApproved = request?.status === "aprobado";
+                const isPending = request?.status === "pendiente";
+                const categories = turn.categories.map((category) => category.name);
+                const requestKey = `${turn.tournamentId}-${turn.id}`;
+
+                return (
+                  <article key={requestKey} style={{ display: "grid", gap: ".65rem", padding: ".9rem", border: "1px solid #444", borderRadius: "9px", background: "#111", minWidth: 0 }}>
+                    <strong style={{ color: "#fff", display: "block", overflowWrap: "anywhere" }}>{turn.tournamentTitle}</strong>
+                    <span style={{ color: "#ffb3bf", fontSize: ".82rem" }}>{turn.branchName} · {turn.turno}</span>
+                    <span style={{ color: "#ddd", fontSize: ".82rem" }}>{categories.join(" · ")}</span>
+                    {isApproved ? (
+                      <span style={{ display: "inline-flex", width: "100%", boxSizing: "border-box", justifyContent: "center", color: "#86efac", background: "#052e16", border: "1px solid #166534", borderRadius: "7px", padding: ".7rem", fontWeight: 900, fontSize: ".8rem" }}>
+                        ✓ CLUB HABILITADO · {categories.length} CATEGORÍA(S)
+                      </span>
+                    ) : isPending ? (
+                      <span style={{ display: "inline-flex", width: "100%", boxSizing: "border-box", justifyContent: "center", color: "#fde68a", background: "#422006", border: "1px solid #a16207", borderRadius: "7px", padding: ".7rem", fontWeight: 900, fontSize: ".8rem", textAlign: "center" }}>
+                        SOLICITUD PENDIENTE DE APROBACIÓN
+                      </span>
+                    ) : request?.status === "desestimado" ? (
+                      <span style={{ color: "#ff0000", fontSize: ".82rem" }}>SOLICITUD DESESTIMADA · Contactá a FEFUTIN si necesitás revisar la decisión.</span>
+                    ) : (
+                      <button
+                        type="button"
+                        style={{ ...buttonStyle, display: "block", width: "100%", minHeight: "44px", boxSizing: "border-box", fontSize: ".86rem" }}
+                        disabled={Boolean(sendingId)}
+                        onClick={() => requestTournament(turn)}
+                      >
+                        {sendingId === requestKey ? "ENVIANDO..." : "SOLICITAR INSCRIPCIÓN · TODA LA TIRA"}
+                      </button>
+                    )}
+                  </article>
+                );
+              })}
+              {!availableTurns.length && (
+                <p style={{ color: "#aaa", marginBottom: 0 }}>No hay torneos con categorías y días de inscripción abiertos en este momento.</p>
               )}
             </div>
           )}
         </section>
         <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "1rem" }}>
-          <button type="button" className="tc-form-back" onClick={async () => { await onRefresh?.(); await loadData(); }} disabled={loading}>↻ Actualizar torneos e inscripciones</button>
+          <button type="button" className="tc-form-back" onClick={loadData} disabled={loading}>↻ Actualizar torneos e inscripciones</button>
         </div>
       </section>
     </div>
