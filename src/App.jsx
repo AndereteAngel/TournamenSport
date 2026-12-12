@@ -5731,7 +5731,14 @@ export function TournamenSportApp() {
           isAdmin={isAdmin}
           isDirectivo={isDirectivo}
           isReferee={isArbitro}
-          onBack={async () => { await refreshRefereeJourneyData(); setActiveView("fefutin-turns"); }}
+          onBack={async () => {
+            await refreshRefereeJourneyData();
+            const { data: refreshedTurns, error: refreshTurnsError } = await supabase.rpc("get_fefutin_tournament_turns", {
+              p_tournament_id: activeTournament.id,
+            });
+            if (!refreshTurnsError) setFefutinTurnsForActiveTournament(refreshedTurns || []);
+            setActiveView("fefutin-turns");
+          }}
         />
       ) : activeView === "referee-designations" && isArbitro ? (
         <div className="tc-form-screen" style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", padding: "clamp(.6rem, 2vw, 1rem)", minHeight: "70vh" }}>
