@@ -5791,7 +5791,6 @@ export function TournamenSportApp() {
               return (
                 <div className="tc-fefutin-tournament-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 245px), 1fr))", gap: ".85rem" }}>
                   {branchTournaments.map((t) => {
-                    const category = getTournamentCategory(t);
                     return (
                       <article key={t.displayKey || t.id} className="tc-fefutin-tournament-card" style={{ minWidth: 0, position: "relative", padding: "1rem", background: "linear-gradient(145deg, #20212a, #111216)", border: "1px solid rgba(255,255,255,.72)", borderLeft: "4px solid #ff0000", borderRadius: "13px", boxShadow: "0 8px 20px rgba(0,0,0,.24)" }}>
                         <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".08em" }}>COMPETENCIA</small>
