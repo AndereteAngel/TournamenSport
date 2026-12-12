@@ -18,7 +18,7 @@ const buttonStyle = {
   cursor: "pointer",
 };
 
-export function ReferenteTorneoSolicitudes({ tournaments = [], currentUser, onBack, onSubmitted }) {
+export function ReferenteTorneoSolicitudes({ tournaments = [], currentUser, onBack, onSubmitted, onRefresh }) {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sendingId, setSendingId] = useState(null);
@@ -132,7 +132,7 @@ export function ReferenteTorneoSolicitudes({ tournaments = [], currentUser, onBa
           )}
         </section>
         <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "1rem" }}>
-          <button type="button" className="tc-form-back" onClick={loadData} disabled={loading}>↻ Actualizar</button>
+          <button type="button" className="tc-form-back" onClick={async () => { await onRefresh?.(); await loadData(); }} disabled={loading}>↻ Actualizar torneos e inscripciones</button>
         </div>
       </section>
     </div>

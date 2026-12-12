@@ -3293,6 +3293,14 @@ export function TournamenSportApp() {
     fetchTournaments();
   }, [currentUser]);
 
+  // Al entrar a la inscripción de torneos, refrescar la estructura normalizada.
+  // El referente puede haber iniciado sesión antes de que se publique un torneo nuevo.
+  useEffect(() => {
+    if (activeView === "referente-solicitar-torneo") {
+      fetchTournaments();
+    }
+  }, [activeView, currentUser?.id]);
+
   useEffect(() => {
     // Las participaciones normalizadas se consultan desde las relaciones de torneo vigentes.
     // Este estado solo alimentaba el recorrido legacy, que no debe volver a consultar
@@ -5818,6 +5826,7 @@ export function TournamenSportApp() {
           tournaments={tournaments}
           currentUser={currentUser}
           onBack={() => setActiveView("home")}
+          onRefresh={fetchTournaments}
           onSubmitted={() => showNotice("La solicitud quedó pendiente de aprobación por Admin o Directivo.")}
         />
       ) : activeView === "referente-inscripcion" && canAccessClubManagement ? (
