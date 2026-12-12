@@ -5196,12 +5196,20 @@ export function TournamenSportApp() {
         showNotice(error.message || "No se pudieron cargar los días de esta rama.");
         setFefutinTurnsForActiveTournament([]);
       } else {
-        setFefutinTurnsForActiveTournament(data || []);
-        if (!(data || []).length) {
+        const availableTurns = data || [];
+        setFefutinTurnsForActiveTournament(availableTurns);
+        if (!availableTurns.length) {
           showNotice("Esta competencia todavía no tiene días y categorías conectados. Revisá la configuración FEFUTIN y volvé a ingresar.");
+          setActiveView("fefutin-turns");
+        } else if (availableTurns.length === 1) {
+          // Si el torneo tiene un solo día, ingresar directamente a su competencia.
+          setActiveFefutinTurn(availableTurns[0]);
+          setActiveView("fefutin-turn-competition");
+        } else {
+          setActiveFefutinTurn(null);
+          setActiveView("fefutin-turns");
         }
       }
-      setActiveView("fefutin-turns");
       return;
     }
     setActiveView(
@@ -5788,7 +5796,13 @@ export function TournamenSportApp() {
                       <article key={t.displayKey || t.id} className="tc-fefutin-tournament-card" style={{ minWidth: 0, position: "relative", padding: "1rem", background: "linear-gradient(145deg, #20212a, #111216)", border: "1px solid rgba(255,255,255,.72)", borderLeft: "4px solid #ff0000", borderRadius: "13px", boxShadow: "0 8px 20px rgba(0,0,0,.24)" }}>
                         <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".08em" }}>COMPETENCIA</small>
                         <h2 style={{ margin: ".45rem 0", color: "#fff", fontSize: "1.12rem", lineHeight: 1.25, overflowWrap: "anywhere" }}>{t.title || "Torneo sin nombre"}</h2>
-                        <p style={{ margin: "0 0 .85rem", color: "#ddd", fontSize: ".9rem" }}>Categoría: {category}</p>
+                        <p style={{ margin: "0 0 .85rem", color: "#ddd", fontSize: ".9rem" }}>
+                          Días: {(Array.isArray(t.normalizedTurnos) ? t.normalizedTurnos : [])
+                            .map((turn) => String(turn.turno || "").trim())
+                            .filter(Boolean)
+                            .map((day) => day.charAt(0).toLocaleUpperCase("es") + day.slice(1))
+                            .join(" · ") || String(t.fefutin_turno || t.normalizedTurno || "A confirmar")}
+                        </p>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem", flexWrap: "wrap" }}>
                           <small style={{ color: "#c7c7cc", border: "1px solid #777", borderRadius: "999px", padding: ".3rem .6rem" }}>{t.status || "En preparación"}</small>
                           <button type="button" onClick={() => openTournament(t)} style={{ minHeight: "42px", padding: ".65rem .9rem", border: "1px solid #ff0000", borderRadius: "9px", background: "#ff0000", color: "#fff", fontWeight: 900, cursor: "pointer" }}>INGRESAR →</button>
