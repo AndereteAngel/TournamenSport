@@ -134,7 +134,7 @@ begin
       and tc.status = 'inscripcion'
       and tcc.club_id = v_club.id
       and tcc.status in ('pendiente', 'aprobado')
-      and coalesce(tcc.participation_request_id, v_request_id) <> v_request_id
+      and (tcc.participation_request_id is null or tcc.participation_request_id <> v_request_id)
   ) then
     raise exception 'Ya existe una participacion pendiente o aprobada en alguna categoria de este dia';
   end if;
