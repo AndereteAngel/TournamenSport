@@ -18,6 +18,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
   const [voidedSheetIds, setVoidedSheetIds] = useState(() => new Set());
   const [voidedPhotoIds, setVoidedPhotoIds] = useState(() => new Set());
   const [playersBySheet, setPlayersBySheet] = useState({});
+  const [matchesById, setMatchesById] = useState({});
   const [photos, setPhotos] = useState([]);
   const [tournaments, setTournaments] = useState([]);
   const [tournamentTurns, setTournamentTurns] = useState([]);
@@ -116,6 +117,25 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
       }, {});
     }
 
+    const normalizedMatchIds = [...new Set(closedSheets.map((sheet) => sheet.normalized_match_id).filter(Boolean))];
+    let matchesMap = {};
+    if (normalizedMatchIds.length) {
+      const { data: matchRows, error: matchesError } = await supabase
+        .from("fefutin_matches")
+        .select("id, local_score, visitor_score, status, local_name_snapshot, visitor_name_snapshot, scheduled_date")
+        .in("id", normalizedMatchIds);
+      if (matchesError) {
+        console.error("Error al cargar los resultados normalizados:", matchesError);
+        setError("Se encontraron planillas cerradas, pero no se pudieron consultar los marcadores definitivos.");
+        setLoading(false);
+        return;
+      }
+      matchesMap = (matchRows || []).reduce((acc, match) => {
+        acc[match.id] = match;
+        return acc;
+      }, {});
+    }
+
     const photoItems = await Promise.all((photoRows || []).map(async (photo) => {
       const { data, error: urlError } = await supabase.storage
         .from(PHOTO_BUCKET)
@@ -128,6 +148,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
     setVoidedSheetIds(new Set((voidedRows || []).map((item) => String(item.sheet_id))));
     setVoidedPhotoIds(new Set((voidedRows || []).flatMap((item) => item.photo_ids || []).map(String)));
     setPlayersBySheet(playersMap);
+    setMatchesById(matchesMap);
     setPhotos(photoItems);
     setTournaments(tournamentRows || []);
     setTournamentTurns(turnRows || []);
@@ -278,6 +299,26 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
       (!filterTurn || getSheetTurn(sheet) === filterTurn);
   }) : [];
 
+  // Una planilla local y otra visitante pertenecen al mismo partido normalizado.
+  // Las planillas históricas sin vínculo normalizado conservan una tarjeta propia.
+  const filteredMatchGroups = (() => {
+    const groups = new Map();
+    filteredSheets.forEach((sheet) => {
+      const key = sheet.normalized_match_id
+        ? `match:${sheet.normalized_match_id}`
+        : `sheet:${sheet.id}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(sheet);
+    });
+    return [...groups.entries()].map(([key, groupSheets]) => ({
+      key,
+      sheets: groupSheets,
+      match: groupSheets[0]?.normalized_match_id
+        ? matchesById[groupSheets[0].normalized_match_id] || null
+        : null,
+    }));
+  })();
+
   const isPhotoForSheet = (photo, sheet) => {
     if (String(photo.tournament_id) !== String(sheet.tournament_id)) return false;
 
@@ -388,29 +429,40 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
               <p style={{ color: "#bbb", textAlign: "center", padding: "1.2rem" }}>Elegí una rama para consultar las planillas cargadas de todas sus categorías.</p>
             ) : (
               <>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem", margin: "1rem 0 .7rem" }}>
+            <div style={{ display: "grid", gap: ".25rem", margin: "1rem 0 .7rem" }}>
               <strong style={{ color: "#fff", fontSize: ".85rem" }}>PLANILLAS CARGADAS</strong>
-              <span style={{ color: "#bbb", fontSize: ".75rem" }}>{filteredSheets.length + filteredJornadaSheets.length + filteredPhotos.length} resultado(s)</span>
+              <span style={{ color: "#bbb", fontSize: ".75rem" }}>
+                {filteredMatchGroups.length} partido(s) · {filteredJornadaSheets.length} resumen(es) de jornada · {filteredPhotos.length} foto(s) física(s)
+              </span>
             </div>
             {loading ? <p style={{ color: "#ccc", textAlign: "center", padding: "1.5rem" }}>Cargando archivo...</p> : error ? <p role="alert" style={{ color: "#ff0000" }}>{error}</p> : (
               <div style={{ display: "grid", gap: ".75rem" }}>
-                {filteredSheets.map((sheet) => {
-                  const players = playersBySheet[sheet.id] || [];
-                  const score = getScore(sheet, players);
-                  const relatedPhotos = photosForSheet(sheet);
-                  const selectedView = documentViewBySheet[sheet.id] || "digital";
+                {filteredMatchGroups.map((group) => {
+                  const sheet = group.sheets.find((item) => item.lado === "local") || group.sheets[0];
+                  const players = group.sheets.flatMap((item) => playersBySheet[item.id] || []);
+                  const score = group.match
+                    ? { local: Number(group.match.local_score ?? 0), visitor: Number(group.match.visitor_score ?? 0) }
+                    : getScore(sheet, players);
+                  const localName = group.match?.local_name_snapshot || sheet.club_local;
+                  const visitorName = group.match?.visitor_name_snapshot || sheet.club_visitante;
+                  const relatedPhotos = [...new Map(group.sheets
+                    .flatMap((item) => photosForSheet(item))
+                    .filter((photo) => photo.document_type === "category")
+                    .map((photo) => [String(photo.id), photo])).values()];
+                  const selectedView = documentViewBySheet[group.key] || "digital";
+                  const groupVoided = group.sheets.some((item) => voidedSheetIds.has(String(item.id)));
                   return (
-                    <article key={sheet.id} style={{ border: "1px solid #ff0000", borderRadius: "10px", background: "#171c27", padding: ".85rem" }}>
-                      <strong style={{ color: "#fff", display: "block", lineHeight: 1.45 }}>{sheet.club_local} {score.local} - {score.visitor} {sheet.club_visitante}</strong>
-                      {voidedSheetIds.has(String(sheet.id)) && (
+                    <article key={group.key} style={{ border: "1px solid #ff0000", borderRadius: "10px", background: "#171c27", padding: ".85rem" }}>
+                      <strong style={{ color: "#fff", display: "block", lineHeight: 1.45 }}>{localName} {score.local} - {score.visitor} {visitorName}</strong>
+                      {groupVoided && (
                         <strong style={{ display: "inline-block", marginTop: ".35rem", padding: ".25rem .45rem", border: "1px solid #ff0000", borderRadius: "5px", color: "#ff0000", fontSize: ".68rem", letterSpacing: ".05em" }}>
                           RESULTADO ANULADO · SOLO HISTORIAL
                         </strong>
                       )}
-                      <small style={{ display: "block", color: "#bbb", marginTop: ".25rem" }}>{getTournamentTitle(sheet.tournament_id)} · {sheet.categoria || "Sin categoría"} · {sheet.jornada ? `Jornada ${sheet.jornada}` : "Jornada sin indicar"} · {formatDate(sheet.fecha_partido)}</small>
+                      <small style={{ display: "block", color: "#bbb", marginTop: ".25rem" }}>{getTournamentTitle(sheet.tournament_id)} · {sheet.categoria || "Sin categoría"} · {sheet.jornada ? `Jornada ${sheet.jornada}` : "Jornada sin indicar"} · {formatDate(group.match?.scheduled_date || sheet.fecha_partido)}</small>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".55rem", marginTop: ".8rem" }}>
-                        <button type="button" onClick={() => setDocumentViewBySheet((previous) => ({ ...previous, [sheet.id]: "digital" }))} style={{ padding: ".65rem .35rem", border: "1px solid #ff0000", borderRadius: "8px", background: selectedView === "digital" ? "#ff0000" : "#101010", color: "#fff", fontWeight: 900, fontSize: ".75rem" }}>PLANILLA DIGITAL</button>
-                        <button type="button" onClick={() => setDocumentViewBySheet((previous) => ({ ...previous, [sheet.id]: "physical" }))} style={{ padding: ".65rem .35rem", border: "1px solid #ff0000", borderRadius: "8px", background: selectedView === "physical" ? "#ff0000" : "#101010", color: "#fff", fontWeight: 900, fontSize: ".75rem" }}>PLANILLA FÍSICA</button>
+                        <button type="button" onClick={() => setDocumentViewBySheet((previous) => ({ ...previous, [group.key]: "digital" }))} style={{ padding: ".65rem .35rem", border: "1px solid #ff0000", borderRadius: "8px", background: selectedView === "digital" ? "#ff0000" : "#101010", color: "#fff", fontWeight: 900, fontSize: ".75rem" }}>PLANILLAS DIGITALES · {group.sheets.length}</button>
+                        <button type="button" onClick={() => setDocumentViewBySheet((previous) => ({ ...previous, [group.key]: "physical" }))} style={{ padding: ".65rem .35rem", border: "1px solid #ff0000", borderRadius: "8px", background: selectedView === "physical" ? "#ff0000" : "#101010", color: "#fff", fontWeight: 900, fontSize: ".75rem" }}>PLANILLAS FÍSICAS</button>
                       </div>
                       {selectedView === "digital" ? (
                         <div style={{ marginTop: ".8rem", borderTop: "1px solid #444", paddingTop: ".7rem" }}>
@@ -485,7 +537,9 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                   </article>
                 ))}
                 {filteredPhotos.filter((photo) =>
-                  !sheets.some((sheet) => isPhotoForSheet(photo, sheet)) &&
+                  !filteredMatchGroups.some((group) => group.sheets.some((sheet) =>
+                    photo.document_type === "category" && String(photo.match_sheet_id) === String(sheet.id)
+                  )) &&
                   !filteredJornadaSheets.some((sheet) => photosForJourney(sheet).some((item) => item.id === photo.id))
                 ).map((photo) => (
                   <article key={`photo-${photo.id}`} style={{ border: "1px solid #555", borderRadius: "10px", background: "#171c27", padding: ".85rem" }}>
@@ -494,7 +548,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                     {photo.signedUrl ? <a href={photo.signedUrl} target="_blank" rel="noreferrer" style={{ color: "#ff0000" }}>Abrir planilla física de la jornada</a> : <span style={{ color: "#ff0000", fontSize: ".8rem" }}>Foto sin acceso disponible</span>}
                   </article>
                 ))}
-                {!filteredSheets.length && !filteredJornadaSheets.length && !filteredPhotos.length && <p style={{ color: "#bbb", textAlign: "center", padding: "1.2rem" }}>No hay documentos que coincidan con esos filtros.</p>}
+                {!filteredMatchGroups.length && !filteredJornadaSheets.length && !filteredPhotos.length && <p style={{ color: "#bbb", textAlign: "center", padding: "1.2rem" }}>No hay documentos que coincidan con esos filtros.</p>}
               </div>
             )}
             <button type="button" className="tc-form-back" onClick={loadArchive} disabled={loading} style={{ marginTop: "1rem" }}>↻ Actualizar archivo</button>
