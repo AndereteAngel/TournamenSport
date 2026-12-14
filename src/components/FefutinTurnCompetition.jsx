@@ -164,7 +164,6 @@ export function FefutinTurnCompetition({
   const [fixtureMode, setFixtureMode] = useState("automatico");
   const [draftEdits, setDraftEdits] = useState({});
   const [draftDates, setDraftDates] = useState({});
-  const [newMatchValues, setNewMatchValues] = useState({});
   const [newJourneyDate, setNewJourneyDate] = useState(getLocalDateValue);
 
   const canManage = isAdmin || isDirectivo;
@@ -295,21 +294,6 @@ export function FefutinTurnCompetition({
     setStarting(false);
   };
 
-  const addDraftMatch = async (roundId, journeyId = roundId) => {
-    const values = newMatchValues[journeyId] || {};
-    if (!values.local_club_id || !values.visitor_club_id) {
-      setError("Elegí los dos clubes para agregar el cruce."); return;
-    }
-    setStarting(true); setError(""); setNotice("");
-    const { error: addError } = await supabase.rpc("add_fefutin_draft_match", {
-      p_round_id: roundId,
-      p_local_club_id: values.local_club_id,
-      p_visitor_club_id: values.visitor_club_id,
-    });
-    if (addError) setError(addError.message || "No se pudo agregar el cruce.");
-    else { setNotice("Cruce agregado en todas las categorías del día."); await loadCompetition(); }
-    setStarting(false);
-  };
 
   const addDraftJourney = async () => {
     if (!newJourneyDate) { setError("Elegí la fecha de la jornada."); return; }
@@ -497,31 +481,7 @@ export function FefutinTurnCompetition({
                 </div>
               );
             }))}
-            {!draftJourneys.some((journey) => journey.matches.length) && <p style={{ color: "#ddd", fontSize: ".78rem", margin: 0 }}>Todavía no hay cruces. Agregalos desde cada jornada.</p>}
-            {draftJourneys.map((journey) => {
-              const category = categories[0];
-              const values = newMatchValues[journey.id] || {};
-              const defaultLocal = category?.clubs?.[0]?.club_id || "";
-              const localId = values.local_club_id || defaultLocal;
-              const defaultVisitor = category?.clubs?.find((club) => club.club_id !== localId)?.club_id || "";
-              const visitorId = values.visitor_club_id || defaultVisitor;
-              const repeated = hasRepeatedDraftPair(category, localId, visitorId);
-              return (
-                <div key={journey.id} style={{ display: "grid", gridTemplateColumns: "minmax(105px,.9fr) minmax(0,1fr) minmax(0,1fr)", gap: ".4rem", alignItems: "center", padding: ".55rem .45rem", background: "#202633", borderRadius: "7px" }}>
-                  <strong style={{ color: "#fff", fontSize: ".7rem" }}>Nuevo cruce · {journey.number}</strong>
-                  <select aria-label="Nuevo club local" value={localId} onChange={(event) => setNewMatchValues((current) => ({ ...current, [journey.id]: { ...values, local_club_id: event.target.value, visitor_club_id: "" } }))} style={{ minWidth: 0, width: "100%", padding: ".5rem .25rem", borderRadius: "6px", background: "#fff", color: "#171c27", fontSize: ".72rem" }}>
-                    {(category?.clubs || []).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
-                  </select>
-                  <div style={{ display: "grid", gap: ".3rem" }}>
-                    <select aria-label="Nuevo club visitante" value={visitorId} onChange={(event) => setNewMatchValues((current) => ({ ...current, [journey.id]: { ...values, visitor_club_id: event.target.value } }))} style={{ minWidth: 0, width: "100%", padding: ".5rem .25rem", borderRadius: "6px", background: "#fff", color: "#171c27", fontSize: ".72rem" }}>
-                      {(category?.clubs || []).filter((club) => club.club_id !== localId).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
-                    </select>
-                    <button type="button" onClick={() => addDraftMatch(journey.roundId, journey.id)} disabled={starting || !journey.roundId || !localId || !visitorId || repeated} style={{ padding: ".45rem .3rem", border: 0, borderRadius: "6px", background: "#ff0000", color: "#fff", fontWeight: 900, fontSize: ".66rem" }}>+ AGREGAR CRUCE</button>
-                  </div>
-                  {repeated && <span style={{ gridColumn: "1 / -1", color: "#fca5a5", fontSize: ".68rem" }}>Ese enfrentamiento ya está registrado y no se puede repetir.</span>}
-                </div>
-              );
-            })}
+            {!draftJourneys.some((journey) => journey.matches.length) && <p style={{ color: "#ddd", fontSize: ".78rem", margin: 0 }}>Todavía no hay cruces cargados en este borrador.</p>}
           </div>
 
           <button type="button" onClick={publishDraft} disabled={starting || !draftJourneys.length} style={{ padding: ".85rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
