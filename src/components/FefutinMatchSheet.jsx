@@ -449,7 +449,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
       const saved = match?.referee_closed ? true : await save();
       if (!saved) return;
       const closed = await onCloseJourney?.({ turnJourneyId: match.turn_journey_id });
-      if (closed) onClose?.();
+      if (closed) onClose?.({ refresh: true });
     } catch (err) {
       setError(err?.message || "No se pudo cerrar la jornada.");
     } finally {
@@ -457,14 +457,10 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
     }
   };
 
-  const backToJourney = async () => {
+  const backToJourney = () => {
     if (saving || closingJourney) return;
-    // Volver conserva la carga sin finalizar el partido ni la jornada.
-    if (isReferee && !match?.referee_closed) {
-      const saved = await save();
-      if (!saved) return;
-    }
-    onClose?.();
+    // Volver solo cambia de pantalla: no guarda ni consulta Supabase.
+    onClose?.({ refresh: false });
   };
 
   const renderPlayerCell = (player, side) => {

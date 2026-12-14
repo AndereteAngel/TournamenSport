@@ -5721,7 +5721,7 @@ export function TournamenSportApp() {
             isReferee={isArbitro}
             isAdmin={isAdmin || isDirectivo}
             onCloseJourney={({ turnJourneyId }) => handleCloseJourney({ turnJourneyId })}
-            onClose={async () => { setNormalizedMatchToOpen(null); await refreshRefereeJourneyData(); setActiveView(normalizedMatchReturnView); }}
+            onClose={async ({ refresh = false } = {}) => { setNormalizedMatchToOpen(null); setActiveView(normalizedMatchReturnView); if (refresh) await refreshRefereeJourneyData(); }}
           />
         </section>
       ) : activeView === "fefutin-turns" && activeTournament ? (
