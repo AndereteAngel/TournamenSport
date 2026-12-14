@@ -47,6 +47,11 @@ const buildGeneralStandings = (competition) => {
 
   (competition?.categories || []).forEach((category) => {
     (category.rounds || []).forEach((round) => {
+      // La tabla general solo consolida una jornada cuando el cierre global
+      // marcó sus rondas como finalizadas. Las tablas de categoría son independientes.
+      const journeyClosed = ["finalizada", "finalizado"].includes(normalize(round.status));
+      if (!journeyClosed) return;
+
       (round.matches || []).forEach((match) => {
         const closed = Boolean(match.referee_closed) || match.status === "finalizado";
         if (!closed || match.score1 == null || match.score2 == null) return;
@@ -552,7 +557,7 @@ export function FefutinTurnCompetition({
               </table>
             </div>
           )}
-          <div className="tc-fefutin-table-actions"><small>Los puntos se actualizan al cierre digital de cada partido.</small><button type="button" onClick={() => setStandingsExpanded((expanded) => !expanded)} aria-expanded={standingsExpanded}>{standingsExpanded ? "OCULTAR ESTADÍSTICAS ▲" : "VER TABLA COMPLETA ▼"}</button></div>
+          <div className="tc-fefutin-table-actions"><small>La tabla general consolida los puntos cuando se cierra la jornada completa.</small><button type="button" onClick={() => setStandingsExpanded((expanded) => !expanded)} aria-expanded={standingsExpanded}>{standingsExpanded ? "OCULTAR ESTADÍSTICAS ▲" : "VER TABLA COMPLETA ▼"}</button></div>
         </section>
       )}
 
