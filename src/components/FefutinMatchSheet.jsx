@@ -133,8 +133,8 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
               : Number(player.numero_camiseta),
             goles: Number(player.goles || 0),
             es_capitan: Boolean(player.es_capitan),
-            tarjetas_amarillas: Number(player.tarjetas_amarillas || 0),
-            tarjetas_rojas: Number(player.tarjetas_rojas || 0),
+            tarjetas_amarillas: Number(player.tarjetas_amarillas || 0) || "",
+            tarjetas_rojas: Number(player.tarjetas_rojas || 0) || "",
             estado_habilitacion: getPlayerStatus(player),
             observaciones: player.observaciones || "",
           }));
@@ -229,8 +229,8 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
                 numero_camiseta: item.jersey_number === "" || item.jersey_number == null ? "" : Number(item.jersey_number),
                 goles: 0,
                 es_capitan: false,
-                tarjetas_amarillas: 0,
-                tarjetas_rojas: 0,
+                tarjetas_amarillas: "",
+                tarjetas_rojas: "",
                 estado_habilitacion: getPlayerStatus(official),
                 observaciones: "",
               };
@@ -294,7 +294,14 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
             const savedByPlayer = new Map(rows.map((item) => [item.player_id, item]));
             return players.map((player) => {
               const saved = savedByPlayer.get(player.player_id);
-              return saved ? { ...player, ...saved, carnet_number: player.carnet_number, dni: player.dni } : player;
+              return saved ? {
+                ...player,
+                ...saved,
+                carnet_number: player.carnet_number,
+                dni: player.dni,
+                tarjetas_amarillas: Number(saved.tarjetas_amarillas || 0) || "",
+                tarjetas_rojas: Number(saved.tarjetas_rojas || 0) || "",
+              } : player;
             });
           };
           local = mergeSaved(local, localSaved);
@@ -458,10 +465,10 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
       </td>
       <td className="fefutin-status" style={{ color:statusColor }}>{player.estado_habilitacion === "HABILITADO" ? "HABIL." : player.estado_habilitacion === "NO HABILITADO" ? "NO HABIL." : "PEND. VERIF."}</td>
       {isReferee ? <>
-        <td className="fefutin-goals"><input aria-label={"Goles " + player.nombre} type="number" min="0" step="1" value={player.goles ?? 0} disabled={Boolean(match?.referee_closed)} onChange={(event) => updatePlayer(side, player.player_id, "goles", event.target.value)} /></td>
+        <td className="fefutin-goals"><input aria-label={"Goles " + player.nombre} type="text" inputMode="numeric" pattern="[0-9]*" value={player.goles ?? 0} disabled={Boolean(match?.referee_closed)} onChange={(event) => updatePlayer(side, player.player_id, "goles", event.target.value)} /></td>
         <td className="fefutin-cards">
-          <label>A <input aria-label={"Tarjetas amarillas " + player.nombre} type="number" min="0" step="1" value={player.tarjetas_amarillas ?? 0} disabled={Boolean(match?.referee_closed)} onChange={(event) => updatePlayer(side, player.player_id, "tarjetas_amarillas", event.target.value)} /></label>
-          <label>R <input aria-label={"Tarjetas rojas " + player.nombre} type="number" min="0" step="1" value={player.tarjetas_rojas ?? 0} disabled={Boolean(match?.referee_closed)} onChange={(event) => updatePlayer(side, player.player_id, "tarjetas_rojas", event.target.value)} /></label>
+          <label>A <input aria-label={"Tarjetas amarillas " + player.nombre} type="text" inputMode="numeric" pattern="[0-9]*" value={player.tarjetas_amarillas ?? ""} disabled={Boolean(match?.referee_closed)} onChange={(event) => updatePlayer(side, player.player_id, "tarjetas_amarillas", event.target.value)} /></label>
+          <label>R <input aria-label={"Tarjetas rojas " + player.nombre} type="text" inputMode="numeric" pattern="[0-9]*" value={player.tarjetas_rojas ?? ""} disabled={Boolean(match?.referee_closed)} onChange={(event) => updatePlayer(side, player.player_id, "tarjetas_rojas", event.target.value)} /></label>
         </td>
       </> : <><td className="fefutin-goals"></td><td className="fefutin-cards"></td></>}
     </>;
