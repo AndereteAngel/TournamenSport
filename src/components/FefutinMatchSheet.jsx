@@ -439,7 +439,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
   };
 
   const closeCategory = async () => {
-    if (!isReferee || !match?.id || closingCategory || saving) return;
+    if (!isReferee || !match?.id || !match?.turn_journey_id || closingCategory || saving) return;
     setClosingCategory(true);
     setError("");
     setNotice("");
@@ -829,7 +829,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
           {error&&<p className="fefutin-no-print" style={{color:"#ff0000"}}>{error}</p>}
           <div className="fefutin-sheet-actions fefutin-no-print">
             <button type="button" onClick={backToJourney} disabled={saving || closingCategory} style={{background:"#343a40",color:"#fff",borderColor:"#343a40"}}>VOLVER</button>
-            {isReferee && match?.id && !match?.referee_closed && <button type="button" onClick={closeCategory} disabled={saving || closingCategory} style={{background:"#166534",color:"#fff",borderColor:"#166534"}}>{saving || closingCategory ? "CERRANDO CATEGORÍA..." : "CERRAR PLANILLA DE CATEGORÍA"}</button>}
+            {isReferee && match?.id && match?.turn_journey_id && !match?.referee_closed && <button type="button" onClick={closeCategory} disabled={saving || closingCategory} style={{background:"#166534",color:"#fff",borderColor:"#166534"}}>{saving || closingCategory ? "CERRANDO CATEGORÍA..." : "CERRAR PLANILLA DE CATEGORÍA"}</button>}
             {match?.referee_closed && <strong style={{color:"#166534",alignSelf:"center"}}>✓ PARTIDO CERRADO · SOLO LECTURA</strong>}
           </div>
 
