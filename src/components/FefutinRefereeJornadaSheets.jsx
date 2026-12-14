@@ -58,6 +58,8 @@ const buildTurnStandings = (competition) => {
 export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpenMatch }) {
   const [savedKeys, setSavedKeys] = useState(() => new Set());
   const [savingKey, setSavingKey] = useState("");
+  const [closingJourneyKey, setClosingJourneyKey] = useState("");
+  const [closedJourneyIds, setClosedJourneyIds] = useState(() => new Set());
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [archiveLoaded, setArchiveLoaded] = useState(false);
@@ -135,6 +137,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
       details,
       assignedMatches,
       allClosed,
+      journeyClosed: closedJourneyIds.has(String(jornada.turn_journey_id || "")),
       legacyPendingReview,
       matchCount: details.length,
       partidosJugados: details.filter((detail) => detail.resultadoCargado).length,
@@ -142,14 +145,32 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
       totalPointsTeam1,
       totalPointsTeam2,
     };
-  }), [jornadas, currentUser?.id]);
+  }), [jornadas, currentUser?.id, closedJourneyIds]);
 
   useEffect(() => {
     let active = true;
     const ids = [...new Set(planillas.map((j) => j.turnId).filter(Boolean).map(String))];
     if (!ids.length) { setTurnStandingsById({}); setTurnStandingsErrors({}); return () => { active = false; }; }
     Promise.all(ids.map(async (turnId) => { const { data, error } = await supabase.rpc("get_fefutin_turn_competition", { p_turn_id: turnId }); return { turnId, data, error }; }))
-      .then((results) => { if (!active) return; const next = {}, errors = {}; results.forEach(({turnId,data,error}) => { if (error) errors[turnId] = error.message || "No se pudo cargar la tabla acumulada."; else next[turnId] = buildTurnStandings(data); }); setTurnStandingsById(next); setTurnStandingsErrors(errors); });
+      .then((results) => {
+        if (!active) return;
+        const next = {}, errors = {}, journeyRounds = new Map();
+        results.forEach(({ turnId, data, error }) => {
+          if (error) { errors[turnId] = error.message || "No se pudo cargar la tabla acumulada."; return; }
+          next[turnId] = buildTurnStandings(data);
+          (data?.categories || []).forEach((category) => (category.rounds || []).forEach((round) => {
+            if (!round.turn_journey_id) return;
+            const key = String(round.turn_journey_id);
+            if (!journeyRounds.has(key)) journeyRounds.set(key, []);
+            journeyRounds.get(key).push(["finalizada", "finalizado"].includes(String(round.status || "").trim().toLocaleLowerCase("es")));
+          }));
+        });
+        setTurnStandingsById(next);
+        setTurnStandingsErrors(errors);
+        setClosedJourneyIds(new Set([...journeyRounds.entries()]
+          .filter(([, states]) => states.length > 0 && states.every(Boolean))
+          .map(([journeyId]) => journeyId)));
+      });
     return () => { active = false; };
   }, [planillas.map((j) => j.turnId || "").filter(Boolean).sort().join("|")]);
 
@@ -171,7 +192,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
   }, [currentUser?.id]);
 
   const preparePhotoBatch = async (jornada) => {
-    if (!currentUser?.id || !jornada?.allClosed || !jornada.turnJourneyId || preparingPhotoKey) return;
+    if (!currentUser?.id || !jornada?.journeyClosed || !jornada.turnJourneyId || preparingPhotoKey) return;
     setPreparingPhotoKey(jornada.jornadaKey);
     setError("");
     setMessage("");
@@ -388,8 +409,28 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
     popup.document.close();
     window.setTimeout(() => { popup.focus(); popup.print(); }, 300);
   };
+  const closeJourney = async (jornada) => {
+    if (!currentUser?.id || !jornada?.allClosed || !jornada.turnJourneyId || closingJourneyKey) return;
+    setClosingJourneyKey(jornada.jornadaKey);
+    setError("");
+    setMessage("");
+    try {
+      const { data, error: closeError } = await supabase.rpc("referee_close_normalized_journey_from_sheet", {
+        p_turn_journey_id: jornada.turnJourneyId,
+      });
+      if (closeError) throw closeError;
+      setClosedJourneyIds((previous) => new Set([...previous, String(jornada.turnJourneyId)]));
+      setMessage("Jornada " + String(data?.journey_number || jornada.journeyNumber || "") +
+        " cerrada correctamente. Se consolidó la jornada completa sin volver a cerrar sus partidos.");
+    } catch (err) {
+      setError(err?.message || "No se pudo cerrar la jornada.");
+    } finally {
+      setClosingJourneyKey("");
+    }
+  };
+
   const archiveJornada = async (jornada) => {
-    if (!currentUser?.id || !jornada?.allClosed || !jornada.assignedMatches.length ||
+    if (!currentUser?.id || !jornada?.journeyClosed || !jornada.assignedMatches.length ||
         savedKeys.has(jornada.jornadaKey) || savingKey) return;
     if (!jornada.tournamentId) {
       setError("No se pudo identificar la rama, el día o la jornada. No se archivó para evitar guardar información incompleta.");
@@ -437,7 +478,7 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
   useEffect(() => {
     if (!archiveLoaded || !currentUser?.id || savingKey) return;
     const ready = planillas.find((jornada) =>
-      jornada.allClosed && jornada.assignedMatches.length > 0 &&
+      jornada.journeyClosed && jornada.assignedMatches.length > 0 &&
       !savedKeys.has(jornada.jornadaKey) &&
       !autoArchiveAttempted.current.has(jornada.jornadaKey)
     );
@@ -649,7 +690,17 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                   </div>
                 )}
 
-                {jornada.allClosed && (
+                {jornada.allClosed && !jornada.journeyClosed && (
+                  <section style={{ display: "grid", gap: ".6rem", padding: ".8rem", background: "#080b10", border: "1px solid #ff0000", borderRadius: "9px" }}>
+                    <strong style={{ color: "#ff0000", textAlign: "center", fontSize: ".8rem" }}>TODAS LAS CATEGORÍAS CERRADAS</strong>
+                    <p style={{ margin: 0, color: "#ccc", fontSize: ".74rem", textAlign: "center" }}>Las planillas individuales ya están cerradas. Ahora podés cerrar la jornada general; esta acción no vuelve a guardar ni cerrar partidos.</p>
+                    <button type="button" disabled={Boolean(closingJourneyKey)} onClick={() => closeJourney(jornada)} style={{ width: "100%", padding: ".75rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
+                      {closingJourneyKey === jornada.jornadaKey ? "CERRANDO JORNADA..." : "CERRAR JORNADA"}
+                    </button>
+                  </section>
+                )}
+
+                {jornada.journeyClosed && (
                   <section style={{ display: "grid", gap: ".6rem", padding: ".8rem", background: "#080b10", border: "1px solid #ff0000", borderRadius: "9px" }}>
                     <strong style={{ color: "#ff0000", textAlign: "center", fontSize: ".78rem" }}>RESPALDO DOCUMENTAL · FOTOS FÍSICAS</strong>
                     <p style={{ margin: 0, color: "#ccc", fontSize: ".72rem", textAlign: "center" }}>
