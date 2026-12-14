@@ -29,10 +29,10 @@ const getPlayerStatus = (player) => {
   return "PENDIENTE DE VERIFICACIÓN";
 };
 
-export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initialSide = "local", onClose, isReferee = false, isAdmin = false, onCloseJourney }) {
+export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initialSide = "local", onClose, isReferee = false, isAdmin = false, onCloseCategory }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [closingJourney, setClosingJourney] = useState(false);
+  const [closingCategory, setClosingCategory] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [activeSide, setActiveSide] = useState(initialSide === "visitante" ? "visitante" : "local");
@@ -438,9 +438,9 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
     }
   };
 
-  const closeJourney = async () => {
-    if (!isReferee || !match?.turn_journey_id || closingJourney || saving) return;
-    setClosingJourney(true);
+  const closeCategory = async () => {
+    if (!isReferee || !match?.id || closingCategory || saving) return;
+    setClosingCategory(true);
     setError("");
     setNotice("");
     try {
@@ -448,17 +448,17 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
       // está bloqueada y no debe volver a guardarse desde el cliente.
       const saved = match?.referee_closed ? true : await save();
       if (!saved) return;
-      const closed = await onCloseJourney?.({ turnJourneyId: match.turn_journey_id });
+      const closed = await onCloseCategory?.({ matchId: match.id });
       if (closed) onClose?.({ refresh: true });
     } catch (err) {
-      setError(err?.message || "No se pudo cerrar la jornada.");
+      setError(err?.message || "No se pudo cerrar la planilla de categoría.");
     } finally {
-      setClosingJourney(false);
+      setClosingCategory(false);
     }
   };
 
   const backToJourney = () => {
-    if (saving || closingJourney) return;
+    if (saving || closingCategory) return;
     // Volver solo cambia de pantalla: no guarda ni consulta Supabase.
     onClose?.({ refresh: false });
   };
@@ -828,8 +828,8 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
           {notice&&<p className="fefutin-no-print" style={{color:"#166534",fontWeight:700}}>{notice}</p>}
           {error&&<p className="fefutin-no-print" style={{color:"#ff0000"}}>{error}</p>}
           <div className="fefutin-sheet-actions fefutin-no-print">
-            <button type="button" onClick={backToJourney} disabled={saving || closingJourney} style={{background:"#343a40",color:"#fff",borderColor:"#343a40"}}>VOLVER</button>
-            {isReferee && match?.turn_journey_id && <button type="button" onClick={closeJourney} disabled={saving || closingJourney} style={{background:"#166534",color:"#fff",borderColor:"#166534"}}>{saving || closingJourney ? "CERRANDO JORNADA..." : "CERRAR JORNADA"}</button>}
+            <button type="button" onClick={backToJourney} disabled={saving || closingCategory} style={{background:"#343a40",color:"#fff",borderColor:"#343a40"}}>VOLVER</button>
+            {isReferee && match?.id && !match?.referee_closed && <button type="button" onClick={closeCategory} disabled={saving || closingCategory} style={{background:"#166534",color:"#fff",borderColor:"#166534"}}>{saving || closingCategory ? "CERRANDO CATEGORÍA..." : "CERRAR PLANILLA DE CATEGORÍA"}</button>}
             {match?.referee_closed && <strong style={{color:"#166534",alignSelf:"center"}}>✓ PARTIDO CERRADO · SOLO LECTURA</strong>}
           </div>
 
