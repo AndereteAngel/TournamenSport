@@ -6131,9 +6131,9 @@ export function TournamenSportApp() {
                 : "Abrir designaciones: todavía no tenés jornadas asignadas"}
               aria-live="polite"
               className="tc-home-designations-card"
-              style={{ width: "100%", display: "flex", alignItems: "center", gap: ".8rem", margin: "1rem 0", padding: "1rem", background: "#fff", border: "2px solid #ff0000", borderRadius: "12px", color: "#171c27", textAlign: "left", cursor: "pointer", boxShadow: refereeJornadas.length ? "0 3px 14px rgba(255,0,0,.2)" : "0 3px 12px rgba(255,0,0,.08)" }}
+              style={{ width: "100%", display: "flex", alignItems: "center", gap: ".8rem", margin: "1rem 0", padding: "1rem", background: "#fff", border: "2px solid #ff0000", borderRadius: "12px", color: "#171c27", textAlign: "left", cursor: "pointer", boxShadow: refereeJornadasActivas.length ? "0 3px 14px rgba(255,0,0,.2)" : "0 3px 12px rgba(255,0,0,.08)" }}
             >
-              <span aria-hidden="true" style={{ width: "13px", height: "13px", flex: "0 0 13px", borderRadius: "50%", background: refereeJornadas.length ? "#ff0000" : "#9ca3af", boxShadow: refereeJornadas.length ? "0 0 0 5px rgba(255,0,0,.13)" : "none" }} />
+              <span aria-hidden="true" style={{ width: "13px", height: "13px", flex: "0 0 13px", borderRadius: "50%", background: refereeJornadasActivas.length ? "#ff0000" : "#9ca3af", boxShadow: refereeJornadasActivas.length ? "0 0 0 5px rgba(255,0,0,.13)" : "none" }} />
               <span style={{ flex: 1, minWidth: 0 }}>
                 <strong style={{ display: "block", color: "#171c27", fontSize: ".9rem", letterSpacing: ".07em" }}>DESIGNACIONES</strong>
                 <small style={{ display: "block", color: "#444", marginTop: ".2rem" }}>
