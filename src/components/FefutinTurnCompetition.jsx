@@ -164,6 +164,7 @@ export function FefutinTurnCompetition({
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [sheetMatch, setSheetMatch] = useState(null);
   const [startDate, setStartDate] = useState(getLocalDateValue);
   const [daysBetween, setDaysBetween] = useState(7);
   const [fixtureMode, setFixtureMode] = useState("automatico");
@@ -721,16 +722,23 @@ export function FefutinTurnCompetition({
                   const awayLogo = awayClub?.logo_path ? supabase.storage.from("fefutin-clubs").getPublicUrl(awayClub.logo_path).data.publicUrl : null;
                   const hasResult = match.score1 != null && match.score2 != null;
                   return (
-                    <div key={match.id} className="tc-fefutin-match-card" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto minmax(0,1fr)", gap: ".55rem", alignItems: "center", padding: ".75rem .6rem", background: "#171c27", border: "1px solid #333", borderRadius: "9px" }}>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: ".4rem", minWidth: 0 }}>
-                        {homeLogo ? <img src={homeLogo} alt={`Escudo de ${match.team1}`} loading="lazy" style={{ width: "30px", height: "30px", objectFit: "contain", flexShrink: 0 }} /> : <span aria-hidden="true" style={{ width: "30px", textAlign: "center", flexShrink: 0 }}>⚽</span>}
-                        <strong style={{ fontSize: ".78rem", lineHeight: 1.2, overflowWrap: "anywhere" }}>{match.team1}</strong>
+                    <div key={match.id} style={{ display: "grid", gap: ".45rem" }}>
+                      <div className="tc-fefutin-match-card" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto minmax(0,1fr)", gap: ".55rem", alignItems: "center", padding: ".75rem .6rem", background: "#171c27", border: "1px solid #333", borderRadius: "9px" }}>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: ".4rem", minWidth: 0 }}>
+                          {homeLogo ? <img src={homeLogo} alt={`Escudo de ${match.team1}`} loading="lazy" style={{ width: "30px", height: "30px", objectFit: "contain", flexShrink: 0 }} /> : <span aria-hidden="true" style={{ width: "30px", textAlign: "center", flexShrink: 0 }}>⚽</span>}
+                          <strong style={{ fontSize: ".78rem", lineHeight: 1.2, overflowWrap: "anywhere" }}>{match.team1}</strong>
+                        </div>
+                        <strong style={{ minWidth: "54px", textAlign: "center", color: hasResult ? "#fff" : "#ff0000", fontSize: "1rem", fontWeight: 900, whiteSpace: "nowrap" }}>{hasResult ? `${match.score1} - ${match.score2}` : "VS"}</strong>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: ".4rem", minWidth: 0 }}>
+                          <strong style={{ fontSize: ".78rem", lineHeight: 1.2, textAlign: "right", overflowWrap: "anywhere" }}>{match.team2}</strong>
+                          {awayLogo ? <img src={awayLogo} alt={`Escudo de ${match.team2}`} loading="lazy" style={{ width: "30px", height: "30px", objectFit: "contain", flexShrink: 0 }} /> : <span aria-hidden="true" style={{ width: "30px", textAlign: "center", flexShrink: 0 }}>⚽</span>}
+                        </div>
                       </div>
-                      <strong style={{ minWidth: "54px", textAlign: "center", color: hasResult ? "#fff" : "#ff0000", fontSize: "1rem", fontWeight: 900, whiteSpace: "nowrap" }}>{hasResult ? `${match.score1} - ${match.score2}` : "VS"}</strong>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: ".4rem", minWidth: 0 }}>
-                        <strong style={{ fontSize: ".78rem", lineHeight: 1.2, textAlign: "right", overflowWrap: "anywhere" }}>{match.team2}</strong>
-                        {awayLogo ? <img src={awayLogo} alt={`Escudo de ${match.team2}`} loading="lazy" style={{ width: "30px", height: "30px", objectFit: "contain", flexShrink: 0 }} /> : <span aria-hidden="true" style={{ width: "30px", textAlign: "center", flexShrink: 0 }}>⚽</span>}
-                      </div>
+                      {match.referee_closed && hasResult && (
+                        <button type="button" onClick={() => setSheetMatch({ ...match, category: activeCategory.name, roundNumber: round.round_number, scheduledDate: round.scheduled_date })} style={{ justifySelf: "start", display: "inline-flex", alignItems: "center", gap: ".4rem", padding: ".48rem .72rem", border: "1px solid #ff0000", borderRadius: "7px", background: "rgba(255,0,0,.1)", color: "#fff", fontSize: ".68rem", fontWeight: 900, letterSpacing: ".04em", cursor: "pointer" }}>
+                          <span aria-hidden="true">▤</span> VER PLANILLA
+                        </button>
+                      )}
                     </div>
                   );
                 })}
@@ -746,6 +754,75 @@ export function FefutinTurnCompetition({
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "1rem" }}>
         <button type="button" onClick={loadCompetition} disabled={loading} className="tc-form-back">↻ Actualizar día</button>
       </div>
+      {sheetMatch && (
+        <div role="presentation" onClick={() => setSheetMatch(null)} style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem", background: "rgba(0,0,0,.82)", backdropFilter: "blur(5px)" }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="fefutin-sheet-title" onClick={(event) => event.stopPropagation()} style={{ width: "min(720px, 100%)", maxHeight: "90vh", overflowY: "auto", padding: "1rem", boxSizing: "border-box", background: "#101010", color: "#fff", border: "1px solid #ff0000", borderRadius: "14px", boxShadow: "0 18px 60px rgba(0,0,0,.55)" }}>
+            <header style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: ".8rem", marginBottom: ".9rem" }}>
+              <div style={{ minWidth: 0 }}>
+                <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".13em" }}>FEFUTIN · PLANILLA OFICIAL</small>
+                <h3 id="fefutin-sheet-title" style={{ margin: ".35rem 0", fontSize: "1.05rem" }}>{sheetMatch.category} · JORNADA {sheetMatch.roundNumber}</h3>
+                <p style={{ margin: 0, color: "#aeb8c7", fontSize: ".75rem" }}>{sheetMatch.scheduledDate ? formatFixtureDate(sheetMatch.scheduledDate) : "Fecha no informada"}{sheetMatch.scheduled_time ? " · " + String(sheetMatch.scheduled_time).slice(0, 5) : ""}{sheetMatch.venue_address ? " · " + sheetMatch.venue_address : ""}</p>
+              </div>
+              <button type="button" onClick={() => setSheetMatch(null)} aria-label="Cerrar planilla" style={{ flexShrink: 0, width: "36px", height: "36px", border: "1px solid #515b6b", borderRadius: "8px", background: "#202938", color: "#fff", fontSize: "1.1rem", cursor: "pointer" }}>×</button>
+            </header>
+            <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto minmax(0,1fr)", alignItems: "center", gap: ".55rem", padding: ".8rem", marginBottom: ".9rem", border: "1px solid #343c49", borderRadius: "10px", background: "#171c27" }}>
+              <strong style={{ overflowWrap: "anywhere", fontSize: ".82rem" }}>{sheetMatch.team1}</strong>
+              <strong style={{ color: "#ff0000", fontSize: "1.25rem", whiteSpace: "nowrap" }}>{sheetMatch.score1} - {sheetMatch.score2}</strong>
+              <strong style={{ textAlign: "right", overflowWrap: "anywhere", fontSize: ".82rem" }}>{sheetMatch.team2}</strong>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: ".7rem" }}>
+              {[
+                { key: "local", label: sheetMatch.team1 },
+                { key: "visitante", label: sheetMatch.team2 },
+              ].map((side) => {
+                const summary = sheetMatch.sheet_summary?.[side.key] || {};
+                const events = Array.isArray(summary.events) ? summary.events : [];
+                const goals = events.filter((item) => Number(item.goals) > 0);
+                const sanctions = events.filter((item) => Number(item.yellow_cards) > 0 || Number(item.red_cards) > 0);
+                const notes = events.filter((item) => item.observations);
+                return (
+                  <section key={side.key} style={{ display: "grid", alignContent: "start", gap: ".55rem", padding: ".8rem", border: "1px solid #343c49", borderRadius: "10px", background: "#171c27", minWidth: 0 }}>
+                    <strong style={{ fontSize: ".82rem", overflowWrap: "anywhere" }}>{side.label}</strong>
+                    <div>
+                      <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".08em" }}>GOLES</small>
+                      {goals.length ? goals.map((item, index) => (
+                        <p key={side.key + "-goal-" + index} style={{ margin: ".35rem 0", color: "#e5e7eb", fontSize: ".78rem" }}>
+                          ⚽ {item.name || "Jugador sin nombre"} · {item.goals} {Number(item.goals) === 1 ? "gol" : "goles"}
+                        </p>
+                      )) : <p style={{ margin: ".35rem 0", color: "#9ca3af", fontSize: ".75rem" }}>Sin goles individuales registrados.</p>}
+                    </div>
+                    <div>
+                      <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".08em" }}>SANCIONES</small>
+                      {sanctions.length ? sanctions.map((item, index) => (
+                        <p key={side.key + "-card-" + index} style={{ margin: ".35rem 0", color: "#e5e7eb", fontSize: ".78rem" }}>
+                          {item.name || "Jugador sin nombre"}{Number(item.shirt_number) > 0 ? " · Nº " + item.shirt_number : ""} — {[
+                            Number(item.yellow_cards) > 0 ? item.yellow_cards + " amarilla(s)" : "",
+                            Number(item.red_cards) > 0 ? item.red_cards + " roja(s)" : "",
+                          ].filter(Boolean).join(" · ")}
+                        </p>
+                      )) : <p style={{ margin: ".35rem 0", color: "#9ca3af", fontSize: ".75rem" }}>Sin tarjetas registradas.</p>}
+                    </div>
+                    {notes.length > 0 && (
+                      <div>
+                        <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".08em" }}>OBSERVACIONES DE JUGADORES</small>
+                        {notes.map((item, index) => <p key={side.key + "-note-" + index} style={{ margin: ".35rem 0", color: "#cbd5e1", fontSize: ".75rem" }}>{item.name ? item.name + ": " : ""}{item.observations}</p>)}
+                      </div>
+                    )}
+                    {summary.observations && (
+                      <div style={{ paddingTop: ".5rem", borderTop: "1px solid #3b4657" }}>
+                        <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".08em" }}>OBSERVACIONES DE PLANILLA</small>
+                        <p style={{ margin: ".35rem 0 0", color: "#cbd5e1", fontSize: ".75rem" }}>{summary.observations}</p>
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
+            <p style={{ margin: ".8rem 0 0", color: "#86efac", textAlign: "center", fontSize: ".7rem", fontWeight: 800 }}>PLANILLA CERRADA · CONSULTA DE SOLO LECTURA</p>
+          </section>
+        </div>
+      )}
+
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: ".65rem", paddingBottom: ".5rem" }}>
         <button type="button" className="tc-form-back" onClick={onBack} style={{ width: "auto", minWidth: "0", padding: ".58rem .9rem", borderRadius: "8px", fontSize: ".76rem" }}>← Volver a los días</button>
       </div>
