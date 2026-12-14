@@ -676,7 +676,9 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
         /* Ajuste compacto de tarjetas: A y R comparten la columna sin desbordarse */
         .fefutin-sheet-table td.fefutin-cards{padding-left:1px!important;padding-right:1px!important;white-space:nowrap!important;overflow:hidden!important}
         .fefutin-sheet-table td.fefutin-cards label{display:inline-flex!important;flex:0 1 auto!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:1px!important;margin:0!important;padding:0!important;font-size:7px!important;white-space:nowrap!important}
-        .fefutin-sheet-table td.fefutin-cards input{display:inline-block!important;flex:0 1 14px!important;width:14px!important;min-width:0!important;max-width:14px!important;height:17px!important;min-height:17px!important;margin:0!important;padding:0!important;font-size:8px!important}
+        .fefutin-sheet-table td.fefutin-cards input:not([type="checkbox"]){display:inline-block!important;flex:0 1 23px!important;width:23px!important;min-width:23px!important;max-width:23px!important;height:23px!important;min-height:23px!important;margin:0!important;padding:0!important;font-size:10px!important}
+        .fefutin-sheet-table td.fefutin-cards input[type="checkbox"]{appearance:none!important;display:inline-block!important;flex:0 0 23px!important;width:23px!important;min-width:23px!important;max-width:23px!important;height:23px!important;min-height:23px!important;margin:0!important;padding:0!important;border:2px solid #555!important;border-radius:3px!important;background:#fff!important}
+        .fefutin-sheet-table td.fefutin-cards input[type="checkbox"]:checked{background:#ff0000!important;border-color:#ff0000!important;box-shadow:inset 0 0 0 4px #fff!important}
         @media print{
           .fefutin-sheet-table td.fefutin-cards{padding-left:1px!important;padding-right:1px!important}
           .fefutin-sheet-table td.fefutin-cards label{display:inline-flex!important;gap:1px!important;margin:0!important;font-size:6px!important}
