@@ -29,10 +29,10 @@ const getPlayerStatus = (player) => {
   return "PENDIENTE DE VERIFICACIÓN";
 };
 
-export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initialSide = "local", onClose, isReferee = false, isAdmin = false, onCloseMatch }) {
+export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initialSide = "local", onClose, isReferee = false, isAdmin = false, onCloseJourney }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [closingMatch, setClosingMatch] = useState(false);
+  const [closingJourney, setClosingJourney] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [activeSide, setActiveSide] = useState(initialSide === "visitante" ? "visitante" : "local");
@@ -438,19 +438,33 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
     }
   };
 
-  const closeMatch = async () => {
-    if (!isReferee || match?.referee_closed || closingMatch || saving) return;
-    const saved = await save();
-    if (!saved) return;
-    const score1 = localPlayers.reduce((total, player) => total + Number(player.goles || 0), 0);
-    const score2 = visitorPlayers.reduce((total, player) => total + Number(player.goles || 0), 0);
-    setClosingMatch(true);
+  const closeJourney = async () => {
+    if (!isReferee || !match?.turn_journey_id || closingJourney || saving) return;
+    setClosingJourney(true);
+    setError("");
+    setNotice("");
     try {
-      const closed = await onCloseMatch?.({ score1, score2 });
-      if (closed) setNotice("Partido cerrado. La planilla quedó bloqueada.");
+      // Si el partido ya había sido cerrado individualmente, su planilla ya
+      // está bloqueada y no debe volver a guardarse desde el cliente.
+      const saved = match?.referee_closed ? true : await save();
+      if (!saved) return;
+      const closed = await onCloseJourney?.({ turnJourneyId: match.turn_journey_id });
+      if (closed) onClose?.();
+    } catch (err) {
+      setError(err?.message || "No se pudo cerrar la jornada.");
     } finally {
-      setClosingMatch(false);
+      setClosingJourney(false);
     }
+  };
+
+  const backToJourney = async () => {
+    if (saving || closingJourney) return;
+    // Volver conserva la carga sin finalizar el partido ni la jornada.
+    if (isReferee && !match?.referee_closed) {
+      const saved = await save();
+      if (!saved) return;
+    }
+    onClose?.();
   };
 
   const renderPlayerCell = (player, side) => {
@@ -818,11 +832,9 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
           {notice&&<p className="fefutin-no-print" style={{color:"#166534",fontWeight:700}}>{notice}</p>}
           {error&&<p className="fefutin-no-print" style={{color:"#ff0000"}}>{error}</p>}
           <div className="fefutin-sheet-actions fefutin-no-print">
-            <button type="button" onClick={onClose} style={{background:"#ff0000",color:"#fff",borderColor:"#ff0000"}}>CERRAR</button>
-            {isReferee && !match?.referee_closed && <button type="button" onClick={save} disabled={saving || closingMatch} style={{background:"#ff0000",color:"#fff",borderColor:"#ff0000"}}>{saving?"Guardando...":"GUARDAR PLANILLA"}</button>}
-            {isReferee && !match?.referee_closed && <button type="button" onClick={closeMatch} disabled={saving || closingMatch} style={{background:"#166534",color:"#fff",borderColor:"#166534"}}>{closingMatch?"CERRANDO...":"CERRAR PARTIDO"}</button>}
+            <button type="button" onClick={backToJourney} disabled={saving || closingJourney} style={{background:"#343a40",color:"#fff",borderColor:"#343a40"}}>VOLVER</button>
+            {isReferee && match?.turn_journey_id && <button type="button" onClick={closeJourney} disabled={saving || closingJourney} style={{background:"#166534",color:"#fff",borderColor:"#166534"}}>{saving || closingJourney ? "CERRANDO JORNADA..." : "CERRAR JORNADA"}</button>}
             {match?.referee_closed && <strong style={{color:"#166534",alignSelf:"center"}}>✓ PARTIDO CERRADO · SOLO LECTURA</strong>}
-            <button type="button" onClick={()=>window.print()} style={{background:"#ff0000",color:"#fff",borderColor:"#ff0000"}}>IMPRIMIR / GUARDAR PDF</button>
           </div>
 
         </>}

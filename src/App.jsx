@@ -4622,6 +4622,26 @@ export function TournamenSportApp() {
     return true;
   };
 
+  const handleCloseJourney = async ({ turnJourneyId }) => {
+    if (!isArbitro || !turnJourneyId) {
+      showNotice("No tenés permisos o no se pudo identificar la jornada normalizada.");
+      return false;
+    }
+    const { data, error } = await supabase.rpc("referee_close_normalized_journey_from_sheet", {
+      p_turn_journey_id: turnJourneyId,
+    });
+    if (error) {
+      showNotice(error.message || "No se pudo cerrar la jornada completa.");
+      return false;
+    }
+    showNotice(
+      "Jornada " + String(data?.journey_number || "") +
+      " cerrada correctamente. Se finalizaron " + String(data?.matches_closed || 0) +
+      " partidos y todas las planillas quedaron bloqueadas."
+    );
+    return true;
+  };
+
   // =========================================================
   // UNIRSE A TORNEO
   // =========================================================
@@ -5700,12 +5720,7 @@ export function TournamenSportApp() {
             categoryLabel={normalizedMatchToOpen.categoria || normalizedMatchToOpen.category_label || ""}
             isReferee={isArbitro}
             isAdmin={isAdmin || isDirectivo}
-            onCloseMatch={({ score1, score2 }) => handleCloseMatch({
-              normalizedMatchId: normalizedMatchToOpen.id || normalizedMatchToOpen.matchId,
-              matchId: normalizedMatchToOpen.id || normalizedMatchToOpen.matchId,
-              score1,
-              score2,
-            })}
+            onCloseJourney={({ turnJourneyId }) => handleCloseJourney({ turnJourneyId })}
             onClose={async () => { setNormalizedMatchToOpen(null); await refreshRefereeJourneyData(); setActiveView(normalizedMatchReturnView); }}
           />
         </section>
