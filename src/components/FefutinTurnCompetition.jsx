@@ -295,8 +295,8 @@ export function FefutinTurnCompetition({
     setStarting(false);
   };
 
-  const addDraftMatch = async (roundId) => {
-    const values = newMatchValues[roundId] || {};
+  const addDraftMatch = async (roundId, journeyId = roundId) => {
+    const values = newMatchValues[journeyId] || {};
     if (!values.local_club_id || !values.visitor_club_id) {
       setError("Elegí los dos clubes para agregar el cruce."); return;
     }
@@ -516,7 +516,7 @@ export function FefutinTurnCompetition({
                     <select aria-label="Nuevo club visitante" value={visitorId} onChange={(event) => setNewMatchValues((current) => ({ ...current, [journey.id]: { ...values, visitor_club_id: event.target.value } }))} style={{ minWidth: 0, width: "100%", padding: ".5rem .25rem", borderRadius: "6px", background: "#fff", color: "#171c27", fontSize: ".72rem" }}>
                       {(category?.clubs || []).filter((club) => club.club_id !== localId).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
                     </select>
-                    <button type="button" onClick={() => addDraftMatch(journey.roundId)} disabled={starting || !journey.roundId || !localId || !visitorId || repeated} style={{ padding: ".45rem .3rem", border: 0, borderRadius: "6px", background: "#ff0000", color: "#fff", fontWeight: 900, fontSize: ".66rem" }}>+ AGREGAR CRUCE</button>
+                    <button type="button" onClick={() => addDraftMatch(journey.roundId, journey.id)} disabled={starting || !journey.roundId || !localId || !visitorId || repeated} style={{ padding: ".45rem .3rem", border: 0, borderRadius: "6px", background: "#ff0000", color: "#fff", fontWeight: 900, fontSize: ".66rem" }}>+ AGREGAR CRUCE</button>
                   </div>
                   {repeated && <span style={{ gridColumn: "1 / -1", color: "#fca5a5", fontSize: ".68rem" }}>Ese enfrentamiento ya está registrado y no se puede repetir.</span>}
                 </div>
