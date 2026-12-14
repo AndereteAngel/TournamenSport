@@ -438,12 +438,12 @@ export function FefutinTurnCompetition({
               <button type="button" onClick={addDraftJourney} disabled={starting} style={{ padding: ".65rem .8rem", border: 0, borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>+ AGREGAR JORNADA</button>
             </div>
             {draftJourneys.map((journey) => (
-              <div key={journey.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(130px,.8fr) auto", gap: ".45rem", alignItems: "end", padding: ".55rem", background: "#171c27", borderRadius: "7px" }}>
-                <strong style={{ color: "#fff", fontSize: ".8rem" }}>Jornada {journey.number}</strong>
-                <label style={{ display: "grid", gap: ".2rem", fontSize: ".68rem", color: "#ccc" }}>Fecha
-                  <input type="date" value={draftDates[journey.id] ?? journey.scheduled_date} onChange={(event) => setDraftDates((current) => ({ ...current, [journey.id]: event.target.value }))} style={{ minWidth: 0, width: "100%", padding: ".48rem", borderRadius: "6px", background: "#fff", color: "#171c27", boxSizing: "border-box" }} />
+              <div key={journey.id} style={{ display: "grid", gridTemplateColumns: "minmax(76px,.65fr) minmax(0,1.35fr) auto", gap: ".55rem", alignItems: "center", padding: ".7rem", background: "#171c27", border: "1px solid #303744", borderRadius: "10px", minWidth: 0, boxSizing: "border-box" }}>
+                <strong style={{ color: "#fff", fontSize: ".82rem", lineHeight: 1.2 }}>Jornada {journey.number}</strong>
+                <label style={{ display: "grid", gap: ".3rem", minWidth: 0, fontSize: ".68rem", color: "#cbd5e1", fontWeight: 700 }}>FECHA
+                  <input type="date" value={draftDates[journey.id] ?? journey.scheduled_date} onChange={(event) => setDraftDates((current) => ({ ...current, [journey.id]: event.target.value }))} style={{ minWidth: 0, width: "100%", maxWidth: "100%", padding: ".58rem .45rem", border: "1px solid #687080", borderRadius: "8px", background: "#101010", color: "#fff", boxSizing: "border-box", fontSize: ".82rem" }} />
                 </label>
-                <button type="button" onClick={() => saveDraftJourneyDate(journey.id)} disabled={starting} style={{ padding: ".55rem .6rem", border: "1px solid #ff0000", borderRadius: "7px", background: "#222", color: "#fff", fontWeight: 800, fontSize: ".68rem" }}>GUARDAR</button>
+                <button type="button" onClick={() => saveDraftJourneyDate(journey.id)} disabled={starting} style={{ alignSelf: "end", padding: ".62rem .7rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, fontSize: ".68rem", whiteSpace: "nowrap" }}>GUARDAR</button>
               </div>
             ))}
             {!draftJourneys.length && <p style={{ color: "#ddd", fontSize: ".78rem", margin: 0 }}>Todavía no hay jornadas.</p>}
@@ -451,31 +451,34 @@ export function FefutinTurnCompetition({
 
           <div style={{ display: "grid", gap: ".55rem" }}>
             <strong style={{ color: "#fff", fontSize: ".88rem" }}>CRUCES</strong>
-            <div style={{ display: "grid", gridTemplateColumns: "minmax(105px,.9fr) minmax(0,1fr) minmax(0,1fr)", gap: ".4rem", padding: ".35rem .5rem", color: "#aaa", fontSize: ".68rem", fontWeight: 900 }}>
-              <span>FECHA / JORNADA</span><span>LOCAL</span><span>VISITANTE</span>
-            </div>
+            <p style={{ color: "#9ca3af", fontSize: ".72rem", margin: 0 }}>Ordená los equipos de cada cruce y guardá los cambios.</p>
             {draftJourneys.flatMap((journey) => journey.matches.map((match) => {
               const edit = draftEdits[match.id] || { local_club_id: match.local_club_id, visitor_club_id: match.visitor_club_id };
               const category = categories[0];
               const repeated = hasRepeatedDraftPair(category, edit.local_club_id, edit.visitor_club_id, match.id);
               return (
-                <div key={match.id} style={{ display: "grid", gridTemplateColumns: "minmax(105px,.9fr) minmax(0,1fr) minmax(0,1fr)", gap: ".4rem", alignItems: "start", padding: ".55rem .45rem", background: "#171c27", borderRadius: "7px" }}>
-                  <div style={{ display: "grid", gap: ".15rem", minWidth: 0 }}>
-                    <strong style={{ color: "#fff", fontSize: ".76rem" }}>{journey.number} · {formatFixtureDate(draftDates[journey.id] ?? journey.scheduled_date)}</strong>
+                <div key={match.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: ".65rem", padding: ".75rem", background: "#171c27", border: "1px solid #303744", borderRadius: "10px", minWidth: 0, boxSizing: "border-box" }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem", minWidth: 0 }}>
+                    <strong style={{ color: "#fff", fontSize: ".82rem", lineHeight: 1.25 }}>CRUCE {match.id ? journey.matches.findIndex((item) => item.id === match.id) + 1 : ""}</strong>
+                    <span style={{ color: "#ff6666", fontSize: ".72rem", fontWeight: 800, textAlign: "right" }}>Jornada {journey.number} · {formatFixtureDate(draftDates[journey.id] ?? journey.scheduled_date)}</span>
                   </div>
-                  <select aria-label="Club local" value={edit.local_club_id} onChange={(event) => setDraftEdits((current) => ({ ...current, [match.id]: { ...edit, local_club_id: event.target.value } }))} style={{ minWidth: 0, width: "100%", padding: ".5rem .25rem", borderRadius: "6px", background: "#fff", color: "#171c27", fontSize: ".72rem" }}>
-                    {(category?.clubs || []).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
-                  </select>
-                  <div style={{ display: "grid", gap: ".3rem", minWidth: 0 }}>
-                    <select aria-label="Club visitante" value={edit.visitor_club_id} onChange={(event) => setDraftEdits((current) => ({ ...current, [match.id]: { ...edit, visitor_club_id: event.target.value } }))} style={{ minWidth: 0, width: "100%", padding: ".5rem .25rem", borderRadius: "6px", background: "#fff", color: "#171c27", fontSize: ".72rem" }}>
-                      {(category?.clubs || []).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
-                    </select>
-                    <div style={{ display: "flex", gap: ".25rem" }}>
-                      <button type="button" onClick={() => saveDraftMatch(match)} disabled={starting || repeated} style={{ flex: 1, padding: ".42rem .2rem", border: 0, borderRadius: "5px", background: repeated ? "#555" : "#ff0000", color: "#fff", fontSize: ".62rem", fontWeight: 900 }}>GUARDAR</button>
-                      <button type="button" onClick={() => removeDraftMatch(match.id)} disabled={starting} style={{ padding: ".42rem .3rem", border: "1px solid #a33", borderRadius: "5px", background: "#222", color: "#fff", fontSize: ".62rem" }}>QUITAR</button>
-                    </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: ".55rem", minWidth: 0 }}>
+                    <label style={{ display: "grid", gap: ".3rem", minWidth: 0, color: "#cbd5e1", fontSize: ".66rem", fontWeight: 900, letterSpacing: ".04em" }}>LOCAL
+                      <select aria-label="Club local" value={edit.local_club_id} onChange={(event) => setDraftEdits((current) => ({ ...current, [match.id]: { ...edit, local_club_id: event.target.value } }))} style={{ display: "block", minWidth: 0, maxWidth: "100%", width: "100%", boxSizing: "border-box", padding: ".62rem .4rem", border: "1px solid #687080", borderRadius: "8px", background: "#101010", color: "#fff", fontSize: ".78rem" }}>
+                        {(category?.clubs || []).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
+                      </select>
+                    </label>
+                    <label style={{ display: "grid", gap: ".3rem", minWidth: 0, color: "#cbd5e1", fontSize: ".66rem", fontWeight: 900, letterSpacing: ".04em" }}>VISITANTE
+                      <select aria-label="Club visitante" value={edit.visitor_club_id} onChange={(event) => setDraftEdits((current) => ({ ...current, [match.id]: { ...edit, visitor_club_id: event.target.value } }))} style={{ display: "block", minWidth: 0, maxWidth: "100%", width: "100%", boxSizing: "border-box", padding: ".62rem .4rem", border: "1px solid #687080", borderRadius: "8px", background: "#101010", color: "#fff", fontSize: ".78rem" }}>
+                        {(category?.clubs || []).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
+                      </select>
+                    </label>
                   </div>
-                  {repeated && <span style={{ gridColumn: "1 / -1", color: "#fca5a5", fontSize: ".68rem" }}>Ese enfrentamiento ya está registrado en esta competencia.</span>}
+                  <div style={{ display: "flex", justifyContent: "flex-end", gap: ".45rem", flexWrap: "wrap" }}>
+                    <button type="button" onClick={() => saveDraftMatch(match)} disabled={starting || repeated} style={{ minWidth: "112px", padding: ".62rem .85rem", border: 0, borderRadius: "8px", background: repeated ? "#555" : "#ff0000", color: "#fff", fontSize: ".7rem", fontWeight: 900 }}>GUARDAR</button>
+                    <button type="button" onClick={() => removeDraftMatch(match.id)} disabled={starting} style={{ minWidth: "84px", padding: ".62rem .75rem", border: "1px solid #657080", borderRadius: "8px", background: "#222832", color: "#fff", fontSize: ".7rem", fontWeight: 800 }}>QUITAR</button>
+                  </div>
+                  {repeated && <span style={{ color: "#fca5a5", fontSize: ".72rem" }}>Ese enfrentamiento ya está registrado en esta competencia.</span>}
                 </div>
               );
             }))}
