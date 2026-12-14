@@ -249,39 +249,6 @@ export function FefutinTurnCompetition({
   const allFormatsSupported = categories.every((category) => category.format === "league");
   const allMatches = categories.flatMap((category) => (category.rounds || []).flatMap((round) => round.matches || []));
   const allMatchesClosed = allMatches.length > 0 && allMatches.every((match) => match.referee_closed);
-  // El fixture se organiza una sola vez por turno. Cada cruce visible
-  // representa el mismo enfrentamiento replicado en todas las categorías.
-  const publishedFixture = useMemo(() => {
-    const sourceCategory = categories.find((category) => (category.rounds || []).length) || categories[0] || null;
-    return (sourceCategory?.rounds || [])
-      .map((round) => ({
-        id: round.turn_journey_id || round.round_id,
-        number: round.round_number,
-        scheduled_date: round.scheduled_date || "",
-        matches: round.matches || [],
-      }))
-      .sort((a, b) => Number(a.number) - Number(b.number));
-  }, [categories]);
-
-  const visiblePublishedFixture = publishedFixture.map((journey) => {
-    const categoryRound = (activeCategory?.rounds || []).find((round) =>
-      String(round.turn_journey_id || round.round_id) === String(journey.id)
-    );
-    const matches = journey.matches.filter((match) => {
-      if (!selectedTeamName) return true;
-      const belongsToTeam = normalize(match.team1) === normalize(selectedTeamName) ||
-        normalize(match.team2) === normalize(selectedTeamName);
-      if (!belongsToTeam) return false;
-      const categoryMatch = (categoryRound?.matches || []).find((item) =>
-        [String(item.local_club_id || ""), String(item.visitor_club_id || "")].sort().join(":") ===
-        [String(match.local_club_id || ""), String(match.visitor_club_id || "")].sort().join(":")
-      );
-      const hasResult = categoryMatch?.score1 != null && categoryMatch?.score2 != null;
-      return teamMatchesView === "played" ? hasResult : !hasResult;
-    });
-    return { ...journey, matches };
-  }).filter((journey) => journey.matches.length > 0);
-
   const draftJourneys = useMemo(() => {
     const canonicalCategory = categories[0] || null;
     const journeys = new Map();
@@ -734,21 +701,36 @@ export function FefutinTurnCompetition({
             ) : <small style={{ color: "#aaa" }}>Elegí un equipo para consultar sus partidos pendientes o disputados.</small>}
           </section>
 
-          {selectedTeamName && visiblePublishedFixture.length === 0 && <p style={{ color: "#bbb", textAlign: "center" }}>{teamMatchesView === "pending" ? "Este equipo no tiene partidos pendientes." : "Este equipo todavía no tiene partidos disputados."}</p>}
-          <section className="tc-fefutin-round" style={{ display: "grid", gap: ".55rem", padding: ".85rem", background: "#101010", border: "1px solid #444", borderRadius: "10px" }}>
-            <strong style={{ color: "#ff0000" }}>FIXTURE</strong>
-            <div style={{ display: "grid", gridTemplateColumns: "minmax(105px,.9fr) minmax(0,1fr) minmax(0,1fr)", gap: ".4rem", padding: ".35rem .45rem", color: "#aaa", fontSize: ".66rem", fontWeight: 900 }}>
-              <span>JORNADA / FECHA</span><span>LOCAL</span><span>VISITANTE</span>
-            </div>
-            {visiblePublishedFixture.flatMap((journey) => journey.matches.map((match) => (
-              <div key={String(journey.id) + "-" + match.id} style={{ display: "grid", gridTemplateColumns: "minmax(105px,.9fr) minmax(0,1fr) minmax(0,1fr)", gap: ".4rem", alignItems: "center", padding: ".65rem .45rem", background: "#171c27", border: "1px solid #333", borderRadius: "8px" }}>
-                <strong style={{ color: "#fff", fontSize: ".74rem", lineHeight: 1.35 }}>{journey.number} · {formatFixtureDate(journey.scheduled_date)}</strong>
-                <strong style={{ color: "#fff", fontSize: ".76rem", lineHeight: 1.25, overflowWrap: "anywhere" }}>{match.team1}</strong>
-                <strong style={{ color: "#fff", fontSize: ".76rem", lineHeight: 1.25, overflowWrap: "anywhere" }}>{match.team2}</strong>
+          {selectedTeamName && filteredRounds.length === 0 && <p style={{ color: "#bbb", textAlign: "center" }}>{teamMatchesView === "pending" ? "Este equipo no tiene partidos pendientes." : "Este equipo todavía no tiene partidos disputados."}</p>}
+          {filteredRounds.map((round) => (
+            <section key={round.round_id} className="tc-fefutin-round" style={{ padding: ".85rem", background: "#101010", border: "1px solid #444", borderRadius: "10px" }}>
+              <strong style={{ color: "#ff0000" }}>JORNADA {round.round_number} · {round.scheduled_date ? new Date(`${round.scheduled_date}T12:00:00`).toLocaleDateString("es-AR") : "Fecha a confirmar"}</strong>
+              <div style={{ display: "grid", gap: ".5rem", marginTop: ".6rem" }}>
+                {(round.matches || []).map((match) => {
+                  const homeClub = (activeCategory.clubs || []).find((club) => normalize(club.club_name) === normalize(match.team1));
+                  const awayClub = (activeCategory.clubs || []).find((club) => normalize(club.club_name) === normalize(match.team2));
+                  const homeLogo = homeClub?.logo_path ? supabase.storage.from("fefutin-clubs").getPublicUrl(homeClub.logo_path).data.publicUrl : null;
+                  const awayLogo = awayClub?.logo_path ? supabase.storage.from("fefutin-clubs").getPublicUrl(awayClub.logo_path).data.publicUrl : null;
+                  const hasResult = match.score1 != null && match.score2 != null;
+                  return (
+                    <div key={match.id} className="tc-fefutin-match-card" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto minmax(0,1fr)", gap: ".55rem", alignItems: "center", padding: ".75rem .6rem", background: "#171c27", border: "1px solid #333", borderRadius: "9px" }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: ".4rem", minWidth: 0 }}>
+                        {homeLogo ? <img src={homeLogo} alt={`Escudo de ${match.team1}`} loading="lazy" style={{ width: "30px", height: "30px", objectFit: "contain", flexShrink: 0 }} /> : <span aria-hidden="true" style={{ width: "30px", textAlign: "center", flexShrink: 0 }}>⚽</span>}
+                        <strong style={{ fontSize: ".78rem", lineHeight: 1.2, overflowWrap: "anywhere" }}>{match.team1}</strong>
+                      </div>
+                      <strong style={{ minWidth: "54px", textAlign: "center", color: hasResult ? "#fff" : "#ff0000", fontSize: "1rem", fontWeight: 900, whiteSpace: "nowrap" }}>{hasResult ? `${match.score1} - ${match.score2}` : "VS"}</strong>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: ".4rem", minWidth: 0 }}>
+                        <strong style={{ fontSize: ".78rem", lineHeight: 1.2, textAlign: "right", overflowWrap: "anywhere" }}>{match.team2}</strong>
+                        {awayLogo ? <img src={awayLogo} alt={`Escudo de ${match.team2}`} loading="lazy" style={{ width: "30px", height: "30px", objectFit: "contain", flexShrink: 0 }} /> : <span aria-hidden="true" style={{ width: "30px", textAlign: "center", flexShrink: 0 }}>⚽</span>}
+                      </div>
+                    </div>
+                  );
+                })}
+                {!round.matches?.length && <p style={{ color: "#aaa", fontSize: ".8rem" }}>Esta categoría no tiene partidos en esta jornada.</p>}
               </div>
-            )))}
-            {!visiblePublishedFixture.some((journey) => journey.matches.length) && <p style={{ color: "#aaa", fontSize: ".8rem", textAlign: "center", margin: ".25rem 0" }}>{activeCategory.rounds?.length ? "No hay cruces para mostrar con este filtro." : "El fixture todavía no fue generado."}</p>}
-          </section>
+            </section>
+          ))}
+          {!activeCategory.rounds?.length && <p style={{ color: "#bbb", textAlign: "center" }}>El fixture de esta categoría todavía no fue generado.</p>}
         </div>
       )}
 
