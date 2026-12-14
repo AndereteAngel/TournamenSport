@@ -552,6 +552,15 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
             <button type="button" onClick={() => setExpandedKey(expanded ? "" : jornada.jornadaKey)} aria-expanded={expanded} style={{ width: "100%", padding: ".75rem", border: "1px solid #ff0000", borderRadius: "8px", background: expanded ? "#171c27" : "#ff0000", color: "#fff", fontWeight: 900, letterSpacing: ".05em" }}>
               {expanded ? "OCULTAR PLANILLAS ▲" : "PLANILLAS · VER ENCUENTROS ▼"}
             </button>
+            {jornada.allClosed && !jornada.journeyClosed && (
+              <section style={{ display: "grid", gap: ".6rem", marginTop: ".75rem", padding: ".8rem", background: "#080b10", border: "1px solid #ff0000", borderRadius: "9px" }}>
+                <strong style={{ color: "#ff0000", textAlign: "center", fontSize: ".8rem" }}>TODAS LAS CATEGORÍAS CERRADAS</strong>
+                <p style={{ margin: 0, color: "#ccc", fontSize: ".74rem", textAlign: "center" }}>Las planillas individuales ya están cerradas. Ahora podés cerrar la jornada general; esta acción consolida la Tabla General y no vuelve a guardar ni cerrar partidos.</p>
+                <button type="button" disabled={Boolean(closingJourneyKey)} onClick={() => closeJourney(jornada)} style={{ width: "100%", padding: ".75rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
+                  {closingJourneyKey === jornada.jornadaKey ? "CERRANDO JORNADA..." : "CERRAR JORNADA"}
+                </button>
+              </section>
+            )}
             {expanded && (
               <div style={{ display: "grid", gap: ".7rem", marginTop: ".8rem" }}>
                 <div style={{ display: "grid", gap: ".45rem" }}>
@@ -688,16 +697,6 @@ export function FefutinRefereeJornadaSheets({ jornadas = [], currentUser, onOpen
                       </button>
                     </section>
                   </div>
-                )}
-
-                {jornada.allClosed && !jornada.journeyClosed && (
-                  <section style={{ display: "grid", gap: ".6rem", padding: ".8rem", background: "#080b10", border: "1px solid #ff0000", borderRadius: "9px" }}>
-                    <strong style={{ color: "#ff0000", textAlign: "center", fontSize: ".8rem" }}>TODAS LAS CATEGORÍAS CERRADAS</strong>
-                    <p style={{ margin: 0, color: "#ccc", fontSize: ".74rem", textAlign: "center" }}>Las planillas individuales ya están cerradas. Ahora podés cerrar la jornada general; esta acción no vuelve a guardar ni cerrar partidos.</p>
-                    <button type="button" disabled={Boolean(closingJourneyKey)} onClick={() => closeJourney(jornada)} style={{ width: "100%", padding: ".75rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
-                      {closingJourneyKey === jornada.jornadaKey ? "CERRANDO JORNADA..." : "CERRAR JORNADA"}
-                    </button>
-                  </section>
                 )}
 
                 {jornada.journeyClosed && (
