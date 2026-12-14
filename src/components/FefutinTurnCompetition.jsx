@@ -250,20 +250,28 @@ export function FefutinTurnCompetition({
   const allFormatsSupported = categories.every((category) => category.format === "league");
   const allMatches = categories.flatMap((category) => (category.rounds || []).flatMap((round) => round.matches || []));
   const allMatchesClosed = allMatches.length > 0 && allMatches.every((match) => match.referee_closed);
+  // El fixture se organiza una sola vez por turno. Cada cruce visible
+  // representa el mismo enfrentamiento replicado en todas las categorías.
   const draftJourneys = useMemo(() => {
-    const grouped = new Map();
+    const canonicalCategory = categories[0] || null;
+    const journeys = new Map();
     categories.forEach((category) => (category.rounds || []).forEach((round) => {
       if (!round.turn_journey_id) return;
       const key = String(round.turn_journey_id);
-      if (!grouped.has(key)) grouped.set(key, {
+      if (!journeys.has(key)) journeys.set(key, {
         id: round.turn_journey_id,
         number: round.round_number,
         scheduled_date: round.scheduled_date || "",
-        categoryRounds: [],
+        roundId: null,
+        matches: [],
       });
-      grouped.get(key).categoryRounds.push({ category, round });
+      if (canonicalCategory && category.tournament_category_id === canonicalCategory.tournament_category_id) {
+        const journey = journeys.get(key);
+        journey.roundId = round.round_id;
+        journey.matches = round.matches || [];
+      }
     }));
-    return [...grouped.values()].sort((a, b) => Number(a.number) - Number(b.number));
+    return [...journeys.values()].sort((a, b) => Number(a.number) - Number(b.number));
   }, [categories]);
 
   const saveDraftMatch = async (match) => {
@@ -275,7 +283,7 @@ export function FefutinTurnCompetition({
       p_visitor_club_id: edit.visitor_club_id || match.visitor_club_id,
     });
     if (saveError) setError(saveError.message || "No se pudo guardar el cruce.");
-    else { setNotice("Cruce actualizado."); await loadCompetition(); }
+    else { setNotice("Cruce actualizado en todas las categorías del día."); await loadCompetition(); }
     setStarting(false);
   };
 
@@ -283,7 +291,7 @@ export function FefutinTurnCompetition({
     setStarting(true); setError(""); setNotice("");
     const { error: removeError } = await supabase.rpc("delete_fefutin_draft_match", { p_match_id: matchId });
     if (removeError) setError(removeError.message || "No se pudo quitar el partido.");
-    else { setNotice("Partido quitado del borrador."); await loadCompetition(); }
+    else { setNotice("Cruce quitado de todas las categorías del día."); await loadCompetition(); }
     setStarting(false);
   };
 
@@ -299,7 +307,7 @@ export function FefutinTurnCompetition({
       p_visitor_club_id: values.visitor_club_id,
     });
     if (addError) setError(addError.message || "No se pudo agregar el cruce.");
-    else { setNotice("Cruce agregado al borrador."); await loadCompetition(); }
+    else { setNotice("Cruce agregado en todas las categorías del día."); await loadCompetition(); }
     setStarting(false);
   };
 
@@ -433,93 +441,87 @@ export function FefutinTurnCompetition({
       {competition?.fixture_state === "borrador" && canManage && (
         <section style={{ display: "grid", gap: ".85rem", padding: "1rem", border: "1px solid #ff0000", borderRadius: "10px", background: "#111" }}>
           <header>
-            <strong style={{ color: "#ff0000" }}>ORGANIZADOR DE FIXTURE · {competition.fixture_mode === "manual" ? "MODO MANUAL" : "MODO SEMIAUTOMÁTICO"}</strong>
+            <strong style={{ color: "#ff0000" }}>ORGANIZADOR DE FIXTURE</strong>
             <p style={{ color: "#ccc", fontSize: ".78rem", margin: ".35rem 0 0" }}>
-              Cada jornada reúne todas las categorías del día. Los cruces se controlan por categoría y no pueden repetirse, aunque se invierta la localía.
+              Cada cruce se organiza una sola vez y se replica automáticamente en todas las categorías del día.
             </p>
           </header>
 
-          <div style={{ display: "flex", gap: ".55rem", alignItems: "end", flexWrap: "wrap" }}>
-            <label style={{ display: "grid", gap: ".25rem", fontSize: ".76rem", flex: "1 1 170px" }}>Fecha de la nueva jornada
-              <input type="date" value={newJourneyDate} onChange={(event) => setNewJourneyDate(event.target.value)} style={{ padding: ".6rem", borderRadius: "7px", background: "#fff", color: "#171c27", width: "100%", boxSizing: "border-box" }} />
-            </label>
-            <button type="button" onClick={addDraftJourney} disabled={starting} style={{ padding: ".65rem .8rem", border: 0, borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>+ AGREGAR JORNADA</button>
+          <div style={{ display: "grid", gap: ".55rem" }}>
+            <strong style={{ color: "#fff", fontSize: ".88rem" }}>JORNADAS</strong>
+            <div style={{ display: "flex", gap: ".5rem", alignItems: "end", flexWrap: "wrap" }}>
+              <label style={{ display: "grid", gap: ".25rem", fontSize: ".76rem", flex: "1 1 160px" }}>Fecha de la nueva jornada
+                <input type="date" value={newJourneyDate} onChange={(event) => setNewJourneyDate(event.target.value)} style={{ padding: ".6rem", borderRadius: "7px", background: "#fff", color: "#171c27", width: "100%", boxSizing: "border-box" }} />
+              </label>
+              <button type="button" onClick={addDraftJourney} disabled={starting} style={{ padding: ".65rem .8rem", border: 0, borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>+ AGREGAR JORNADA</button>
+            </div>
+            {draftJourneys.map((journey) => (
+              <div key={journey.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(130px,.8fr) auto", gap: ".45rem", alignItems: "end", padding: ".55rem", background: "#171c27", borderRadius: "7px" }}>
+                <strong style={{ color: "#fff", fontSize: ".8rem" }}>Jornada {journey.number}</strong>
+                <label style={{ display: "grid", gap: ".2rem", fontSize: ".68rem", color: "#ccc" }}>Fecha
+                  <input type="date" value={draftDates[journey.id] ?? journey.scheduled_date} onChange={(event) => setDraftDates((current) => ({ ...current, [journey.id]: event.target.value }))} style={{ minWidth: 0, width: "100%", padding: ".48rem", borderRadius: "6px", background: "#fff", color: "#171c27", boxSizing: "border-box" }} />
+                </label>
+                <button type="button" onClick={() => saveDraftJourneyDate(journey.id)} disabled={starting} style={{ padding: ".55rem .6rem", border: "1px solid #ff0000", borderRadius: "7px", background: "#222", color: "#fff", fontWeight: 800, fontSize: ".68rem" }}>GUARDAR</button>
+              </div>
+            ))}
+            {!draftJourneys.length && <p style={{ color: "#ddd", fontSize: ".78rem", margin: 0 }}>Todavía no hay jornadas.</p>}
           </div>
 
-          <div style={{ display: "grid", gap: ".75rem" }}>
-            <strong style={{ color: "#fff", fontSize: ".9rem" }}>LISTA DE JORNADAS Y CRUCES</strong>
-            {!draftJourneys.length && <p style={{ color: "#ddd", fontSize: ".8rem", margin: 0 }}>Todavía no hay jornadas. Agregá la primera para comenzar.</p>}
-            {draftJourneys.map((journey) => (
-              <article key={journey.id} style={{ display: "grid", gap: ".65rem", padding: ".8rem", border: "1px solid #444", borderRadius: "9px", background: "#171c27" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".55rem", alignItems: "end" }}>
-                  <div>
-                    <strong style={{ display: "block", color: "#fff" }}>JORNADA {journey.number}</strong>
-                    <span style={{ color: "#ff7777", fontSize: ".78rem" }}>{formatFixtureDate(draftDates[journey.id] ?? journey.scheduled_date)}</span>
+          <div style={{ display: "grid", gap: ".55rem" }}>
+            <strong style={{ color: "#fff", fontSize: ".88rem" }}>CRUCES</strong>
+            <div style={{ display: "grid", gridTemplateColumns: "minmax(105px,.9fr) minmax(0,1fr) minmax(0,1fr)", gap: ".4rem", padding: ".35rem .5rem", color: "#aaa", fontSize: ".68rem", fontWeight: 900 }}>
+              <span>FECHA / JORNADA</span><span>LOCAL</span><span>VISITANTE</span>
+            </div>
+            {draftJourneys.flatMap((journey) => journey.matches.map((match) => {
+              const edit = draftEdits[match.id] || { local_club_id: match.local_club_id, visitor_club_id: match.visitor_club_id };
+              const category = categories[0];
+              const repeated = hasRepeatedDraftPair(category, edit.local_club_id, edit.visitor_club_id, match.id);
+              return (
+                <div key={match.id} style={{ display: "grid", gridTemplateColumns: "minmax(105px,.9fr) minmax(0,1fr) minmax(0,1fr)", gap: ".4rem", alignItems: "start", padding: ".55rem .45rem", background: "#171c27", borderRadius: "7px" }}>
+                  <div style={{ display: "grid", gap: ".15rem", minWidth: 0 }}>
+                    <strong style={{ color: "#fff", fontSize: ".76rem" }}>{journey.number} · {formatFixtureDate(draftDates[journey.id] ?? journey.scheduled_date)}</strong>
                   </div>
-                  <div style={{ display: "flex", gap: ".35rem", alignItems: "end" }}>
-                    <label style={{ display: "grid", gap: ".2rem", fontSize: ".68rem" }}>Cambiar fecha
-                      <input type="date" value={draftDates[journey.id] ?? journey.scheduled_date} onChange={(event) => setDraftDates((current) => ({ ...current, [journey.id]: event.target.value }))} style={{ minWidth: 0, padding: ".5rem", borderRadius: "7px", background: "#fff", color: "#171c27" }} />
-                    </label>
-                    <button type="button" onClick={() => saveDraftJourneyDate(journey.id)} disabled={starting} style={{ padding: ".55rem .65rem", border: "1px solid #ff0000", borderRadius: "7px", background: "#222", color: "#fff", fontWeight: 800, fontSize: ".68rem" }}>GUARDAR</button>
+                  <select aria-label="Club local" value={edit.local_club_id} onChange={(event) => setDraftEdits((current) => ({ ...current, [match.id]: { ...edit, local_club_id: event.target.value } }))} style={{ minWidth: 0, width: "100%", padding: ".5rem .25rem", borderRadius: "6px", background: "#fff", color: "#171c27", fontSize: ".72rem" }}>
+                    {(category?.clubs || []).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
+                  </select>
+                  <div style={{ display: "grid", gap: ".3rem", minWidth: 0 }}>
+                    <select aria-label="Club visitante" value={edit.visitor_club_id} onChange={(event) => setDraftEdits((current) => ({ ...current, [match.id]: { ...edit, visitor_club_id: event.target.value } }))} style={{ minWidth: 0, width: "100%", padding: ".5rem .25rem", borderRadius: "6px", background: "#fff", color: "#171c27", fontSize: ".72rem" }}>
+                      {(category?.clubs || []).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
+                    </select>
+                    <div style={{ display: "flex", gap: ".25rem" }}>
+                      <button type="button" onClick={() => saveDraftMatch(match)} disabled={starting || repeated} style={{ flex: 1, padding: ".42rem .2rem", border: 0, borderRadius: "5px", background: repeated ? "#555" : "#ff0000", color: "#fff", fontSize: ".62rem", fontWeight: 900 }}>GUARDAR</button>
+                      <button type="button" onClick={() => removeDraftMatch(match.id)} disabled={starting} style={{ padding: ".42rem .3rem", border: "1px solid #a33", borderRadius: "5px", background: "#222", color: "#fff", fontSize: ".62rem" }}>QUITAR</button>
+                    </div>
                   </div>
+                  {repeated && <span style={{ gridColumn: "1 / -1", color: "#fca5a5", fontSize: ".68rem" }}>Ese enfrentamiento ya está registrado en esta competencia.</span>}
                 </div>
-
-                {journey.categoryRounds.map(({ category, round }) => (
-                  <div key={round.round_id} style={{ display: "grid", gap: ".45rem", paddingTop: ".6rem", borderTop: "1px solid #444" }}>
-                    <strong style={{ color: "#ff7777", fontSize: ".76rem" }}>{category.name}</strong>
-                    <div style={{ display: "grid", gridTemplateColumns: "minmax(92px,.85fr) minmax(0,1fr) minmax(0,1fr)", gap: ".35rem", alignItems: "center", color: "#aaa", fontSize: ".65rem", fontWeight: 900 }}>
-                      <span>FECHA / JORNADA</span><span>LOCAL</span><span>VISITANTE</span>
-                    </div>
-
-                    {(round.matches || []).map((match) => {
-                      const edit = draftEdits[match.id] || { local_club_id: match.local_club_id, visitor_club_id: match.visitor_club_id };
-                      const repeated = hasRepeatedDraftPair(category, edit.local_club_id, edit.visitor_club_id, match.id);
-                      return (
-                        <div key={match.id} style={{ display: "grid", gridTemplateColumns: "minmax(92px,.85fr) minmax(0,1fr) minmax(0,1fr)", gap: ".35rem", alignItems: "start", padding: ".5rem", background: "#0b0b0b", borderRadius: "7px" }}>
-                          <div style={{ display: "grid", gap: ".15rem", minWidth: 0 }}>
-                            <strong style={{ color: "#fff", fontSize: ".72rem" }}>Jornada {journey.number}</strong>
-                            <span style={{ color: "#ff7777", fontSize: ".7rem" }}>{formatFixtureDate(draftDates[journey.id] ?? journey.scheduled_date)}</span>
-                          </div>
-                          <select aria-label={`Local ${category.name}`} value={edit.local_club_id} onChange={(event) => setDraftEdits((current) => ({ ...current, [match.id]: { ...edit, local_club_id: event.target.value } }))} style={{ minWidth: 0, width: "100%", padding: ".5rem .25rem", borderRadius: "6px", background: "#fff", color: "#171c27", fontSize: ".72rem" }}>
-                            {category.clubs.map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
-                          </select>
-                          <div style={{ display: "grid", gap: ".3rem", minWidth: 0 }}>
-                            <select aria-label={`Visitante ${category.name}`} value={edit.visitor_club_id} onChange={(event) => setDraftEdits((current) => ({ ...current, [match.id]: { ...edit, visitor_club_id: event.target.value } }))} style={{ minWidth: 0, width: "100%", padding: ".5rem .25rem", borderRadius: "6px", background: "#fff", color: "#171c27", fontSize: ".72rem" }}>
-                              {category.clubs.map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
-                            </select>
-                            <div style={{ display: "flex", gap: ".25rem" }}>
-                              <button type="button" onClick={() => saveDraftMatch(match)} disabled={starting || repeated} style={{ flex: 1, padding: ".42rem .2rem", border: 0, borderRadius: "5px", background: repeated ? "#555" : "#ff0000", color: "#fff", fontSize: ".62rem", fontWeight: 900 }}>GUARDAR</button>
-                              <button type="button" onClick={() => removeDraftMatch(match.id)} disabled={starting} style={{ padding: ".42rem .3rem", border: "1px solid #a33", borderRadius: "5px", background: "#222", color: "#fff", fontSize: ".62rem" }}>QUITAR</button>
-                            </div>
-                          </div>
-                          {repeated && <span style={{ gridColumn: "1 / -1", color: "#fca5a5", fontSize: ".68rem" }}>Ese enfrentamiento ya está registrado en esta categoría.</span>}
-                        </div>
-                      );
-                    })}
-
-                    {!(round.matches || []).length && <p style={{ color: "#aaa", fontSize: ".72rem", margin: 0 }}>Todavía no hay cruces en esta categoría para la jornada.</p>}
-
-                    <div style={{ display: "grid", gridTemplateColumns: "minmax(92px,.85fr) minmax(0,1fr) minmax(0,1fr)", gap: ".35rem", alignItems: "center", padding: ".5rem", background: "#202633", borderRadius: "7px" }}>
-                      <strong style={{ color: "#fff", fontSize: ".68rem" }}>Nuevo cruce</strong>
-                      <select aria-label={`Nuevo local ${category.name}`} value={(newMatchValues[round.round_id] || {}).local_club_id || category.clubs[0]?.club_id || ""} onChange={(event) => setNewMatchValues((current) => ({ ...current, [round.round_id]: { ...(current[round.round_id] || {}), local_club_id: event.target.value } }))} style={{ minWidth: 0, width: "100%", padding: ".5rem .25rem", borderRadius: "6px", background: "#fff", color: "#171c27", fontSize: ".72rem" }}>
-                        {category.clubs.map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
-                      </select>
-                      <div style={{ display: "grid", gap: ".3rem" }}>
-                        <select aria-label={`Nuevo visitante ${category.name}`} value={(newMatchValues[round.round_id] || {}).visitor_club_id || category.clubs.find((club) => club.club_id !== ((newMatchValues[round.round_id] || {}).local_club_id || category.clubs[0]?.club_id))?.club_id || ""} onChange={(event) => setNewMatchValues((current) => ({ ...current, [round.round_id]: { ...(current[round.round_id] || {}), visitor_club_id: event.target.value } }))} style={{ minWidth: 0, width: "100%", padding: ".5rem .25rem", borderRadius: "6px", background: "#fff", color: "#171c27", fontSize: ".72rem" }}>
-                          {category.clubs.map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
-                        </select>
-                        <button
-                          type="button"
-                          onClick={() => addDraftMatch(round.round_id)}
-                          disabled={starting || category.clubs.length < 2 || hasRepeatedDraftPair(category, (newMatchValues[round.round_id] || {}).local_club_id || category.clubs[0]?.club_id, (newMatchValues[round.round_id] || {}).visitor_club_id || category.clubs.find((club) => club.club_id !== ((newMatchValues[round.round_id] || {}).local_club_id || category.clubs[0]?.club_id))?.club_id)}
-                          style={{ padding: ".45rem .3rem", border: 0, borderRadius: "6px", background: "#ff0000", color: "#fff", fontWeight: 900, fontSize: ".66rem" }}
-                        >+ AGREGAR CRUCE</button>
-                      </div>
-                    </div>
+              );
+            }))}
+            {!draftJourneys.some((journey) => journey.matches.length) && <p style={{ color: "#ddd", fontSize: ".78rem", margin: 0 }}>Todavía no hay cruces. Agregalos desde cada jornada.</p>}
+            {draftJourneys.map((journey) => {
+              const category = categories[0];
+              const values = newMatchValues[journey.id] || {};
+              const defaultLocal = category?.clubs?.[0]?.club_id || "";
+              const localId = values.local_club_id || defaultLocal;
+              const defaultVisitor = category?.clubs?.find((club) => club.club_id !== localId)?.club_id || "";
+              const visitorId = values.visitor_club_id || defaultVisitor;
+              const repeated = hasRepeatedDraftPair(category, localId, visitorId);
+              return (
+                <div key={journey.id} style={{ display: "grid", gridTemplateColumns: "minmax(105px,.9fr) minmax(0,1fr) minmax(0,1fr)", gap: ".4rem", alignItems: "center", padding: ".55rem .45rem", background: "#202633", borderRadius: "7px" }}>
+                  <strong style={{ color: "#fff", fontSize: ".7rem" }}>Nuevo cruce · {journey.number}</strong>
+                  <select aria-label="Nuevo club local" value={localId} onChange={(event) => setNewMatchValues((current) => ({ ...current, [journey.id]: { ...values, local_club_id: event.target.value, visitor_club_id: "" } }))} style={{ minWidth: 0, width: "100%", padding: ".5rem .25rem", borderRadius: "6px", background: "#fff", color: "#171c27", fontSize: ".72rem" }}>
+                    {(category?.clubs || []).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
+                  </select>
+                  <div style={{ display: "grid", gap: ".3rem" }}>
+                    <select aria-label="Nuevo club visitante" value={visitorId} onChange={(event) => setNewMatchValues((current) => ({ ...current, [journey.id]: { ...values, visitor_club_id: event.target.value } }))} style={{ minWidth: 0, width: "100%", padding: ".5rem .25rem", borderRadius: "6px", background: "#fff", color: "#171c27", fontSize: ".72rem" }}>
+                      {(category?.clubs || []).filter((club) => club.club_id !== localId).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
+                    </select>
+                    <button type="button" onClick={() => addDraftMatch(journey.roundId)} disabled={starting || !journey.roundId || !localId || !visitorId || repeated} style={{ padding: ".45rem .3rem", border: 0, borderRadius: "6px", background: "#ff0000", color: "#fff", fontWeight: 900, fontSize: ".66rem" }}>+ AGREGAR CRUCE</button>
                   </div>
-                ))}
-              </article>
-            ))}
+                  {repeated && <span style={{ gridColumn: "1 / -1", color: "#fca5a5", fontSize: ".68rem" }}>Ese enfrentamiento ya está registrado y no se puede repetir.</span>}
+                </div>
+              );
+            })}
           </div>
 
           <button type="button" onClick={publishDraft} disabled={starting || !draftJourneys.length} style={{ padding: ".85rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
