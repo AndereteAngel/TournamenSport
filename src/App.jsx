@@ -5720,7 +5720,7 @@ export function TournamenSportApp() {
             categoryLabel={normalizedMatchToOpen.categoria || normalizedMatchToOpen.category_label || ""}
             isReferee={isArbitro}
             isAdmin={isAdmin || isDirectivo}
-            onCloseJourney={({ turnJourneyId }) => handleCloseJourney({ turnJourneyId })}
+            onCloseCategory={({ matchId }) => handleCloseMatch({ normalizedMatchId: matchId })}
             onClose={async ({ refresh = false } = {}) => { setNormalizedMatchToOpen(null); setActiveView(normalizedMatchReturnView); if (refresh) await refreshRefereeJourneyData(); }}
           />
         </section>
