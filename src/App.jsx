@@ -5004,9 +5004,22 @@ export function TournamenSportApp() {
   const refereeJornadas = isArbitro
     ? [...normalizedRefereeJornadas, ...legacyRefereeJornadas]
     : [];
-  const refereeAssignedMatchCount = refereeJornadas.reduce((total, jornada) =>
-    total + jornada.detallesPartidos.filter((detail) => detail.instancia !== "Pendiente de fixture" && detail.matchId).length, 0);
-  const refereePendingMatchCount = refereeJornadas.reduce((total, jornada) =>
+  // Las notificaciones solo cuentan jornadas con al menos un encuentro real
+  // todavía pendiente de cierre. Las jornadas finalizadas siguen en el historial.
+  const refereeJornadasActivas = refereeJornadas.filter((jornada) => {
+    const matches = jornada.detallesPartidos.filter((detail) =>
+      detail.instancia !== "Pendiente de fixture" && detail.matchId
+    );
+    return matches.length > 0 && matches.some((detail) =>
+      String(detail.referee_id || "") === String(currentUser?.id || "") &&
+      !detail.referee_closed
+    );
+  });
+  const refereeAssignedMatchCount = refereeJornadasActivas.reduce((total, jornada) =>
+    total + jornada.detallesPartidos.filter((detail) =>
+      detail.instancia !== "Pendiente de fixture" && detail.matchId
+    ).length, 0);
+  const refereePendingMatchCount = refereeJornadasActivas.reduce((total, jornada) =>
     total + jornada.detallesPartidos.filter((detail) =>
       detail.instancia !== "Pendiente de fixture" &&
       detail.matchId &&
@@ -6124,12 +6137,12 @@ export function TournamenSportApp() {
               <span style={{ flex: 1, minWidth: 0 }}>
                 <strong style={{ display: "block", color: "#171c27", fontSize: ".9rem", letterSpacing: ".07em" }}>DESIGNACIONES</strong>
                 <small style={{ display: "block", color: "#444", marginTop: ".2rem" }}>
-                  {refereeJornadas.length
-                    ? `${refereeJornadas.length} jornada(s) · ${refereeAssignedMatchCount} encuentro(s) · ${refereePendingMatchCount} pendiente(s)`
+                  {refereeJornadasActivas.length
+                    ? `${refereeJornadasActivas.length} jornada(s) · ${refereeAssignedMatchCount} encuentro(s) · ${refereePendingMatchCount} pendiente(s)`
                     : "Todavía no tenés jornadas designadas"}
                 </small>
               </span>
-              {refereeJornadas.length > 0 && <strong style={{ minWidth: "28px", height: "28px", padding: "0 .35rem", display: "grid", placeItems: "center", borderRadius: "20px", background: "#ff0000", color: "#fff", fontSize: ".8rem" }}>{refereeJornadas.length}</strong>}
+              {refereeJornadasActivas.length > 0 && <strong style={{ minWidth: "28px", height: "28px", padding: "0 .35rem", display: "grid", placeItems: "center", borderRadius: "20px", background: "#ff0000", color: "#fff", fontSize: ".8rem" }}>{refereeJornadasActivas.length}</strong>}
               <span aria-hidden="true" style={{ color: "#ff0000", fontSize: "1.3rem", fontWeight: 900 }}>→</span>
             </button>
           )}
