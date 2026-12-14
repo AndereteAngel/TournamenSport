@@ -206,10 +206,18 @@ function RefereePreJornada({ onBack }) {
             Number(a.journey_number || 0) - Number(b.journey_number || 0)
           );
 
+        const availableBranches = [...new Set((branchRows || []).map((branch) => String(branch.name || "").trim()).filter(Boolean))];
+        const branchesWithJourneys = [...new Set(normalizedJourneys.map((journey) => journey.rama).filter(Boolean))];
         setTurnos(competitions.filter(Boolean));
-        setRamasDisponibles((branchRows || []).map((branch) => branch.name).filter(Boolean));
+        setRamasDisponibles(availableBranches);
         setJornadas(normalizedJourneys);
         setArbitros(activeReferees);
+        // Abrir inicialmente la rama que ya tiene jornadas publicadas.
+        // Evita aterrizar en una rama configurada sin fixture cuando existe
+        // una competencia normalizada lista para preparar.
+        setRamaSeleccionada((current) => current && availableBranches.includes(current)
+          ? current
+          : branchesWithJourneys[0] || "");
       } catch (error) {
         if (!activo) return;
         setMensaje("No se pudieron cargar las jornadas y árbitros: " + String(error?.message || error));
