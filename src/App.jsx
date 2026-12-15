@@ -2657,6 +2657,7 @@ export function TournamenSportApp() {
   const [authMode, setAuthMode] = useState("login");
   const [registerInput, setRegisterInput] = useState({ username: "", requestedRole: "arbitro" });
   const [activeView, setActiveView] = useState(() => new URLSearchParams(window.location.search).has("fefutin_payment") ? "fefutin-payments" : "home");
+  const [autoGenerateFefutinTransfer, setAutoGenerateFefutinTransfer] = useState(false);
   const [managementInboxTab, setManagementInboxTab] = useState(null);
   const [showWhoWeAre, setShowWhoWeAre] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
@@ -5855,6 +5856,7 @@ export function TournamenSportApp() {
           readOnly={isAdmin || isDirectivo}
           onBack={() => setActiveView("home")}
           onOpenTeams={() => setActiveView("referente-equipos")}
+          onGoToPayments={() => { setAutoGenerateFefutinTransfer(true); setActiveView("fefutin-payments"); }}
           onOpenTournament={(participation) => {
             const normalizeTournamentText = (value) => String(value || "").trim().toLocaleLowerCase("es");
             const participationCategory = normalizeTournamentText(participation?.category_label);
@@ -5871,7 +5873,7 @@ export function TournamenSportApp() {
           }}
         />
       ) : activeView === "fefutin-payments" && ["admin", "directivo", "referente"].includes(currentUser?.role) ? (
-        <FefutinPayments currentUser={currentUser} onBack={handleGoHome} />
+        <FefutinPayments currentUser={currentUser} onBack={handleGoHome} autoGenerateTransfer={autoGenerateFefutinTransfer} onTransferReady={() => setAutoGenerateFefutinTransfer(false)} />
       ) : activeView === "fefutin-finance" && ["admin", "directivo"].includes(currentUser?.role) ? (
         <FefutinFinance currentUser={currentUser} onBack={handleGoHome} />
       ) : activeView === "home" ? (
