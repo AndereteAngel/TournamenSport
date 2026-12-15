@@ -20,7 +20,7 @@ const statusLabel = {
   refunded: "Reintegrado",
 };
 
-export function FefutinPayments({ currentUser, onBack }) {
+export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = false, onTransferReady }) {
   const [charges, setCharges] = useState([]);
   const [payments, setPayments] = useState([]);
   const [concept, setConcept] = useState(null);
@@ -31,6 +31,9 @@ export function FefutinPayments({ currentUser, onBack }) {
   const [transferError, setTransferError] = useState("");
   const [transferDetails, setTransferDetails] = useState(null);
   const [transferWhatsAppUrl, setTransferWhatsAppUrl] = useState("");
+  const [transferPlayerCount, setTransferPlayerCount] = useState(0);
+  const [transferDialogOpen, setTransferDialogOpen] = useState(false);
+  const [autoTransferStarted, setAutoTransferStarted] = useState(false);
 
   const isAdminOrDirectivo = ["admin", "directivo"].includes(currentUser?.role);
   const isReferente = currentUser?.role === "referente";
@@ -66,6 +69,15 @@ export function FefutinPayments({ currentUser, onBack }) {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    if (!autoGenerateTransfer || autoTransferStarted || loading || !isReferente) return;
+    setAutoTransferStarted(true);
+    onTransferReady?.();
+    if (pendingCharges.length > 0) {
+      startTransfer(pendingCharges.map((charge) => charge.id));
+    }
+  }, [autoGenerateTransfer, autoTransferStarted, loading, isReferente, pendingCharges, onTransferReady]);
 
 
   const totals = useMemo(() => {
@@ -104,21 +116,22 @@ export function FefutinPayments({ currentUser, onBack }) {
     setSelectedChargeIds(allSelected ? [] : pendingCharges.map((item) => item.id));
   };
 
-  const startTransfer = async () => {
-    if (!isReferente || selectedChargeIds.length === 0 || transferLoading) return;
+  const startTransfer = async (chargeIdsOverride = null) => {
+    const chargeIds = Array.isArray(chargeIdsOverride) ? chargeIdsOverride : selectedChargeIds;
+    if (!isReferente || chargeIds.length === 0 || transferLoading) return;
     setTransferLoading(true);
     setTransferError("");
     setTransferDetails(null);
     setTransferWhatsAppUrl("");
     const { data, error: invokeError } = await supabase.functions.invoke("create-fefutin-payment", {
-      body: { charge_ids: selectedChargeIds },
+      body: { charge_ids: chargeIds },
     });
     if (invokeError || data?.error) {
       setTransferError(data?.error || invokeError?.message || "No se pudo preparar la transferencia. Intentá nuevamente.");
       setTransferLoading(false);
       return;
     }
-    const amount = Number(data?.amount || selectedAmount);
+    const amount = Number(data?.amount || pendingCharges.filter((item) => chargeIds.includes(item.id)).reduce((sum, item) => sum + Number(item.amount || 0), 0));
     const reference = data?.external_reference || data?.payment_id;
     const message = [
       "Hola FEFUTIN, envío el comprobante de una transferencia.",
@@ -129,6 +142,8 @@ export function FefutinPayments({ currentUser, onBack }) {
     ].join("\n");
     const whatsappUrl = `https://wa.me/${FEFUTIN_TRANSFER_WHATSAPP}?text=${encodeURIComponent(message)}`;
     setTransferDetails({ amount, reference, paymentId: data.payment_id });
+    setTransferPlayerCount(chargeIds.length);
+    setTransferDialogOpen(true);
     setTransferWhatsAppUrl(whatsappUrl);
     setSelectedChargeIds([]);
     await load();
@@ -165,6 +180,50 @@ export function FefutinPayments({ currentUser, onBack }) {
       </div>
 
       {error && <div role="alert" style={{ ...card, borderColor: "#ff0000", color: "#ffd5dc", marginBottom: "1rem" }}>{error}</div>}
+
+      {isReferente && pendingCharges.length > 0 && (
+        <section style={{ ...card, marginBottom: "1rem", border: "2px solid #ff0000", background: "linear-gradient(135deg,#242c3b,#171c27)" }}>
+          <div style={{ color: "#ff0000", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".12em" }}>DATOS PARA PAGAR A FEFUTIN</div>
+          <h2 style={{ margin: ".25rem 0 .8rem", fontSize: "1.08rem" }}>Transferencia bancaria</h2>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".8rem", flexWrap: "wrap" }}>
+            <div><div style={{ color: "#c4cad4", fontSize: ".7rem", fontWeight: 900 }}>ALIAS</div><strong style={{ fontSize: "1.45rem" }}>{FEFUTIN_TRANSFER_ALIAS}</strong></div>
+            <button type="button" onClick={() => navigator.clipboard?.writeText(FEFUTIN_TRANSFER_ALIAS)} style={{ border: "1px solid #fff", borderRadius: 8, padding: ".6rem .8rem", background: "#fff", color: "#171c27", fontWeight: 900 }}>COPIAR ALIAS</button>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: ".8rem", marginTop: ".9rem" }}>
+            <div><div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>TOTAL PENDIENTE</div><strong style={{ fontSize: "1.2rem" }}>{money(totals.pendingAmount)}</strong></div>
+            <div><div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>JUGADORES</div><strong style={{ fontSize: "1.2rem" }}>{totals.pendingCount}</strong></div>
+          </div>
+          <p style={{ color: "#c4cad4", fontSize: ".76rem", lineHeight: 1.45, margin: ".8rem 0" }}>El total corresponde a todos los fichajes pendientes de tu club. Al preparar el pago se genera una referencia y el mensaje para enviar el comprobante por WhatsApp.</p>
+          <button type="button" onClick={() => startTransfer(pendingCharges.map((charge) => charge.id))} disabled={transferLoading} style={{ width: "100%", border: 0, borderRadius: 9, background: transferLoading ? "#596273" : "#ff0000", color: "#fff", padding: ".8rem", fontWeight: 900 }}>{transferLoading ? "PREPARANDO…" : "PAGAR TODOS LOS FICHAJES PENDIENTES"}</button>
+        </section>
+      )}
+
+      {transferDetails && transferDialogOpen && (
+        <div role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setTransferDialogOpen(false); }} style={{ position: "fixed", inset: 0, zIndex: 10000, display: "grid", placeItems: "center", padding: "1rem", background: "rgba(0,0,0,.84)" }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="transfer-dialog-title" style={{ width: "100%", maxWidth: 520, maxHeight: "90vh", overflowY: "auto", boxSizing: "border-box", padding: "1.2rem", border: "2px solid #ff0000", borderRadius: 16, background: "#171c27", color: "#fff", boxShadow: "0 20px 60px rgba(0,0,0,.6)" }}>
+            <div style={{ color: "#22c55e", fontWeight: 900, fontSize: ".72rem", letterSpacing: ".1em" }}>TRANSFERENCIA PREPARADA</div>
+            <h2 id="transfer-dialog-title" style={{ margin: ".35rem 0 .2rem", fontSize: "1.25rem" }}>Datos para realizar el pago</h2>
+            <p style={{ margin: "0 0 1rem", color: "#c4cad4", fontSize: ".82rem" }}>Transferí el importe exacto al alias de FEFUTIN. Los fichajes se acreditarán cuando administración verifique el ingreso.</p>
+            <div style={{ padding: "1rem", borderRadius: 12, background: "#252f3e", border: "1px solid #566174" }}>
+              <div style={{ color: "#c4cad4", fontSize: ".7rem", fontWeight: 900 }}>ALIAS PARA TRANSFERIR</div>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".7rem", flexWrap: "wrap", marginTop: ".3rem" }}>
+                <strong style={{ fontSize: "1.55rem", letterSpacing: ".04em" }}>{FEFUTIN_TRANSFER_ALIAS}</strong>
+                <button type="button" onClick={() => navigator.clipboard?.writeText(FEFUTIN_TRANSFER_ALIAS)} style={{ border: "1px solid #fff", borderRadius: 8, padding: ".55rem .75rem", background: "#fff", color: "#171c27", fontWeight: 900 }}>COPIAR ALIAS</button>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: ".8rem", marginTop: "1rem" }}>
+                <div><div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>IMPORTE TOTAL</div><strong style={{ display: "block", fontSize: "1.35rem", marginTop: ".2rem" }}>{money(transferDetails.amount)}</strong></div>
+                <div><div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>FICHAJES INCLUIDOS</div><strong style={{ display: "block", fontSize: "1.35rem", marginTop: ".2rem" }}>{transferPlayerCount}</strong></div>
+              </div>
+              <div style={{ marginTop: ".9rem" }}><div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>REFERENCIA DEL PAGO</div><strong style={{ display: "block", overflowWrap: "anywhere", marginTop: ".2rem" }}>{transferDetails.reference}</strong></div>
+            </div>
+            <p style={{ color: "#d1d5db", fontSize: ".8rem", lineHeight: 1.5, margin: ".9rem 0" }}>Una vez hecha la transferencia, enviá el comprobante por WhatsApp. Adjuntalo manualmente antes de enviar el mensaje.</p>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".6rem" }}>
+              <a href={transferWhatsAppUrl} target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", borderRadius: 9, background: "#168b52", color: "#fff", textDecoration: "none", padding: ".8rem .6rem", fontWeight: 900, fontSize: ".78rem" }}>ENVIAR COMPROBANTE POR WHATSAPP</a>
+              <button type="button" onClick={() => setTransferDialogOpen(false)} style={{ border: "1px solid #fff", borderRadius: 9, background: "transparent", color: "#fff", padding: ".8rem .6rem", fontWeight: 900 }}>CERRAR</button>
+            </div>
+          </section>
+        </div>
+      )}
 
 
       <section style={{ ...card, marginBottom: "1rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
