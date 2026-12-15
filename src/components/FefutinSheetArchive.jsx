@@ -553,7 +553,17 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                     </article>
                   );
                 })}
-                {filteredJornadaSheets.map((sheet) => (
+                {filteredJornadaSheets.map((sheet) => {
+                  const generalClubPoints = (Array.isArray(sheet.detalles) ? sheet.detalles : []).reduce((totals, detail) => {
+                    if (!detail.resultadoCargado) return totals;
+                    const team1 = String(detail.team1 || "").trim();
+                    const team2 = String(detail.team2 || "").trim();
+                    if (team1) totals.set(team1, (totals.get(team1) || 0) + Number(detail.puntosTeam1 || 0));
+                    if (team2) totals.set(team2, (totals.get(team2) || 0) + Number(detail.puntosTeam2 || 0));
+                    return totals;
+                  }, new Map());
+                  const orderedClubPoints = [...generalClubPoints.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"));
+                  return (
                   <article key={sheet.id} style={{ border: "1px solid #ff0000", borderRadius: "12px", background: "#171c27", padding: "clamp(.8rem, 2vw, 1rem)" }}>
                     <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: ".65rem" }}>
                       <div>
@@ -562,9 +572,15 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                           {sheet.tournament_title} · {sheet.rama} · {sheet.turno || "Día histórico"} · Jornada {sheet.journey_number || "—"} · {formatDate(sheet.jornada_date)} · {sheet.referee_name || "Árbitro sin identificar"}
                         </small>
                       </div>
-                      <div style={{ display: "flex", gap: ".55rem", alignItems: "center", padding: ".45rem .7rem", border: "1px solid #555", borderRadius: "9px", background: "#101010" }}>
-                        <span style={{ color: "#fff", fontSize: ".72rem", fontWeight: 800 }}>PUNTAJE GENERAL</span>
-                        <strong style={{ color: "#ff0000", fontSize: "1.05rem" }}>{sheet.puntos_local ?? 0} <span style={{ color: "#aaa", fontSize: ".75rem" }}>-</span> {sheet.puntos_visitante ?? 0}</strong>
+                      <div style={{ display: "grid", gap: ".4rem", minWidth: "min(100%, 240px)", padding: ".55rem .7rem", border: "1px solid #555", borderRadius: "9px", background: "#101010" }}>
+                        <span style={{ color: "#fff", fontSize: ".72rem", fontWeight: 800, textAlign: "center" }}>PUNTAJE GENERAL</span>
+                        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: ".45rem .8rem" }}>
+                          {orderedClubPoints.length ? orderedClubPoints.map(([club, points]) => (
+                            <strong key={club} style={{ color: "#ff0000", fontSize: ".9rem", overflowWrap: "anywhere" }}>{club} <span style={{ color: "#fff" }}>{points}</span></strong>
+                          )) : (
+                            <strong style={{ color: "#ff0000", fontSize: "1.05rem" }}>{sheet.puntos_local ?? 0} <span style={{ color: "#aaa", fontSize: ".75rem" }}>-</span> {sheet.puntos_visitante ?? 0}</strong>
+                          )}
+                        </div>
                       </div>
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 245px), 1fr))", gap: ".7rem", marginTop: ".85rem" }}>
@@ -606,7 +622,8 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                       </div>
                     ) : <p style={{ color: "#aaa", fontSize: ".76rem", margin: ".6rem 0 0" }}>Foto física general pendiente de carga.</p>}
                   </article>
-                ))}
+                  );
+                })}
                 {filteredPhotos.filter((photo) =>
                   !filteredMatchGroups.some((group) => group.sheets.some((sheet) =>
                     photo.document_type === "category" && String(photo.match_sheet_id) === String(sheet.id)
