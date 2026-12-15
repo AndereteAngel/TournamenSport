@@ -35,7 +35,7 @@ const buttonStyle = {
   cursor: "pointer",
 };
 
-export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpenTeams, onOpenTournament, readOnly = false }) {
+export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpenTeams, onOpenTournament, onGoToPayments, readOnly = false }) {
   const [participations, setParticipations] = useState([]);
   const [rowsByParticipation, setRowsByParticipation] = useState({});
   const [loading, setLoading] = useState(true);
@@ -433,6 +433,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
         currentUser={currentUser}
         clubId={activeClubId}
         clubName={club?.club_name}
+        onGoToPayments={onGoToPayments}
         onBack={() => {
           setSelectedSection(null);
           setRosterView("inscripcion");
