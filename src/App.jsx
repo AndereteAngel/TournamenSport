@@ -3389,8 +3389,9 @@ export function TournamenSportApp() {
       ]);
 
       if (tournamentError) throw tournamentError;
-      if (branchError) throw branchError;
 
+      // La tabla de ramas solo aporta etiquetas visuales. Si su lectura falla o una
+      // rama no está visible por RLS, no debe impedir que aparezcan los torneos.
       const branchById = new Map(
         (branchRows || []).map((branch) => [String(branch.id), branch.name])
       );
