@@ -5966,6 +5966,12 @@ export function TournamenSportApp() {
               <strong>FÚTBOL FORMATIVO</strong>
             </div>
           </div>
+          <div className="tc-home-divisions" aria-label="Divisiones de la liga">
+            {renderDivisionCard("Babyfútbol", "/WhatsApp%20Image%202026-10-31%20at%2010.45.23.jpeg", "BABY FÚTBOL")}
+            {renderDivisionCard("Femenino", "/WhatsApp%20Image%202026-10-30%20at%2021.11.20.jpeg", "FEMENINO")}
+            {renderDivisionCard("Futsal", "/WhatsApp%20Image%202026-10-30%20at%2020.59.32.jpeg", "FUTSAL")}
+            {renderDivisionCard("Séniors", "/WhatsApp%20Image%202026-10-30%20at%2020.59.32.jpeg", "SÉNIORS")}
+          </div>
           {isReferente && (
             <section aria-label="Próximas jornadas por rama" style={{ margin: "1rem 0", color: "#fff" }}>
               <div style={{ color: "#ff0000", fontSize: ".82rem", fontWeight: 900, letterSpacing: ".12em", textAlign: "center", marginBottom: ".85rem" }}>PRÓXIMAS JORNADAS</div>
@@ -6155,12 +6161,6 @@ export function TournamenSportApp() {
               )}
             </section>
           )}
-          <div className="tc-home-divisions" aria-label="Divisiones de la liga">
-            {renderDivisionCard("Babyfútbol", "/WhatsApp%20Image%202026-10-31%20at%2010.45.23.jpeg", "BABY FÚTBOL")}
-            {renderDivisionCard("Femenino", "/WhatsApp%20Image%202026-10-30%20at%2021.11.20.jpeg", "FEMENINO")}
-            {renderDivisionCard("Futsal", "/WhatsApp%20Image%202026-10-30%20at%2020.59.32.jpeg", "FUTSAL")}
-            {renderDivisionCard("Séniors", "/WhatsApp%20Image%202026-10-30%20at%2020.59.32.jpeg", "SÉNIORS")}
-          </div>
           {isPublicVisitor && <FefutinVisitorPromoCarousel />}
           {isArbitro && (
             <button
