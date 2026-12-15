@@ -38,24 +38,19 @@ export function ReferenteTorneoSolicitudes({ onBack, onSubmitted }) {
       if (requestsResult.error) throw requestsResult.error;
       if (turnsResult.error) throw turnsResult.error;
 
-      const openTurns = (turnsResult.data || [])
-        .filter((turn) => String(turn.turn_status || "").toLowerCase() === "inscripcion")
-        .map((turn) => ({
-          tournamentId: turn.tournament_id,
-          tournamentTitle: turn.tournament_title || "Torneo FEFUTIN",
-          branchName: turn.branch_name || "Rama sin identificar",
-          id: turn.turn_id,
-          turno: turn.turno || "Día sin identificar",
-          categories: (Array.isArray(turn.categories) ? turn.categories : [])
-            .filter((category) =>
-              String(category?.status || "").toLowerCase() === "inscripcion" &&
-              String(category?.name || "").trim()
-            ),
-        }))
-        .filter((turn) => turn.categories.length > 0);
+      const allTurns = (turnsResult.data || []).map((turn) => ({
+        tournamentId: turn.tournament_id,
+        tournamentTitle: turn.tournament_title || "Torneo FEFUTIN",
+        branchName: turn.branch_name || "Rama sin identificar",
+        id: turn.turn_id,
+        turno: turn.turno || "Día sin identificar",
+        status: String(turn.turn_status || "").toLowerCase(),
+        categories: (Array.isArray(turn.categories) ? turn.categories : [])
+          .filter((category) => String(category?.name || "").trim()),
+      }));
 
       setRequests(requestsResult.data || []);
-      setAvailableTurns(openTurns);
+      setAvailableTurns(allTurns);
     } catch (loadError) {
       console.error("Error al cargar la oferta normalizada de torneos:", loadError);
       setError(loadError.message || "No se pudieron cargar los torneos y las inscripciones.");
@@ -96,17 +91,17 @@ export function ReferenteTorneoSolicitudes({ onBack, onSubmitted }) {
       <section className="cr-card" style={{ ...panelStyle, width: "100%", boxSizing: "border-box", padding: "clamp(1rem, 3vw, 2rem)" }}>
         <button type="button" className="tc-form-back" onClick={onBack}>← Volver al inicio</button>
         <p style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em", fontSize: ".72rem", margin: "1.25rem 0 .35rem" }}>ÁREA DEL REFERENTE</p>
-        <h2 className="cr-title" style={{ color: "#fff", margin: "0 0 .5rem" }}>SOLICITAR PARTICIPACIÓN</h2>
+        <h2 className="cr-title" style={{ color: "#fff", margin: "0 0 .5rem" }}>TORNEOS</h2>
         <p style={{ color: "#d1d5db", lineHeight: 1.55, marginTop: 0 }}>
-          Elegí el torneo y el día. Una sola solicitud incluye todas las categorías abiertas de ese día; cada categoría tendrá su competencia y plantel independiente.
+          Consultá los torneos en los que tu club ya participa y todas las competencias creadas. Si la inscripción está abierta, podés solicitar participar en las categorías de ese día.
         </p>
         {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", borderRadius: "8px", padding: ".75rem", whiteSpace: "pre-wrap" }}>{error}</p>}
         {notice && <p role="status" style={{ color: "#bbf7d0", background: "#052e16", border: "1px solid #166534", borderRadius: "8px", padding: ".75rem" }}>{notice}</p>}
 
         <section style={{ ...panelStyle, borderColor: "#444", marginTop: "1rem" }}>
-          <h3 style={{ color: "#fff", margin: 0 }}>TORNEOS DISPONIBLES</h3>
+          <h3 style={{ color: "#fff", margin: 0 }}>MIS TORNEOS Y OTROS TORNEOS</h3>
           <p style={{ color: "#aaa", fontSize: ".82rem", margin: ".3rem 0 0" }}>
-            Se muestran todos los torneos públicos con días y categorías que tienen la inscripción abierta.
+            Los torneos se mantienen visibles aunque la inscripción esté cerrada. Cada tarjeta indica la situación de tu club.
           </p>
           {loading ? <p style={{ color: "#ccc" }}>Cargando torneos e inscripciones...</p> : (
             <div style={{ display: "grid", gap: ".85rem", width: "100%", marginTop: "1rem" }}>
@@ -117,6 +112,7 @@ export function ReferenteTorneoSolicitudes({ onBack, onSubmitted }) {
                 );
                 const isApproved = request?.status === "aprobado";
                 const isPending = request?.status === "pendiente";
+                const isOpen = turn.status === "inscripcion" && turn.categories.some((category) => String(category.status || "").toLowerCase() === "inscripcion");
                 const categories = turn.categories.map((category) => category.name);
                 const requestKey = `${turn.tournamentId}-${turn.id}`;
 
@@ -135,7 +131,7 @@ export function ReferenteTorneoSolicitudes({ onBack, onSubmitted }) {
                       </span>
                     ) : request?.status === "desestimado" ? (
                       <span style={{ color: "#ff0000", fontSize: ".82rem" }}>SOLICITUD DESESTIMADA · Contactá a FEFUTIN si necesitás revisar la decisión.</span>
-                    ) : (
+                    ) : isOpen ? (
                       <button
                         type="button"
                         style={{ ...buttonStyle, display: "block", width: "100%", minHeight: "44px", boxSizing: "border-box", fontSize: ".86rem" }}
@@ -144,6 +140,8 @@ export function ReferenteTorneoSolicitudes({ onBack, onSubmitted }) {
                       >
                         {sendingId === requestKey ? "ENVIANDO..." : "SOLICITAR INSCRIPCIÓN · TODA LA TIRA"}
                       </button>
+                    ) : (
+                      <span style={{ color: "#aaa", fontSize: ".82rem" }}>INSCRIPCIÓN CERRADA</span>
                     )}
                   </article>
                 );
