@@ -5259,7 +5259,7 @@ export function TournamenSportApp() {
       {showWelcome && activeView !== "admin-login" && (
         <section className="fefutin-welcome" aria-label="Bienvenida a FEFUTIN">
           <div className="fefutin-welcome-panel">
-            <img src="https://fefutin.wordpress.com/wp-content/uploads/2017/03/fefutin-logo-grande1.png?h=184&w=166" alt="Logo histórico de FEFUTIN" className="fefutin-welcome-logo" />
+            <img src="/fefutin-logo-2026.png" alt="Logo FEFUTIN 2026" className="fefutin-welcome-logo" />
             <div className="fefutin-welcome-kicker">FEDERACIÓN DE FÚTBOL INFANTIL</div>
             <h1>FEFUTIN</h1>
             <p>Pasión, formación y competencia.</p>
@@ -5326,8 +5326,8 @@ export function TournamenSportApp() {
             }}
           >
             <img
-              src="https://fefutin.wordpress.com/wp-content/uploads/2017/03/fefutin-logo-grande1.png?h=184&w=166"
-              alt="Escudo original de FEFUTIN"
+              src="/fefutin-logo-2026.png"
+              alt="Logo FEFUTIN 2026"
               className="tc-login-crest"
             />
 
@@ -7108,8 +7108,8 @@ export function TournamenSportApp() {
       <footer className="fefutin-global-footer" aria-label="Información institucional de FEFUTIN">
         <div className="fefutin-footer-brand">
           <img
-            src="https://fefutin.wordpress.com/wp-content/uploads/2017/03/fefutin-logo-grande1.png?h=184&w=166"
-            alt="Escudo oficial de FEFUTIN"
+            src="/fefutin-logo-2026.png"
+            alt="Logo FEFUTIN 2026"
             loading="lazy"
           />
           <div>
