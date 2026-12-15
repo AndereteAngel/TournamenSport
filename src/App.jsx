@@ -6294,7 +6294,7 @@ export function TournamenSportApp() {
                     <button type="button" className="tc-home-management-card" onClick={async () => { await fetchTournaments(); setActiveView("admin-tournaments"); }}>
                       <span className="tc-home-management-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 4h8v4.5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12.5V17m-4 3h8m-7-3h6v3H9z"/></svg></span>
                       <strong style={{ fontSize: ".9rem", letterSpacing: ".04em" }}>MIS TORNEOS</strong>
-                      <span style={{ color: "#d1d5db", fontSize: ".8rem", lineHeight: 1.4 }}>Acceso directo a las competencias de tu club</span>
+                      <span style={{ color: "#d1d5db", fontSize: ".8rem", lineHeight: 1.4 }}>Listado completo de torneos creados y opciones de gestión</span>
                     </button>
                   )}
                 </>
