@@ -219,10 +219,10 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
             <button type="button" onClick={copyTransferAlias} aria-label={aliasCopied ? "Alias copiado" : "Copiar alias"} title={aliasCopied ? "Alias copiado" : "Copiar alias"} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, flex: "0 0 42px", border: "1px solid #667085", borderRadius: 9, padding: 0, background: "transparent", color: aliasCopied ? "#22c55e" : "#ffffff", cursor: "pointer" }}>{aliasCopied ? <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg> : <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></svg>}</button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".7rem", margin: ".9rem 0" }}>
-            <div><div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>TOTAL PENDIENTE</div><strong style={{ fontSize: "1.25rem" }}>{money(totals.pendingAmount)}</strong></div>
-            <div><div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>FICHAJES</div><strong style={{ fontSize: "1.25rem" }}>{totals.pendingCount}</strong></div>
+            <div><div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>TOTAL SELECCIONADO</div><strong style={{ fontSize: "1.25rem" }}>{money(selectedAmount)}</strong></div>
+            <div><div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>FICHAJES SELECCIONADOS</div><strong style={{ fontSize: "1.25rem" }}>{selectedChargeIds.filter((id) => pendingCharges.some((item) => item.id === id)).length}</strong></div>
           </div>
-          <button type="button" onClick={() => startTransfer(pendingCharges.map((charge) => charge.id))} disabled={transferLoading || pendingCharges.length === 0} style={{ width: "100%", border: 0, borderRadius: 9, background: transferLoading || pendingCharges.length === 0 ? "#596273" : "#ff0000", color: "#fff", padding: ".85rem", fontWeight: 900 }}>{transferLoading ? "PREPARANDO…" : pendingCharges.length ? "PREPARAR TRANSFERENCIA" : "NO HAY PAGOS PENDIENTES"}</button>
+          <button type="button" onClick={() => startTransfer()} disabled={transferLoading || selectedChargeIds.length === 0} style={{ width: "100%", border: 0, borderRadius: 9, background: transferLoading || selectedChargeIds.length === 0 ? "#596273" : "#ff0000", color: "#fff", padding: ".85rem", fontWeight: 900 }}>{transferLoading ? "PREPARANDO…" : selectedChargeIds.length ? "PREPARAR TRANSFERENCIA" : "SELECCIONÁ LOS FICHAJES A PAGAR"}</button>
           {transferError && <p role="alert" style={{ color: "#ffd1d8", background: "#4a1f2a", borderRadius: 8, padding: ".65rem", margin: ".7rem 0 0", fontSize: ".8rem" }}>{transferError}</p>}
           <p style={{ color: "#c4cad4", fontSize: ".72rem", lineHeight: 1.4, margin: ".65rem 0 0" }}>Copiá el alias, transferí el total y enviá el comprobante. FEFUTIN acreditará los fichajes después de verificar el pago.</p>
         </section>
@@ -288,7 +288,10 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
       </section>}
 
       <section style={{ ...card, marginBottom: "1rem" }}>
-        <h2 style={{ margin: "0 0 .8rem", fontSize: "1.05rem" }}>Fichajes y deudas por jugador</h2>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".7rem", flexWrap: "wrap", marginBottom: ".8rem" }}>
+          <h2 style={{ margin: 0, fontSize: "1.05rem" }}>Fichajes y deudas por jugador</h2>
+          {isReferente && pendingCharges.length > 0 && <button type="button" onClick={toggleAllPending} style={{ border: "1px solid #8792a4", borderRadius: 8, padding: ".45rem .65rem", background: "transparent", color: "#fff", fontSize: ".75rem", fontWeight: 800 }}>{pendingCharges.every((item) => selectedChargeIds.includes(item.id)) ? "DESELECCIONAR TODOS" : "SELECCIONAR TODOS"}</button>}
+        </div>
         {loading ? (
           <p style={{ color: "#c4cad4" }}>Cargando cargos…</p>
         ) : charges.length === 0 ? (
@@ -303,7 +306,8 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
               const roster = { category_label: charge.category_label };
               const paid = charge.status === "pagado";
               return (
-                <article key={charge.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".5rem .8rem", alignItems: "center", padding: ".8rem", borderRadius: 10, background: "#202938", border: "1px solid #394456" }}>
+                <article key={charge.id} style={{ display: "grid", gridTemplateColumns: isReferente && charge.status === "pendiente" ? "auto minmax(0,1fr) auto" : "minmax(0,1fr) auto", gap: ".5rem .8rem", alignItems: "center", padding: ".8rem", borderRadius: 10, background: "#202938", border: "1px solid #394456" }}>
+                  {isReferente && charge.status === "pendiente" && <input type="checkbox" checked={selectedChargeIds.includes(charge.id)} onChange={() => toggleCharge(charge.id)} aria-label={`Seleccionar fichaje de ${charge.player_first_name || "jugador"} ${charge.player_last_name || ""}`} style={{ width: 20, height: 20, accentColor: "#ff0000", cursor: "pointer" }} />}
                   <div style={{ minWidth: 0 }}>
                     <div style={{ color: "#fff", fontWeight: 900, overflowWrap: "anywhere" }}>{player?.last_name || ""}, {player?.first_name || "Jugador"}</div>
                     <div style={{ color: "#bdc6d3", fontSize: ".76rem", marginTop: ".2rem" }}>{club?.name || "Club"} · {roster?.category_label || "Categoría sin dato"}</div>
