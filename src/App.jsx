@@ -5752,6 +5752,56 @@ export function TournamenSportApp() {
             />
           </section>
         </div>
+      ) : activeView === "admin-tournaments" && canManageTournaments ? (
+        <main className="tc-form-screen" style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", padding: "1rem", color: "#fff" }}>
+          <section style={{ width: "100%", maxWidth: "1000px", margin: "0 auto", padding: "clamp(1rem, 3vw, 1.4rem)", boxSizing: "border-box", background: "#090909", border: "1px solid #ff0000", borderRadius: "16px" }}>
+            <button type="button" className="tc-form-back" onClick={() => setActiveView("home")}>← Volver</button>
+            <header style={{ margin: "1rem 0", padding: "1rem", textAlign: "center", background: "#171c27", border: "1px solid rgba(255,0,0,.65)", borderRadius: "12px" }}>
+              <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".14em" }}>FEFUTIN · ADMINISTRACIÓN</small>
+              <h1 style={{ color: "#fff", margin: ".45rem 0", fontSize: "clamp(1.35rem, 4vw, 1.9rem)" }}>MIS TORNEOS</h1>
+              <p style={{ color: "#d1d5db", margin: 0, fontSize: ".88rem" }}>Todos los torneos creados. Desde aquí podés ingresar a gestionarlos o eliminarlos.</p>
+            </header>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".7rem", flexWrap: "wrap", marginBottom: "1rem" }}>
+              <strong style={{ color: "#fff" }}>{tournaments.length} torneo(s) creado(s)</strong>
+              <button type="button" onClick={fetchTournaments} disabled={loading} style={{ padding: ".65rem .9rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#fff", color: "#171c27", fontWeight: 900, cursor: loading ? "wait" : "pointer" }}>{loading ? "ACTUALIZANDO…" : "↻ ACTUALIZAR"}</button>
+            </div>
+            {loading ? (
+              <p role="status" style={{ color: "#d1d5db", textAlign: "center", padding: "1.5rem" }}>Cargando todos los torneos…</p>
+            ) : tournaments.length === 0 ? (
+              <p style={{ color: "#d1d5db", textAlign: "center", padding: "1.5rem", background: "#171c27", borderRadius: "10px" }}>Todavía no hay torneos creados.</p>
+            ) : (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: ".8rem" }}>
+                {tournaments.map((t) => {
+                  const days = (Array.isArray(t.normalizedTurnos) ? t.normalizedTurnos : [])
+                    .map((turn) => String(turn.turno || "").trim()).filter(Boolean);
+                  const branch = t.normalizedBranchName || getTournamentDivision(t);
+                  const categories = Array.isArray(t.normalizedCategories) && t.normalizedCategories.length
+                    ? t.normalizedCategories
+                    : [getTournamentCategory(t)].filter((value) => value && value !== "Sin categoría");
+                  return (
+                    <article key={t.id} style={{ minWidth: 0, position: "relative", display: "flex", flexDirection: "column", gap: ".55rem", padding: "1rem", paddingTop: canDeleteTournaments ? "2.8rem" : "1rem", background: "linear-gradient(145deg,#20212a,#111216)", border: "1px solid rgba(255,255,255,.24)", borderLeft: "4px solid #ff0000", borderRadius: "12px" }}>
+                      {canDeleteTournaments && (
+                        <button type="button" title="Eliminar torneo" aria-label={`Eliminar torneo ${t.title || "sin nombre"}`} disabled={deletingTournamentId === t.id} onClick={() => handleDeleteTournament(t)} style={{ position: "absolute", top: "9px", right: "9px", width: "34px", height: "34px", display: "grid", placeItems: "center", padding: 0, color: "#ff0000", background: "rgba(255,0,0,.12)", border: "1px solid rgba(255,0,0,.7)", borderRadius: "8px", cursor: deletingTournamentId === t.id ? "not-allowed" : "pointer" }}>
+                          {deletingTournamentId === t.id ? "…" : <TCIcon name="trash" size={17} />}
+                        </button>
+                      )}
+                      <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".08em" }}>TORNEO</small>
+                      <h2 style={{ color: "#fff", fontSize: "1.05rem", lineHeight: 1.25, margin: 0, overflowWrap: "anywhere" }}>{t.title || "Torneo sin nombre"}</h2>
+                      <p style={{ color: "#d1d5db", fontSize: ".82rem", lineHeight: 1.5, margin: 0 }}>
+                        {branch}{days.length ? " · " + days.map((day) => day.charAt(0).toLocaleUpperCase("es") + day.slice(1)).join(" · ") : t.normalizedTurno ? " · " + t.normalizedTurno : ""}
+                      </p>
+                      {categories.length > 0 && <p style={{ color: "#c7c7cc", fontSize: ".78rem", lineHeight: 1.45, margin: 0 }}>Categorías: {categories.join(" · ")}</p>}
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem", marginTop: "auto", paddingTop: ".35rem" }}>
+                        <small style={{ color: "#d1d5db" }}>{t.status || t.estado || "Creado"}</small>
+                        <button type="button" onClick={() => openTournament(t)} style={{ minHeight: "40px", padding: ".6rem .85rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, cursor: "pointer" }}>INGRESAR →</button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </main>
       ) : activeView === "division-tournaments" ? (
         <main className="tc-form-screen tc-division-tournaments-screen" style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", padding: "1rem", color: "#fff" }}>
           <section className="tc-fefutin-division-shell" style={{ width: "100%", maxWidth: "760px", margin: "0 auto", padding: "clamp(1rem, 4vw, 1.5rem)", boxSizing: "border-box", background: "#090909", border: "1px solid #ff0000", borderRadius: "18px" }}>
@@ -6241,7 +6291,7 @@ export function TournamenSportApp() {
                     </button>
                   )}
                   {!isReferente && (
-                    <button type="button" className="tc-home-management-card" onClick={() => setActiveView("referente-torneos")}>
+                    <button type="button" className="tc-home-management-card" onClick={async () => { await fetchTournaments(); setActiveView("admin-tournaments"); }}>
                       <span className="tc-home-management-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 4h8v4.5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12.5V17m-4 3h8m-7-3h6v3H9z"/></svg></span>
                       <strong style={{ fontSize: ".9rem", letterSpacing: ".04em" }}>MIS TORNEOS</strong>
                       <span style={{ color: "#d1d5db", fontSize: ".8rem", lineHeight: 1.4 }}>Acceso directo a las competencias de tu club</span>
