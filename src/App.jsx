@@ -2673,6 +2673,8 @@ export function TournamenSportApp() {
   const [fefutinTournamentClubs, setFefutinTournamentClubs] = useState([]);
   const [referenteParticipations, setReferenteParticipations] = useState([]);
   const [referenteNormalizedNextJourneys, setReferenteNormalizedNextJourneys] = useState([]);
+  const [loadingReferenteNextJourneys, setLoadingReferenteNextJourneys] = useState(false);
+  const [referenteNextJourneysError, setReferenteNextJourneysError] = useState("");
   const [referenteOpenJourneyId, setReferenteOpenJourneyId] = useState(null);
   const [referenteSheetCategoryFilter, setReferenteSheetCategoryFilter] = useState("Todas");
   const [loadingFefutinTournamentClubs, setLoadingFefutinTournamentClubs] = useState(false);
@@ -3318,23 +3320,33 @@ export function TournamenSportApp() {
 
   useEffect(() => {
     let cancelled = false;
-    const loadReferenteNextJourney = async () => {
+    const loadReferenteNextJourneys = async () => {
       if (!isReferente || !currentUser?.id) {
         setReferenteNormalizedNextJourneys([]);
+        setReferenteNextJourneysError("");
+        setLoadingReferenteNextJourneys(false);
         return;
       }
-      const { data, error } = await supabase.rpc("get_fefutin_my_next_turn_journeys");
-      if (cancelled) return;
-      if (error) {
+      setLoadingReferenteNextJourneys(true);
+      setReferenteNextJourneysError("");
+      try {
+        const { data, error } = await supabase.rpc("get_fefutin_my_next_turn_journeys");
+        if (cancelled) return;
+        if (error) throw error;
+        const journeys = Array.isArray(data) ? data : [];
+        setReferenteNormalizedNextJourneys(journeys);
+      } catch (error) {
+        if (cancelled) return;
         console.error("No se pudieron cargar las próximas jornadas por rama del referente:", error);
+        setReferenteNextJourneysError(error?.message || "No pudimos consultar las próximas jornadas.");
         setReferenteNormalizedNextJourneys([]);
-      } else {
-        setReferenteNormalizedNextJourneys(Array.isArray(data) ? data : []);
+      } finally {
+        if (!cancelled) setLoadingReferenteNextJourneys(false);
       }
     };
-    loadReferenteNextJourney();
+    loadReferenteNextJourneys();
     return () => { cancelled = true; };
-  }, [isReferente, currentUser?.id]);
+  }, [isReferente, currentUser?.id, activeView]);
 
   useEffect(() => {
     let cancelled = false;
@@ -6121,7 +6133,27 @@ export function TournamenSportApp() {
                 </div>
               ) : (
                 <div style={{ margin: 0, padding: "1rem", border: "2px solid #ff0000", borderRadius: "14px", background: "linear-gradient(135deg, #171c27, #090a0e)", color: "#e5e7eb", fontSize: ".82rem", lineHeight: 1.5, textAlign: "center" }}>
-                  Todavía no hay próximas jornadas programadas para tu club. Cuando se carguen los fixtures, aparecerá una tarjeta por cada rama.
+                  {loadingReferenteNextJourneys
+                    ? "Buscando las próximas jornadas de tu club…"
+                    : referenteNextJourneysError
+                      ? "No pudimos cargar las próximas jornadas. Actualizá la consulta para volver a intentar."
+                      : "Todavía no hay próximas jornadas programadas para tu club. Cuando se carguen los fixtures, aparecerá una tarjeta por cada rama."}
+                  <button type="button" onClick={async () => {
+                    setLoadingReferenteNextJourneys(true);
+                    setReferenteNextJourneysError("");
+                    try {
+                      const { data, error } = await supabase.rpc("get_fefutin_my_next_turn_journeys");
+                      if (error) throw error;
+                      setReferenteNormalizedNextJourneys(Array.isArray(data) ? data : []);
+                    } catch (error) {
+                      console.error("Error al actualizar próximas jornadas del referente:", error);
+                      setReferenteNextJourneysError(error?.message || "No pudimos consultar las próximas jornadas.");
+                    } finally {
+                      setLoadingReferenteNextJourneys(false);
+                    }
+                  }} disabled={loadingReferenteNextJourneys} style={{ display: "block", width: "100%", maxWidth: "280px", margin: ".8rem auto 0", padding: ".75rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, cursor: loadingReferenteNextJourneys ? "wait" : "pointer", opacity: loadingReferenteNextJourneys ? .65 : 1 }}>
+                    {loadingReferenteNextJourneys ? "ACTUALIZANDO…" : "↻ ACTUALIZAR JORNADAS"}
+                  </button>
                 </div>
               )}
             </section>
