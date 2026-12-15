@@ -1,0 +1,38 @@
+name: Convertir logo institucional FEFUTIN 2026
+
+on:
+  push:
+    branches:
+      - prueba-fefutin
+    paths:
+      - "public/Logo Fefutin 2026 PDF.pdf"
+      - ".github/workflows/convert-fefutin-logo.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  convert-logo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: prueba-fefutin
+      - name: Convertir primera página del PDF a PNG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          pdfinfo "public/Logo Fefutin 2026 PDF.pdf"
+          pdftoppm -f 1 -singlefile -png -r 300 "public/Logo Fefutin 2026 PDF.pdf" "public/fefutin-logo-2026"
+          test -s public/fefutin-logo-2026.png
+      - name: Guardar logo web
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/fefutin-logo-2026.png
+          if git diff --cached --quiet; then
+            echo "El logo ya está actualizado."
+          else
+            git commit -m "Convertir logo institucional FEFUTIN 2026"
+            git push origin prueba-fefutin
+          fi
