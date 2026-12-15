@@ -126,7 +126,7 @@ export function FefutinPayments({ currentUser, onBack }) {
       `Importe transferido: ${money(amount)}`,
       `Referencia: ${reference}`,
       `Detalle: ${(data?.items || []).map((item) => item.title).join("; ") || "Fichajes de jugadores"}`,
-    ].join("\\n");
+    ].join("\n");
     const whatsappUrl = `https://wa.me/${FEFUTIN_TRANSFER_WHATSAPP}?text=${encodeURIComponent(message)}`;
     setTransferDetails({ amount, reference, paymentId: data.payment_id });
     setTransferWhatsAppUrl(whatsappUrl);
