@@ -163,30 +163,7 @@ export function FefutinPlayerApprovals() {
     setError("");
     setMessage("");
 
-    const { data: charge, error: chargeError } = await supabase
-      .from("fefutin_player_charges")
-      .select("id, amount, status")
-      .eq("roster_player_id", player.player_entry_id)
-      .maybeSingle();
-
-    if (chargeError || !charge) {
-      setError(chargeError?.message || "No encontramos el cargo de fichaje de este jugador. No se puede aprobar hasta revisar la deuda.");
-      setWorkingId(null);
-      return;
-    }
-
-    if (charge.status !== "pagado") {
-      const amount = new Intl.NumberFormat("es-AR", {
-        style: "currency",
-        currency: charge.currency || "ARS",
-        maximumFractionDigits: 0,
-      }).format(Number(charge.amount || 0));
-      setError(`No se puede habilitar a ${player.first_name} ${player.last_name}: el fichaje todavía registra ${amount} pendiente. Primero debe acreditarse el pago.`);
-      setWorkingId(null);
-      return;
-    }
-
-    if (!window.confirm(`¿Confirmás habilitar a ${player.first_name} ${player.last_name}? El fichaje está pagado; se generará su carnet FEFUTIN.`)) {
+    if (!window.confirm(`¿Confirmás habilitar a ${player.first_name} ${player.last_name}? Al confirmar, se registra el fichaje como pagado y se genera su carnet FEFUTIN.`)) {
       setWorkingId(null);
       return;
     }
@@ -205,7 +182,7 @@ export function FefutinPlayerApprovals() {
           ? { ...item, approval_status: "aprobado", carnet_number: data, carnet_status: "habilitado" }
           : item
       ));
-      setMessage(`${player.first_name} ${player.last_name} quedó ACTIVADO y HABILITADO. El fichaje está pagado y se generó su carnet FEFUTIN.`);
+      setMessage(`${player.first_name} ${player.last_name} quedó ACTIVADO y HABILITADO. Se registró el fichaje como pagado y se generó su carnet FEFUTIN.`);
     }
     setWorkingId(null);
   };
