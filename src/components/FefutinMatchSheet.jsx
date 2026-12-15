@@ -741,7 +741,8 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
             { side: "local", name: localName, players: localPlayers, logoPath: localClubLogoPath, className: "team-local" },
             { side: "visitante", name: visitorName, players: visitorPlayers, logoPath: visitorClubLogoPath, className: "team-visitor" },
           ].map((team) => {
-            const rows = [...team.players, ...Array.from({ length: Math.max(0, 15 - team.players.length) }, () => null)];
+            const printablePlayers = team.players.slice(0, 15);
+            const rows = [...printablePlayers, ...Array.from({ length: 15 - printablePlayers.length }, () => null)];
             const clubLogoUrl = getClubLogoUrl(team.logoPath);
             return (
               <section className="fefutin-print-team-page" key={team.side}>
@@ -828,6 +829,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
           {notice&&<p className="fefutin-no-print" style={{color:"#166534",fontWeight:700}}>{notice}</p>}
           {error&&<p className="fefutin-no-print" style={{color:"#ff0000"}}>{error}</p>}
           <div className="fefutin-sheet-actions fefutin-no-print">
+            <button type="button" onClick={() => window.print()} disabled={loading || saving || closingCategory} style={{background:"#ff0000",color:"#fff",borderColor:"#ff0000"}}>IMPRIMIR / GUARDAR PDF</button>
             <button type="button" onClick={backToJourney} disabled={saving || closingCategory} style={{background:"#343a40",color:"#fff",borderColor:"#343a40"}}>VOLVER</button>
             {isReferee && match?.id && match?.turn_journey_id && !match?.referee_closed && <button type="button" onClick={closeCategory} disabled={saving || closingCategory} style={{background:"#166534",color:"#fff",borderColor:"#166534"}}>{saving || closingCategory ? "CERRANDO CATEGORÍA..." : "CERRAR PLANILLA DE CATEGORÍA"}</button>}
             {match?.referee_closed && <strong style={{color:"#166534",alignSelf:"center"}}>✓ PARTIDO CERRADO · SOLO LECTURA</strong>}
