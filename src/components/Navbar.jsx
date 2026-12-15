@@ -168,8 +168,18 @@ export function Navbar({
                 onGoRegistration?.();
               }
             }}
-            style={!currentUser || currentUser?.role === "visitante" ? { cursor: "pointer", textDecoration: "underline", textDecorationColor: "#ff0000", textUnderlineOffset: "3px" } : undefined}
+            style={{
+              ...(!currentUser || currentUser?.role === "visitante" ? { cursor: "pointer", textDecoration: "underline", textDecorationColor: "#ff0000", textUnderlineOffset: "3px" } : {}),
+              ...(currentUser?.role === "referente" ? { display: "inline-flex", alignItems: "center", gap: "6px" } : {}),
+            }}
           >
+            {currentUser?.role === "referente" && referenteClub?.logo_path && (
+              <img
+                src={supabase.storage.from("fefutin-clubs").getPublicUrl(referenteClub.logo_path).data.publicUrl}
+                alt={referenteClub?.club_name ? `Escudo de ${referenteClub.club_name}` : "Escudo del club"}
+                style={{ width: "25px", height: "25px", objectFit: "contain", borderRadius: "50%", background: "#fff", border: "1px solid rgba(255,255,255,.35)", flex: "0 0 auto" }}
+              />
+            )}
             {currentUser?.role === "admin"
               ? "Administrador"
               : currentUser?.role === "directivo"
