@@ -5983,10 +5983,10 @@ export function TournamenSportApp() {
             </div>
           </div>
           <div className="tc-home-divisions" aria-label="Divisiones de la liga">
-            {renderDivisionCard("Babyfútbol", "/WhatsApp%20Image%202026-10-31%20at%2010.45.23.jpeg", "BABY FÚTBOL")}
-            {renderDivisionCard("Femenino", "/WhatsApp%20Image%202026-10-30%20at%2021.11.20.jpeg", "FEMENINO")}
+            {renderDivisionCard("Babyfútbol", "/futbol%20infantil.jpg", "BABY FÚTBOL")}
+            {renderDivisionCard("Femenino", "/futbol%20femenino.jpg", "FEMENINO")}
             {renderDivisionCard("Futsal", "/WhatsApp%20Image%202026-10-30%20at%2020.59.32.jpeg", "FUTSAL")}
-            {renderDivisionCard("Séniors", "/WhatsApp%20Image%202026-10-30%20at%2020.59.32.jpeg", "SÉNIORS")}
+            {renderDivisionCard("Séniors", "/futbol%20seniors.jpg", "SÉNIORS")}
           </div>
           {isReferente && (
             <section aria-label="Próximas jornadas por rama" style={{ margin: "1rem 0", color: "#fff" }}>
