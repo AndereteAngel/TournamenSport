@@ -187,6 +187,29 @@ export function FefutinPlayerApprovals() {
     setWorkingId(null);
   };
 
+  const deletePlayer = async (player) => {
+    if (!window.confirm(`¿Eliminar definitivamente a ${player.first_name} ${player.last_name}? Se borrarán su ficha, documentos y asociaciones de plantel. Si el registro personal está compartido con otro club, se conservará allí.`)) return;
+    setWorkingId(player.player_entry_id);
+    setError("");
+    setMessage("");
+    const { data, error: rpcError } = await supabase.rpc("delete_fefutin_player", { p_roster_player_id: player.player_entry_id });
+    if (rpcError) {
+      setError(rpcError.message || "No se pudo eliminar el jugador.");
+    } else {
+      const paths = data?.storage_paths || {};
+      const removeTasks = [
+        paths.photo && supabase.storage.from("fefutin-player-photos").remove([paths.photo]),
+        paths.dni_front && supabase.storage.from("fefutin-player-dni").remove([paths.dni_front]),
+        paths.dni_back && supabase.storage.from("fefutin-player-dni").remove([paths.dni_back]),
+      ].filter(Boolean);
+      const storageResults = await Promise.all(removeTasks);
+      storageResults.forEach((result) => { if (result?.error) console.warn("No se pudo eliminar un archivo del jugador:", result.error); });
+      setMessage(`${player.first_name} ${player.last_name} fue eliminado del registro.`);
+      await load();
+    }
+    setWorkingId(null);
+  };
+
   const markNoHabilitado = async (player) => {
     const reason = window.prompt(`Motivo para marcar NO HABILITADO a ${player.first_name} ${player.last_name}:`);
     if (reason === null) return;
@@ -314,6 +337,9 @@ export function FefutinPlayerApprovals() {
                               </>}
                             </div>
                           </div>
+                          <button type="button" disabled={busy} onClick={() => deletePlayer(player)} style={{ whiteSpace: "nowrap", padding: ".5rem .65rem", fontSize: ".7rem", border: "1px solid #dc2626", borderRadius: "7px", background: "#351015", color: "#fecaca", fontWeight: 800, cursor: busy ? "wait" : "pointer" }}>
+                            {busy ? "Procesando..." : "ELIMINAR"}
+                          </button>
                           {canActivate ? (
                             <button type="button" className="cr-btn-gold" disabled={busy} onClick={() => decide(player)} style={{ whiteSpace: "nowrap", padding: ".55rem .75rem", fontSize: ".75rem" }}>
                               {busy ? "Procesando..." : "ACTIVAR"}
