@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../supabaseClient";
 import { FEFUTIN_TRANSFER_ALIAS, FEFUTIN_TRANSFER_WHATSAPP } from "../config/fefutinPayments";
 
@@ -33,7 +33,7 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
   const [transferWhatsAppUrl, setTransferWhatsAppUrl] = useState("");
   const [transferPlayerCount, setTransferPlayerCount] = useState(0);
   const [transferDialogOpen, setTransferDialogOpen] = useState(false);
-  const [autoTransferStarted, setAutoTransferStarted] = useState(false);
+  const autoTransferStartedRef = useRef(false);
 
   const isAdminOrDirectivo = ["admin", "directivo"].includes(currentUser?.role);
   const isReferente = currentUser?.role === "referente";
@@ -144,13 +144,13 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
 
 
   useEffect(() => {
-    if (!autoGenerateTransfer || autoTransferStarted || loading || !isReferente) return;
-    setAutoTransferStarted(true);
+    if (!autoGenerateTransfer || autoTransferStartedRef.current || loading || !isReferente) return;
+    autoTransferStartedRef.current = true;
     onTransferReady?.();
     if (pendingCharges.length > 0) {
       startTransfer(pendingCharges.map((charge) => charge.id));
     }
-  }, [autoGenerateTransfer, autoTransferStarted, loading, isReferente, pendingCharges, onTransferReady]);
+  }, [autoGenerateTransfer, loading, isReferente, pendingCharges, onTransferReady]);
 
   const card = {
     background: "#171C27",
