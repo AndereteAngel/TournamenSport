@@ -9,13 +9,13 @@ export function ClubCarnet({ club }) {
 
   return (
     <div style={{ width: "100%", maxWidth: "680px", margin: "1.25rem auto" }}>
-      <article style={{ overflow: "hidden", border: "2px solid #ff0000", borderRadius: "18px", background: "linear-gradient(135deg,#292929 0%,#111 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)" }}>
-        <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".8rem", padding: ".9rem 1rem", background: "#ff0000" }}>
+      <article style={{ overflow: "hidden", border: "1px solid rgba(255,0,0,.85)", borderRadius: "18px", background: "radial-gradient(circle at 100% 0%,rgba(255,0,0,.13),transparent 34%),linear-gradient(135deg,#202630 0%,#101319 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)" }}>
+        <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".8rem", padding: ".9rem 1rem", background: "linear-gradient(115deg,#080808 0%,#171c27 72%,#090909 100%)", borderBottom: "3px solid #ff0000" }}>
           <div>
             <p style={{ margin: 0, color: "#fff", fontWeight: 900, letterSpacing: ".12em" }}>FEFUTIN</p>
             <p style={{ margin: ".2rem 0 0", color: "#fff", fontSize: ".65rem", fontWeight: 800, letterSpacing: ".06em" }}>FEDERACIÓN DE FÚTBOL INFANTIL</p>
           </div>
-          <img src="https://fefutin.wordpress.com/wp-content/uploads/2017/03/fefutin-logo-grande1.png?h=184&w=166" alt="Logo oficial de FEFUTIN" style={{ width: "54px", height: "54px", objectFit: "contain", padding: "3px", boxSizing: "border-box", background: "#fff", borderRadius: "8px" }} />
+          <img src="/fefutin-logo-2026.png" alt="Logo oficial de FEFUTIN" style={{ width: "62px", height: "62px", objectFit: "contain", padding: "3px", boxSizing: "border-box", background: "#080808", border: "1px solid rgba(255,0,0,.7)", borderRadius: "12px", filter: "drop-shadow(0 3px 8px rgba(0,0,0,.5))" }} />
         </header>
 
         <div style={{ display: "grid", gridTemplateColumns: "clamp(105px,28%,160px) minmax(0,1fr)", gap: "clamp(.8rem,3vw,1.2rem)", alignItems: "center", padding: "clamp(.9rem,3vw,1.3rem)" }}>
