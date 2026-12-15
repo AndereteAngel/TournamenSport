@@ -175,45 +175,26 @@ export function FefutinPlayerApprovals() {
       return;
     }
 
-    let rpcName = "decide_fefutin_player";
-    let rpcArgs = {
-      p_player_entry_id: player.player_entry_id,
-      p_approve: true,
-    };
-
     if (charge.status !== "pagado") {
       const amount = new Intl.NumberFormat("es-AR", {
         style: "currency",
         currency: charge.currency || "ARS",
         maximumFractionDigits: 0,
       }).format(Number(charge.amount || 0));
-      const reason = window.prompt(
-        `El fichaje de este jugador todavía adeuda ${amount}. Si decidís aprobarlo por excepción, la deuda seguirá pendiente. Indicá el motivo:`
-      );
-      if (reason === null) {
-        setWorkingId(null);
-        return;
-      }
-      if (reason.trim().length < 5) {
-        setError("La excepción necesita un motivo de al menos 5 caracteres.");
-        setWorkingId(null);
-        return;
-      }
-      if (!window.confirm(`¿Confirmás aprobar por excepción? La deuda de ${amount} NO se cancela y seguirá pendiente para el club.`)) {
-        setWorkingId(null);
-        return;
-      }
-      rpcName = "decide_fefutin_player_with_exception";
-      rpcArgs = {
-        p_player_entry_id: player.player_entry_id,
-        p_reason: reason.trim(),
-      };
-    } else if (!window.confirm(`¿Confirmás habilitar a ${player.first_name} ${player.last_name}? El fichaje está saldado; se generará su carnet FEFUTIN.`)) {
+      setError(`No se puede habilitar a ${player.first_name} ${player.last_name}: el fichaje todavía registra ${amount} pendiente. Primero debe acreditarse el pago.`);
       setWorkingId(null);
       return;
     }
 
-    const { data, error: rpcError } = await supabase.rpc(rpcName, rpcArgs);
+    if (!window.confirm(`¿Confirmás habilitar a ${player.first_name} ${player.last_name}? El fichaje está pagado; se generará su carnet FEFUTIN.`)) {
+      setWorkingId(null);
+      return;
+    }
+
+    const { data, error: rpcError } = await supabase.rpc("decide_fefutin_player", {
+      p_player_entry_id: player.player_entry_id,
+      p_approve: true,
+    });
 
     if (rpcError) {
       console.error("Error al activar jugador:", rpcError);
@@ -224,11 +205,7 @@ export function FefutinPlayerApprovals() {
           ? { ...item, approval_status: "aprobado", carnet_number: data, carnet_status: "habilitado" }
           : item
       ));
-      setMessage(
-        charge.status === "pagado"
-          ? `${player.first_name} ${player.last_name} quedó ACTIVADO y HABILITADO. El fichaje está saldado y se generó su carnet FEFUTIN.`
-          : `${player.first_name} ${player.last_name} quedó ACTIVADO por excepción. La deuda de fichaje sigue pendiente y quedó registrado el motivo.`
-      );
+      setMessage(`${player.first_name} ${player.last_name} quedó ACTIVADO y HABILITADO. El fichaje está pagado y se generó su carnet FEFUTIN.`);
     }
     setWorkingId(null);
   };
