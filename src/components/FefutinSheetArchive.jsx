@@ -554,24 +554,46 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                   );
                 })}
                 {filteredJornadaSheets.map((sheet) => (
-                  <article key={sheet.id} style={{ border: "1px solid #ff0000", borderRadius: "10px", background: "#171c27", padding: ".9rem" }}>
-                    <strong style={{ display: "block", color: "#fff", textAlign: "center", fontSize: ".95rem" }}>
-                      {sheet.team_local} · {sheet.puntos_local} pts <span style={{ color: "#ff0000" }}>VS.</span> {sheet.team_visitante} · {sheet.puntos_visitante} pts
-                    </strong>
-                    <small style={{ display: "block", color: "#bbb", marginTop: ".35rem", textAlign: "center" }}>
-                      {sheet.tournament_title} · {sheet.rama} · {sheet.turno || "Día histórico"} · Jornada {sheet.journey_number || "—"} · {formatDate(sheet.jornada_date)} · {sheet.referee_name || "Árbitro sin identificar"}
-                    </small>
-                    <div style={{ display: "grid", gap: ".4rem", marginTop: ".75rem" }}>
-                      {(Array.isArray(sheet.detalles) ? sheet.detalles : []).map((detail, index) => (
-                        <div key={`${sheet.id}-${index}`} style={{ display: "grid", gridTemplateColumns: "minmax(0, .7fr) minmax(0, 1.5fr) auto auto", gap: ".45rem", alignItems: "center", padding: ".5rem", borderBottom: "1px solid #3a3a3a", color: "#eee", fontSize: ".76rem" }}>
-                          <strong style={{ color: "#ff0000" }}>{detail.categoria || "Categoría"}</strong>
-                          <span>{detail.team1 || sheet.team_local} {detail.score1 == null ? "—" : detail.score1} - {detail.score2 == null ? "—" : detail.score2} {detail.team2 || sheet.team_visitante}</span>
-                          <strong>{detail.resultadoCargado ? `${detail.puntosTeam1 || 0}` : "—"}</strong>
-                          <strong>{detail.resultadoCargado ? `${detail.puntosTeam2 || 0}` : "—"}</strong>
-                        </div>
-                      ))}
+                  <article key={sheet.id} style={{ border: "1px solid #ff0000", borderRadius: "12px", background: "#171c27", padding: "clamp(.8rem, 2vw, 1rem)" }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: ".65rem" }}>
+                      <div>
+                        <strong style={{ display: "block", color: "#fff", fontSize: ".9rem", letterSpacing: ".05em" }}>RESUMEN DE JORNADA</strong>
+                        <small style={{ display: "block", color: "#bbb", marginTop: ".2rem" }}>
+                          {sheet.tournament_title} · {sheet.rama} · {sheet.turno || "Día histórico"} · Jornada {sheet.journey_number || "—"} · {formatDate(sheet.jornada_date)} · {sheet.referee_name || "Árbitro sin identificar"}
+                        </small>
+                      </div>
+                      <div style={{ display: "flex", gap: ".55rem", alignItems: "center", padding: ".45rem .7rem", border: "1px solid #555", borderRadius: "9px", background: "#101010" }}>
+                        <span style={{ color: "#fff", fontSize: ".72rem", fontWeight: 800 }}>PUNTAJE GENERAL</span>
+                        <strong style={{ color: "#ff0000", fontSize: "1.05rem" }}>{sheet.puntos_local ?? 0} <span style={{ color: "#aaa", fontSize: ".75rem" }}>-</span> {sheet.puntos_visitante ?? 0}</strong>
+                      </div>
                     </div>
-                    <small style={{ display: "block", color: "#bbb", textAlign: "right", marginTop: ".5rem" }}>Cerrada el {formatDate(String(sheet.closed_at || sheet.jornada_date).slice(0, 10))}</small>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 245px), 1fr))", gap: ".7rem", marginTop: ".85rem" }}>
+                      {(Array.isArray(sheet.detalles) ? sheet.detalles : []).map((detail, index) => {
+                        const team1 = detail.team1 || "Equipo local";
+                        const team2 = detail.team2 || "Equipo visitante";
+                        return (
+                          <section key={`${sheet.id}-${index}`} style={{ minWidth: 0, border: "1px solid #454b58", borderRadius: "10px", background: "#101010", padding: ".75rem" }}>
+                            <strong style={{ display: "block", color: "#ff0000", fontSize: ".78rem", letterSpacing: ".06em", marginBottom: ".65rem" }}>{detail.categoria || "Categoría"}</strong>
+                            <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)", gap: ".45rem", alignItems: "center" }}>
+                              <strong style={{ color: "#fff", fontSize: ".82rem", overflowWrap: "anywhere" }}>{team1}</strong>
+                              <strong style={{ color: "#fff", fontSize: "1.2rem", whiteSpace: "nowrap" }}>{detail.score1 == null ? "—" : detail.score1} <span style={{ color: "#ff0000" }}>-</span> {detail.score2 == null ? "—" : detail.score2}</strong>
+                              <strong style={{ color: "#fff", fontSize: ".82rem", textAlign: "right", overflowWrap: "anywhere" }}>{team2}</strong>
+                            </div>
+                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".5rem", marginTop: ".7rem" }}>
+                              <div style={{ borderRadius: "7px", background: "#202633", padding: ".45rem", textAlign: "center" }}>
+                                <small style={{ display: "block", color: "#aaa", fontSize: ".65rem" }}>PUNTOS · {team1}</small>
+                                <strong style={{ color: "#fff", fontSize: ".95rem" }}>{detail.resultadoCargado ? Number(detail.puntosTeam1 || 0) : "—"}</strong>
+                              </div>
+                              <div style={{ borderRadius: "7px", background: "#202633", padding: ".45rem", textAlign: "center" }}>
+                                <small style={{ display: "block", color: "#aaa", fontSize: ".65rem" }}>PUNTOS · {team2}</small>
+                                <strong style={{ color: "#fff", fontSize: ".95rem" }}>{detail.resultadoCargado ? Number(detail.puntosTeam2 || 0) : "—"}</strong>
+                              </div>
+                            </div>
+                          </section>
+                        );
+                      })}
+                    </div>
+                    <small style={{ display: "block", color: "#bbb", textAlign: "right", marginTop: ".65rem" }}>Cerrada el {formatDate(String(sheet.closed_at || sheet.jornada_date).slice(0, 10))}</small>
                     {photosForJourney(sheet).length > 0 ? (
                       <div style={{ display: "grid", gap: ".45rem", marginTop: ".75rem", paddingTop: ".65rem", borderTop: "1px solid #444" }}>
                         <strong style={{ color: "#ff0000", fontSize: ".78rem" }}>PLANILLA FÍSICA GENERAL</strong>
