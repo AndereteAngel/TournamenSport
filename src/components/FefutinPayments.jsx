@@ -248,7 +248,7 @@ export function FefutinPayments({ currentUser, onBack }) {
                       aria-label={`Seleccionar fichaje de ${player?.first_name || "jugador"} ${player?.last_name || ""}`}
                       checked={selectedChargeIds.includes(charge.id)}
                       onChange={() => toggleCharge(charge.id)}
-                      disabled={checkoutLoading}
+                      disabled={transferLoading}
                       style={{ width: "20px", height: "20px", accentColor: "#ff0000" }}
                     />
                   )}
@@ -278,7 +278,6 @@ export function FefutinPayments({ currentUser, onBack }) {
       {payments.length > 0 && (
         <section style={{ ...card, marginTop: "1rem" }}>
           <h2 style={{ margin: "0 0 .7rem", fontSize: "1rem" }}>Últimos movimientos de pago</h2>
-          {paymentCheckMessage && <p role="status" style={{ color: "#ffe2a8", fontSize: ".82rem", lineHeight: 1.45 }}>{paymentCheckMessage}</p>}
           <div style={{ display: "grid", gap: ".5rem" }}>
             {payments.map((payment) => (
               <div key={payment.id} style={{ display: "flex", justifyContent: "space-between", gap: ".75rem", padding: ".65rem 0", borderBottom: "1px solid #394456", color: "#d8dee8", fontSize: ".82rem" }}>
@@ -289,7 +288,7 @@ export function FefutinPayments({ currentUser, onBack }) {
                     <button
                       type="button"
                       disabled
-                      style={{ border: "1px solid #d7a2aa", borderRadius: 8, padding: ".4rem .6rem", background: "#ff0000", color: "#fff", fontWeight: 800, fontSize: ".72rem", cursor: checkingPaymentId ? "wait" : "pointer" }}
+                      style={{ border: "1px solid #d7a2aa", borderRadius: 8, padding: ".4rem .6rem", background: "#ff0000", color: "#fff", fontWeight: 800, fontSize: ".72rem", cursor: "default" }}
                     >
                       Pendiente de verificación
                     </button>
