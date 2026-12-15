@@ -3027,6 +3027,43 @@ export function TournamenSportApp() {
     setLoadingActiveClubs(false);
   };
 
+  const [deletingClubId, setDeletingClubId] = useState(null);
+  const [resettingRefereeId, setResettingRefereeId] = useState(null);
+
+  const handleDeleteClub = async (club) => {
+    if (!canManageAccess || !club?.club_id || deletingClubId) return;
+    if (!window.confirm(`¿Eliminar definitivamente a ${club.club_name}? Se borrarán sus inscripciones, planteles, jugadores asociados y datos operativos. Los torneos, días y categorías se conservarán.`)) return;
+    setDeletingClubId(club.club_id);
+    const { data, error } = await supabase.rpc("delete_fefutin_club", { p_club_id: club.club_id });
+    if (error) {
+      setAccessActionError(error.message || "No se pudo eliminar el club.");
+    } else {
+      const paths = data?.storage_paths || [];
+      const { error: storageError } = await supabase.storage.from("fefutin-clubs").remove(paths);
+      if (storageError) console.warn("No se pudo borrar el escudo del club:", storageError);
+      await Promise.all([loadActiveClubs(), refreshPendingRequests()]);
+      showNotice(`${club.club_name} fue eliminado junto con sus datos operativos.`);
+    }
+    setDeletingClubId(null);
+  };
+
+  const handleResetRefereeCarnet = async (referee) => {
+    if (!canManageAccess || !referee?.id || resettingRefereeId) return;
+    if (!window.confirm(`¿Borrar la ficha, matrícula y fotografía de ${referee.username || referee.email}? La cuenta seguirá activa y podrá completar sus datos nuevamente.`)) return;
+    setResettingRefereeId(referee.id);
+    const { data, error } = await supabase.rpc("reset_fefutin_referee_carnet", { p_user_id: referee.id });
+    if (error) setAccessActionError(error.message || "No se pudo borrar la ficha del árbitro.");
+    else {
+      if (data?.photo_path) {
+        const { error: storageError } = await supabase.storage.from("fefutin-carnets").remove([data.photo_path]);
+        if (storageError) console.warn("No se pudo borrar la fotografía del árbitro:", storageError);
+      }
+      await loadActiveReferees();
+      showNotice("Ficha y carnet eliminados. El acceso del árbitro sigue habilitado.");
+    }
+    setResettingRefereeId(null);
+  };
+
   const handleRemoveClubTournament = async (club, tournament) => {
     if (!canManageAccess || !tournament?.id || removingClubTournamentId) return;
     const confirmado = window.confirm(
@@ -5585,6 +5622,11 @@ export function TournamenSportApp() {
                           <span style={{ color: "#aaa", fontSize: "0.78rem" }}>Referente: {club.referente_name || "Sin nombre"} · {club.referente_email || "Sin email"}</span>
                         </div>
                       </div>
+                      <div style={{ display: "flex", justifyContent: "flex-end", marginTop: ".65rem" }}>
+                        <button type="button" className="tc-form-back" onClick={() => handleDeleteClub(club)} disabled={deletingClubId === club.club_id} style={{ borderColor: "#dc2626", color: "#fff", background: "#991b1b", opacity: deletingClubId === club.club_id ? .6 : 1 }}>
+                          {deletingClubId === club.club_id ? "Eliminando..." : "Eliminar club y sus datos"}
+                        </button>
+                      </div>
                       <div style={{ marginTop: "0.8rem", borderTop: "1px solid #3a3a3a", paddingTop: "0.7rem" }}>
                         <strong style={{ color: "#ffb3bf", fontSize: "0.76rem" }}>TORNEOS INSCRIPTOS</strong>
                         {Array.isArray(club.tournaments) && club.tournaments.length > 0 ? club.tournaments.map((tournament) => (
@@ -5623,6 +5665,10 @@ export function TournamenSportApp() {
                         <strong style={{ color: "#fff", display: "block" }}>{referee.username || "Árbitro sin nombre"}</strong>
                         <span style={{ color: "#aaa", fontSize: "0.82rem", overflowWrap: "anywhere" }}>{referee.email || "Sin email registrado"}</span>
                       </div>
+                      <div style={{ display: "flex", gap: ".45rem", flexWrap: "wrap" }}>
+                      <button type="button" className="tc-form-back" onClick={() => handleResetRefereeCarnet(referee)} disabled={resettingRefereeId === referee.id} style={{ borderColor: "#777", color: "#fff", background: "#333" }}>
+                        {resettingRefereeId === referee.id ? "Borrando ficha..." : "Borrar ficha y carnet"}
+                      </button>
                       <button
                         type="button"
                         className="tc-form-back"
@@ -5632,6 +5678,7 @@ export function TournamenSportApp() {
                       >
                         {deactivatingRefereeId === referee.id ? "Procesando..." : "Dar de baja"}
                       </button>
+                      </div>
                     </article>
                   ))}
                 </div>
