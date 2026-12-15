@@ -19,7 +19,6 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
   const [voidedPhotoIds, setVoidedPhotoIds] = useState(() => new Set());
   const [playersBySheet, setPlayersBySheet] = useState({});
   const [matchesById, setMatchesById] = useState({});
-  const [refereeCarnets, setRefereeCarnets] = useState([]);
   const [photos, setPhotos] = useState([]);
   const [tournaments, setTournaments] = useState([]);
   const [tournamentTurns, setTournamentTurns] = useState([]);
@@ -67,7 +66,6 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
       { data: tournamentRows, error: tournamentsError },
       { data: turnRows, error: turnsError },
       { data: voidedRows, error: voidedError },
-      { data: refereeRows, error: refereesError },
     ] = await Promise.all([
       supabase.from("fefutin_match_sheets").select("*").order("updated_at", { ascending: false }),
       supabase.from("fefutin_jornada_photos").select("*").order("jornada_date", { ascending: false }),
@@ -75,7 +73,6 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
       supabase.from("tournaments").select("id, title, game"),
       supabase.rpc("get_fefutin_tournament_turns", { p_tournament_id: null }),
       supabase.from("fefutin_voided_match_sheets").select("sheet_id, photo_ids"),
-      supabase.from("fefutin_referee_carnets").select("user_id, first_name, last_name, referee_number"),
     ]);
 
     // La tabla de anulaciones es complementaria: la migración de archivo vigente
@@ -85,13 +82,13 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
       console.warn("Archivo FEFUTIN: tabla opcional de anulaciones no instalada; se continúa sin marcas de anulación.", voidedError);
     }
 
-    if (sheetsError || photosError || jornadaSheetsError || tournamentsError || turnsError || (voidedError && !optionalVoidedTableMissing) || refereesError) {
+    if (sheetsError || photosError || jornadaSheetsError || tournamentsError || turnsError || (voidedError && !optionalVoidedTableMissing)) {
       console.error("Error al cargar el archivo FEFUTIN:", { sheetsError, photosError, tournamentsError, voidedError });
       const failedQuery = sheetsError ? "fefutin_match_sheets" :
         photosError ? "fefutin_jornada_photos" :
         jornadaSheetsError ? "fefutin_jornada_sheets (aplicá la migración digital de jornada)" :
-        tournamentsError ? "tournaments" : turnsError ? "fefutin_tournament_turns" : refereesError ? "fefutin_referee_carnets" : "fefutin_voided_match_sheets";
-      const failure = sheetsError || photosError || jornadaSheetsError || tournamentsError || turnsError || voidedError || refereesError;
+        tournamentsError ? "tournaments" : turnsError ? "fefutin_tournament_turns" : "fefutin_voided_match_sheets";
+      const failure = sheetsError || photosError || jornadaSheetsError || tournamentsError || turnsError || voidedError;
       setError(`No se pudo cargar ${failedQuery}: ${failure?.message || failure?.details || "error de consulta o permisos"}`);
       setLoading(false);
       return;
@@ -152,7 +149,6 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
     setVoidedPhotoIds(new Set((voidedRows || []).flatMap((item) => item.photo_ids || []).map(String)));
     setPlayersBySheet(playersMap);
     setMatchesById(matchesMap);
-    setRefereeCarnets(refereeRows || []);
     setPhotos(photoItems);
     setTournaments(tournamentRows || []);
     setTournamentTurns(turnRows || []);
@@ -296,22 +292,26 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
     return branchMatches && turnMatches;
   };
 
-  const refereeNameById = refereeCarnets.reduce((acc, referee) => {
-    acc[String(referee.user_id)] = [referee.first_name, referee.last_name].filter(Boolean).join(" ").trim() || `Árbitro ${referee.referee_number || ""}`;
+  const normalizeRefereeName = (value) => String(value || "").trim().toLocaleLowerCase("es").replace(/\s+/g, " ");
+  const refereeNameById = sheets.reduce((acc, sheet) => {
+    const refereeId = matchesById[sheet.normalized_match_id]?.referee_id;
+    if (refereeId && sheet.arbitro_designado && !acc[String(refereeId)]) acc[String(refereeId)] = sheet.arbitro_designado;
     return acc;
   }, {});
-  const normalizeRefereeName = (value) => String(value || "").trim().toLocaleLowerCase("es").replace(/\\s+/g, " ");
   const refereeOptions = (() => {
     const options = new Map();
-    refereeCarnets.forEach((referee) => {
-      const value = String(referee.user_id);
-      options.set(value, { value, label: refereeNameById[value] });
+    sheets.forEach((sheet) => {
+      const refereeId = matchesById[sheet.normalized_match_id]?.referee_id;
+      const label = sheet.arbitro_designado || (refereeId ? `Árbitro ${String(refereeId).slice(0, 8)}` : "");
+      if (!label) return;
+      const value = refereeId ? String(refereeId) : `name:${normalizeRefereeName(label)}`;
+      if (!options.has(value)) options.set(value, { value, label });
     });
-    [...sheets.map((sheet) => sheet.arbitro_designado), ...jornadaSheets.map((sheet) => sheet.referee_name), ...photos.map((photo) => photo.referee_name)]
-      .filter(Boolean).forEach((name) => {
-        const normalized = normalizeRefereeName(name);
-        if (!normalized || [...options.values()].some((item) => normalizeRefereeName(item.label) === normalized)) return;
-        options.set(`name:${normalized}`, { value: `name:${normalized}`, label: String(name).trim() });
+    [...jornadaSheets.map((sheet) => ({ id: sheet.referee_id, name: sheet.referee_name })), ...photos.filter((photo) => !photo.match_sheet_id).map((photo) => ({ id: photo.referee_id, name: photo.referee_name }))]
+      .filter((item) => item.name || item.id).forEach((item) => {
+        const label = item.name || `Árbitro ${String(item.id).slice(0, 8)}`;
+        const value = item.id ? String(item.id) : `name:${normalizeRefereeName(label)}`;
+        if (!options.has(value)) options.set(value, { value, label });
       });
     return [...options.values()].sort((a, b) => a.label.localeCompare(b.label, "es"));
   })();
