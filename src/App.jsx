@@ -3313,7 +3313,6 @@ export function TournamenSportApp() {
     // Este estado solo alimentaba el recorrido legacy, que no debe volver a consultar
     // get_fefutin_my_turn_teams ni las tablas antiguas de equipos.
     setReferenteParticipations([]);
-    if (!isReferente) setReferenteMatchClubs([]);
   }, [isReferente, currentUser?.id]);
 
   useEffect(() => {
