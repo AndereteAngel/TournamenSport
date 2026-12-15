@@ -3519,8 +3519,8 @@ export function TournamenSportApp() {
     const confirmar = await confirmTournament(
       `⚠️ ELIMINAR TORNEO\n\n` +
         `"${tournament.title}"\n\n` +
-        `Se eliminarán sus inscripciones, planteles, planillas, resultados e historial asociado.\n` +
-        `Los clubes y el registro general de jugadores se conservarán.\n\n` +
+        `Se eliminarán sus inscripciones, equipos y datos propios de esta competencia.\n` +
+        `Se conservarán los planteles permanentes de los clubes, todas las fichas de jugadores y sus carnets. Los clubes y el registro general FEFUTIN también se conservarán.\n\n` +
         `Esta acción es permanente. ¿Querés continuar?`
     );
 
@@ -3549,7 +3549,7 @@ export function TournamenSportApp() {
           setEditingTournament(false);
         }
         showNotice(
-          "Torneo de rama eliminado correctamente junto con sus días y categorías asociados."
+          "Torneo eliminado. Se conservaron los planteles permanentes y las fichas de jugadores de todos los clubes."
         );
         return;
       }
@@ -3597,7 +3597,7 @@ export function TournamenSportApp() {
       showNotice(
         storageCleanupWarning
           ? `✅ Torneo eliminado correctamente.${storageCleanupWarning}`
-          : "✅ Torneo y sus datos asociados eliminados correctamente. Los clubes y jugadores del registro general se conservaron."
+          : "✅ Torneo y sus datos de competencia eliminados. Los clubes, planteles permanentes y fichas de jugadores se conservaron."
       );
     } catch (error) {
       console.error("Error inesperado al eliminar torneo:", error);
