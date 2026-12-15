@@ -2671,9 +2671,8 @@ export function TournamenSportApp() {
   const [topScorersReturnView, setTopScorersReturnView] = useState("groups");
   const [fefutinTournamentClubs, setFefutinTournamentClubs] = useState([]);
   const [referenteParticipations, setReferenteParticipations] = useState([]);
-  const [referenteNormalizedNextJourney, setReferenteNormalizedNextJourney] = useState(null);
-  const [referenteMatchClubs, setReferenteMatchClubs] = useState([]);
-  const [showReferenteJornadaSheets, setShowReferenteJornadaSheets] = useState(false);
+  const [referenteNormalizedNextJourneys, setReferenteNormalizedNextJourneys] = useState([]);
+  const [referenteOpenJourneyId, setReferenteOpenJourneyId] = useState(null);
   const [referenteSheetCategoryFilter, setReferenteSheetCategoryFilter] = useState("Todas");
   const [loadingFefutinTournamentClubs, setLoadingFefutinTournamentClubs] = useState(false);
   const [showChampionCard, setShowChampionCard] = useState(false);
@@ -3321,16 +3320,16 @@ export function TournamenSportApp() {
     let cancelled = false;
     const loadReferenteNextJourney = async () => {
       if (!isReferente || !currentUser?.id) {
-        setReferenteNormalizedNextJourney(null);
+        setReferenteNormalizedNextJourneys([]);
         return;
       }
-      const { data, error } = await supabase.rpc("get_fefutin_my_next_turn_journey");
+      const { data, error } = await supabase.rpc("get_fefutin_my_next_turn_journeys");
       if (cancelled) return;
       if (error) {
-        console.error("No se pudo cargar la próxima jornada normalizada del referente:", error);
-        setReferenteNormalizedNextJourney(null);
+        console.error("No se pudieron cargar las próximas jornadas por rama del referente:", error);
+        setReferenteNormalizedNextJourneys([]);
       } else {
-        setReferenteNormalizedNextJourney(data || null);
+        setReferenteNormalizedNextJourneys(Array.isArray(data) ? data : []);
       }
     };
     loadReferenteNextJourney();
@@ -5062,6 +5061,8 @@ export function TournamenSportApp() {
     return roundByPair.get([match.team1, match.team2].sort().join("::")) || 1;
   };
 
+  const referenteNormalizedNextJourney = referenteNormalizedNextJourneys[0] || null;
+
   const legacyReferenteNextMatch = (() => {
     if (!isReferente || !referenteParticipations.length || !tournaments.length) return null;
     const today = new Date();
@@ -5183,30 +5184,6 @@ export function TournamenSportApp() {
         }))
         .sort((a, b) => String(a.categoryLabel).localeCompare(String(b.categoryLabel), "es", { numeric: true }))
     : referenteClubJornadaMatches;
-
-  useEffect(() => {
-    let cancelled = false;
-    const loadMatchClubs = async () => {
-      if (!isReferente || !referenteNextMatch?.tournament?.id) {
-        setReferenteMatchClubs([]);
-        return;
-      }
-      const { data, error } = referenteNormalizedNextJourney?.turn_id
-        ? await supabase.rpc("get_fefutin_tournament_turn_clubs", {
-            p_turn_id: referenteNormalizedNextJourney.turn_id,
-          })
-        : await supabase.rpc("get_fefutin_tournament_clubs", {
-            p_tournament_id: referenteNextMatch.tournament.id,
-          });
-      if (cancelled) return;
-      if (error) {
-        console.error("No se pudieron cargar los datos de los clubes de la próxima jornada:", error);
-        setReferenteMatchClubs([]);
-      } else setReferenteMatchClubs(data || []);
-    };
-    loadMatchClubs();
-    return () => { cancelled = true; };
-  }, [isReferente, referenteNextMatch?.tournament?.id, referenteNormalizedNextJourney?.turn_id]);
 
   const openTournament = async (tournament) => {
     setActiveTournament(tournament);
@@ -5980,146 +5957,172 @@ export function TournamenSportApp() {
           </div>
           {isPublicVisitor && <FefutinVisitorPromoCarousel />}
           {isReferente && (
-            <section aria-label="Próxima jornada" style={{ margin: "1rem 0", padding: "1rem", border: "2px solid #ff0000", borderRadius: "14px", background: "linear-gradient(135deg, #171c27, #090a0e)", color: "#fff", overflow: "hidden" }}>
-              <div style={{ color: "#ff0000", fontSize: ".78rem", fontWeight: 900, letterSpacing: ".12em", textAlign: "center", marginBottom: ".85rem" }}>PRÓXIMA JORNADA</div>
-              {referenteNextMatch ? (() => {
-                const { tournament, round, matchDate } = referenteNextMatch;
-                const normalize = (value) => String(value || "").trim().toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-                const getClub = (name) => referenteMatchClubs.find((club) => normalize(club.club_name) === normalize(name));
-                const formattedDate = new Date(matchDate + "T12:00:00").toLocaleDateString("es-AR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
-                return <>
-                  <div style={{ textAlign: "center", color: "#ff0000", fontSize: ".78rem", fontWeight: 800, marginBottom: ".3rem" }}>{referenteNextMatch.tournament?.game || `Fútbol · ${referenteNormalizedNextJourney?.branch_name || ""}`} · {referenteNextMatch.turno || referenteNormalizedNextJourney?.turno || ""}</div>
-                  <div style={{ textAlign: "center", color: "#ff0000", fontSize: ".78rem", fontWeight: 800, marginBottom: ".8rem" }}>JORNADA {referenteNextMatch.round || ""} · {formattedDate}</div>
-                  <div style={{ margin: "0 0 .65rem", textAlign: "center", color: "#fff", fontSize: ".76rem" }}>
-                    {referenteClubJornadaMatches.length} partidos · {[...new Set(referenteClubJornadaMatches.map((item) => item.categoryLabel).filter(Boolean))].length} categorías
-                  </div>
-                  <div style={{ display: "grid", gap: ".65rem" }}>
-                    {(() => {
-                      const groupedMatchups = new Map();
-                      referenteClubJornadaMatches.forEach(({ match, categoryLabel }) => {
-                        const matchupKey = [normalize(match.team1), normalize(match.team2)].sort().join("::");
-                        if (!groupedMatchups.has(matchupKey)) {
-                          groupedMatchups.set(matchupKey, { match, categories: [], address: "" });
-                        }
-                        const group = groupedMatchups.get(matchupKey);
-                        if (categoryLabel && !group.categories.includes(categoryLabel)) group.categories.push(categoryLabel);
-                        if (!group.address) {
-                          const homeClub = getClub(match.team1);
-                          group.address = String(match.venue_address || homeClub?.headquarters_address || "").trim();
-                        }
-                      });
-                      return [...groupedMatchups.values()].map(({ match, categories, address }, index) => {
-                        const homeClub = getClub(match.team1);
-                        const awayClub = getClub(match.team2);
-                        const homeLogo = homeClub?.logo_path ? supabase.storage.from("fefutin-clubs").getPublicUrl(homeClub.logo_path).data.publicUrl : "";
-                        const awayLogo = awayClub?.logo_path ? supabase.storage.from("fefutin-clubs").getPublicUrl(awayClub.logo_path).data.publicUrl : "";
-                        return (
-                          <div key={`jornada-cruce-${index}`} style={{ padding: ".45rem 0", borderBottom: index < groupedMatchups.size - 1 ? "1px solid #493039" : "none" }}>
-                            <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", gap: ".5rem" }}>
-                              {[{ name: match.team1, logo: homeLogo }, { name: match.team2, logo: awayLogo }].map((club, clubIndex) => (
-                                <div key={`${club.name}-${clubIndex}`} style={{ minWidth: 0, textAlign: "center" }}>
-                                  <div style={{ height: "66px", display: "grid", placeItems: "center", marginBottom: ".3rem" }}>
-                                    {club.logo ? <img src={club.logo} alt={`Escudo de ${club.name}`} style={{ maxWidth: "62px", maxHeight: "62px", objectFit: "contain" }} /> : <span style={{ fontSize: "2.1rem" }}>⚽</span>}
-                                  </div>
-                                  <strong style={{ display: "block", fontSize: ".8rem", lineHeight: 1.25, overflowWrap: "anywhere" }}>{club.name}</strong>
+            <section aria-label="Próximas jornadas por rama" style={{ margin: "1rem 0", color: "#fff" }}>
+              <div style={{ color: "#ff0000", fontSize: ".82rem", fontWeight: 900, letterSpacing: ".12em", textAlign: "center", marginBottom: ".85rem" }}>PRÓXIMAS JORNADAS</div>
+              {referenteNormalizedNextJourneys.length ? (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: ".85rem" }}>
+                  {referenteNormalizedNextJourneys.map((journey) => {
+                    const journeyKey = String(journey.turn_journey_id || journey.turn_id || journey.branch_id);
+                    const tournament = tournaments.find((item) => String(item.id) === String(journey.tournament_id)) || {
+                      id: journey.tournament_id,
+                      title: journey.tournament_title || "Torneo FEFUTIN",
+                      game: `Fútbol · ${journey.branch_name || ""}`,
+                      fefutinNewSchema: true,
+                      fefutin_branch_id: journey.branch_id,
+                      groups: [],
+                    };
+                    const round = Number(journey.journey_number) || 1;
+                    const matchDate = String(journey.scheduled_date || "").slice(0, 10);
+                    const formattedDate = matchDate
+                      ? new Date(matchDate + "T12:00:00").toLocaleDateString("es-AR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })
+                      : "Fecha a confirmar";
+                    const clubMatches = (Array.isArray(journey.matches) ? journey.matches : []).map((match, index) => ({
+                      match,
+                      groupIndex: null,
+                      categoryLabel: match.categoria || match.category_name || `Categoría ${index + 1}`,
+                      matchDate: match.match_date || journey.scheduled_date,
+                    }));
+                    const jornadaMatches = (Array.isArray(journey.all_matches) ? journey.all_matches : []).map((match, index) => ({
+                      match,
+                      groupIndex: null,
+                      categoryLabel: match.categoria || match.category_name || `Categoría ${index + 1}`,
+                      matchDate: match.match_date || journey.scheduled_date,
+                    }));
+                    const groupedMatchups = new Map();
+                    clubMatches.forEach(({ match, categoryLabel }) => {
+                      const matchupKey = [String(match.team1 || "").toLocaleLowerCase("es"), String(match.team2 || "").toLocaleLowerCase("es")].sort().join("::");
+                      if (!groupedMatchups.has(matchupKey)) groupedMatchups.set(matchupKey, { match, categories: [], address: "" });
+                      const group = groupedMatchups.get(matchupKey);
+                      if (categoryLabel && !group.categories.includes(categoryLabel)) group.categories.push(categoryLabel);
+                      if (!group.address) group.address = String(match.venue_address || match.local_address || "").trim();
+                    });
+                    const getLogoUrl = (path) => path
+                      ? supabase.storage.from("fefutin-clubs").getPublicUrl(path).data.publicUrl
+                      : "";
+                    const isSheetsOpen = referenteOpenJourneyId === journeyKey;
+                    return (
+                      <article key={journeyKey} style={{ minWidth: 0, padding: "1rem", border: "2px solid #ff0000", borderRadius: "14px", background: "linear-gradient(135deg, #171c27, #090a0e)", overflow: "hidden" }}>
+                        <div style={{ color: "#ff0000", fontSize: ".78rem", fontWeight: 900, letterSpacing: ".1em", textAlign: "center", marginBottom: ".45rem" }}>{String(journey.branch_name || "RAMA").toLocaleUpperCase("es")}</div>
+                        <div style={{ textAlign: "center", color: "#fff", fontSize: ".86rem", fontWeight: 900 }}>{journey.tournament_title || tournament.title}</div>
+                        <div style={{ textAlign: "center", color: "#ff0000", fontSize: ".76rem", fontWeight: 800, marginTop: ".35rem" }}>{journey.turno || "Día sin especificar"} · JORNADA {round}</div>
+                        <div style={{ textAlign: "center", color: "#fff", fontSize: ".78rem", marginTop: ".25rem", marginBottom: ".7rem" }}>{formattedDate}</div>
+                        <div style={{ margin: "0 0 .65rem", textAlign: "center", color: "#fff", fontSize: ".76rem" }}>
+                          {clubMatches.length} partidos de tu club · {[...new Set(clubMatches.map((item) => item.categoryLabel).filter(Boolean))].length} categorías
+                        </div>
+                        <div style={{ display: "grid", gap: ".65rem" }}>
+                          {[...groupedMatchups.values()].map(({ match, categories, address }, index) => {
+                            const homeLogo = getLogoUrl(match.local_logo_path);
+                            const awayLogo = getLogoUrl(match.visitor_logo_path);
+                            return (
+                              <div key={`${journeyKey}-cruce-${index}`} style={{ padding: ".45rem 0", borderBottom: index < groupedMatchups.size - 1 ? "1px solid #493039" : "none" }}>
+                                <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", gap: ".5rem" }}>
+                                  {[{ name: match.team1, logo: homeLogo }, { name: match.team2, logo: awayLogo }].map((club, clubIndex) => (
+                                    <div key={`${club.name}-${clubIndex}`} style={{ minWidth: 0, textAlign: "center" }}>
+                                      <div style={{ height: "66px", display: "grid", placeItems: "center", marginBottom: ".3rem" }}>
+                                        {club.logo ? <img src={club.logo} alt={`Escudo de ${club.name}`} style={{ maxWidth: "62px", maxHeight: "62px", objectFit: "contain" }} /> : <span style={{ fontSize: "2.1rem" }}>⚽</span>}
+                                      </div>
+                                      <strong style={{ display: "block", fontSize: ".8rem", lineHeight: 1.25, overflowWrap: "anywhere" }}>{club.name}</strong>
+                                    </div>
+                                  ))}
+                                  <strong style={{ color: "#ff0000", fontSize: "1rem", gridColumn: "2", gridRow: "1" }}>VS</strong>
                                 </div>
-                              ))}
-                              <strong style={{ color: "#ff0000", fontSize: "1rem", gridColumn: "2", gridRow: "1" }}>VS</strong>
-                            </div>
-                            <div style={{ marginTop: ".55rem", textAlign: "center", color: "#fff", fontSize: ".76rem" }}>
-                              <strong style={{ color: "#ff0000" }}>DIRECCIÓN DEL ENCUENTRO</strong>
-                              <div style={{ marginTop: ".2rem" }}>{address || "Dirección del club local no disponible"}</div>
+                                {categories.length > 0 && <div style={{ marginTop: ".35rem", textAlign: "center", color: "#ffb3b3", fontSize: ".7rem" }}>{categories.join(" · ")}</div>}
+                                <div style={{ marginTop: ".55rem", textAlign: "center", color: "#fff", fontSize: ".76rem" }}>
+                                  <strong style={{ color: "#ff0000" }}>DIRECCIÓN DEL ENCUENTRO</strong>
+                                  <div style={{ marginTop: ".2rem" }}>{address || "Dirección del club local no disponible"}</div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <button type="button" onClick={() => { setReferenteSheetCategoryFilter("Todas"); setReferenteOpenJourneyId(journeyKey); }} disabled={!jornadaMatches.length}
+                          style={{ display: "block", width: "100%", marginTop: ".9rem", padding: ".8rem 1rem", border: "1px solid #ff0000", borderRadius: "9px", background: "#ff0000", color: "#fff", fontWeight: 900, letterSpacing: ".03em", cursor: jornadaMatches.length ? "pointer" : "not-allowed", opacity: jornadaMatches.length ? 1 : .6 }}>
+                          📋 PLANILLAS
+                        </button>
+                        {isSheetsOpen && (
+                          <div role="dialog" aria-modal="true" aria-label={`Planillas de ${journey.branch_name || "la próxima jornada"}`} style={{ position: "fixed", inset: 0, zIndex: 10000, display: "grid", placeItems: "center", padding: "1rem", background: "rgba(0,0,0,.82)" }}>
+                            <div style={{ width: "100%", maxWidth: "520px", maxHeight: "85vh", overflowY: "auto", padding: "1rem", border: "2px solid #ff0000", borderRadius: "12px", background: "#101010", color: "#fff", boxSizing: "border-box" }}>
+                              <h3 style={{ margin: "0 0 .35rem", textAlign: "center" }}>PLANILLAS · JORNADA {formattedDate}</h3>
+                              <p style={{ margin: "0 0 1rem", color: "#ccc", textAlign: "center", fontSize: ".82rem" }}>{tournament.title || "Torneo FEFUTIN"} · {jornadaMatches.length} partidos de la jornada</p>
+                              {(() => {
+                                const jornadaCategories = [...new Set(jornadaMatches.map((item) => String(item.categoryLabel || "").trim()).filter(Boolean))]
+                                  .sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
+                                const filteredClubMatches = clubMatches.filter((item) =>
+                                  referenteSheetCategoryFilter === "Todas" || String(item.categoryLabel || "").trim() === referenteSheetCategoryFilter
+                                );
+                                const filteredJornadaMatches = jornadaMatches.filter((item) =>
+                                  referenteSheetCategoryFilter === "Todas" || String(item.categoryLabel || "").trim() === referenteSheetCategoryFilter
+                                );
+                                const openCategorySheet = (item, side) => {
+                                  setReferenteOpenJourneyId(null);
+                                  setActiveTournament(tournament);
+                                  if (item.match?.round_id && item.match?.turn_id) {
+                                    setNormalizedMatchReturnView("home");
+                                    setNormalizedMatchToOpen({
+                                      ...item.match,
+                                      turn_journey_id: item.match.turn_journey_id || journey.turn_journey_id,
+                                      turno: journey.turno,
+                                      journey_number: item.match.journey_number || journey.journey_number,
+                                      initialSide: side,
+                                    });
+                                    setActiveView("referee-normalized-match");
+                                    return;
+                                  }
+                                  setRefereeMatchToOpen({ phase: "groups", groupIndex: item.groupIndex, matchId: item.match.id, initialSide: side });
+                                  setActiveView("groups");
+                                };
+                                const printGeneralSheet = () => {
+                                  const popup = window.open("", "_blank", "width=900,height=700");
+                                  if (!popup) { window.alert("Permití las ventanas emergentes para imprimir la planilla general."); return; }
+                                  const escapeHtml = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+                                  const rows = filteredJornadaMatches.map((item) => {
+                                    const category = item.categoryLabel || "—";
+                                    return "<tr><td>" + escapeHtml(category) + "</td><td>" + escapeHtml(item.match.team1) + "</td><td>" + escapeHtml(item.match.team2) + "</td><td>_____ - _____</td></tr>";
+                                  }).join("");
+                                  const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Planilla general FEFUTIN</title><style>@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#171c27;margin:0}.brand{color:#ff0000;font-weight:900;letter-spacing:3px;font-size:13px}header{border-bottom:4px solid #ff0000;padding-bottom:12px;margin-bottom:16px}h1{font-size:21px;margin:8px 0 5px}.meta{font-size:11px;color:#555}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:11px}th{background:#171c27;color:#fff;text-align:left;padding:8px 6px}td{height:38px;padding:7px 6px;border:1px solid #cfd3da}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><header><div class="brand">FEFUTIN</div><h1>PLANILLA GENERAL · JORNADA ' + escapeHtml(formattedDate) + '</h1><div class="meta">' + escapeHtml(tournament.title || "Torneo FEFUTIN") + ' · ' + escapeHtml(jornadaMatches.length) + ' partidos</div></header><table><thead><tr><th>Categoría</th><th>Equipo local</th><th>Equipo visitante</th><th>Resultado</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>';
+                                  popup.onload = () => { popup.focus(); popup.print(); };
+                                  popup.document.open(); popup.document.write(html); popup.document.close();
+                                };
+                                return (
+                                  <div style={{ display: "grid", gap: ".6rem" }}>
+                                    <label style={{ display: "grid", gap: ".35rem", marginBottom: ".8rem", color: "#ff0000", fontSize: ".78rem", fontWeight: 900 }}>
+                                      FILTRAR POR CATEGORÍA
+                                      <select value={referenteSheetCategoryFilter} onChange={(event) => setReferenteSheetCategoryFilter(event.target.value)} style={{ width: "100%", padding: ".7rem", border: "1px solid #ff0000", borderRadius: "7px", background: "#fff", color: "#171c27", fontWeight: 700 }}>
+                                        <option value="Todas">Todas las categorías</option>
+                                        {jornadaCategories.map((category) => <option key={category} value={category}>{category}</option>)}
+                                      </select>
+                                    </label>
+                                    {filteredClubMatches.map((item, index) => {
+                                      const category = String(item.categoryLabel || "Categoría " + (index + 1)).trim();
+                                      return (
+                                        <div key={item.match.id} style={{ display: "grid", gap: ".4rem", padding: ".65rem", border: "1px solid #493039", borderRadius: "8px", background: "#171c27" }}>
+                                          <strong style={{ color: "#ff0000", fontSize: ".88rem" }}>{category.toLocaleUpperCase("es")}</strong>
+                                          <div style={{ color: "#fff", fontSize: ".78rem" }}>{item.match.team1} vs. {item.match.team2}</div>
+                                          <button type="button" onClick={() => openCategorySheet(item, "local")} style={{ width: "100%", padding: ".7rem .4rem", border: "1px solid #ff0000", borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900, cursor: "pointer" }}>ABRIR PLANILLA</button>
+                                        </div>
+                                      );
+                                    })}
+                                    <button type="button" onClick={printGeneralSheet} style={{ display: "grid", gap: ".25rem", width: "100%", padding: ".85rem", border: "2px solid #ff0000", borderRadius: "8px", background: "#ff0000", color: "#fff", textAlign: "left", cursor: "pointer" }}>
+                                      <strong>PLANILLA GENERAL</strong>
+                                      <span style={{ fontSize: ".72rem" }}>{filteredJornadaMatches.length} partidos · {referenteSheetCategoryFilter === "Todas" ? "Todas las categorías" : referenteSheetCategoryFilter}</span>
+                                      <span style={{ fontSize: ".72rem" }}>IMPRIMIR / GUARDAR PDF →</span>
+                                    </button>
+                                  </div>
+                                );
+                              })()}
+                              <button type="button" onClick={() => setReferenteOpenJourneyId(null)} style={{ width: "100%", marginTop: "1rem", padding: ".75rem", border: "1px solid #777", borderRadius: "8px", background: "#fff", color: "#171c27", fontWeight: 900, cursor: "pointer" }}>CERRAR</button>
                             </div>
                           </div>
-                        );
-                      });
-                    })()}
-                  </div>
-                  <button type="button" onClick={() => setShowReferenteJornadaSheets(true)} disabled={!referenteJornadaMatches.length}
-                    style={{ display: "block", width: "100%", marginTop: ".9rem", padding: ".8rem 1rem", border: "1px solid #ff0000", borderRadius: "9px", background: "#ff0000", color: "#fff", fontWeight: 900, letterSpacing: ".03em", cursor: referenteJornadaMatches.length ? "pointer" : "not-allowed", opacity: referenteJornadaMatches.length ? 1 : .6 }}>
-                    📋 PLANILLAS
-                  </button>
-                  {showReferenteJornadaSheets && (
-                    <div role="dialog" aria-modal="true" aria-label="Planillas de la próxima jornada" style={{ position: "fixed", inset: 0, zIndex: 10000, display: "grid", placeItems: "center", padding: "1rem", background: "rgba(0,0,0,.82)" }}>
-                      <div style={{ width: "100%", maxWidth: "520px", maxHeight: "85vh", overflowY: "auto", padding: "1rem", border: "2px solid #ff0000", borderRadius: "12px", background: "#101010", color: "#fff", boxSizing: "border-box" }}>
-                        <h3 style={{ margin: "0 0 .35rem", textAlign: "center" }}>PLANILLAS · JORNADA {formattedDate}</h3>
-                        <p style={{ margin: "0 0 1rem", color: "#ccc", textAlign: "center", fontSize: ".82rem" }}>{tournament.title || "Torneo FEFUTIN"} · {referenteJornadaMatches.length} partidos de la jornada</p>
-                        {(() => {
-  const jornadaCategories = [...new Set(referenteJornadaMatches
-    .map((item) => String(item.categoryLabel || "").trim())
-    .filter(Boolean))]
-    .sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
-  const filteredClubMatches = referenteClubJornadaMatches.filter((item) =>
-    referenteSheetCategoryFilter === "Todas" || String(item.categoryLabel || "").trim() === referenteSheetCategoryFilter
-  );
-  const filteredJornadaMatches = referenteJornadaMatches.filter((item) =>
-    referenteSheetCategoryFilter === "Todas" || String(item.categoryLabel || "").trim() === referenteSheetCategoryFilter
-  );
-  const openCategorySheet = (item, side) => {
-    setShowReferenteJornadaSheets(false);
-    setActiveTournament(tournament);
-    if (item.match?.round_id && item.match?.turn_id) {
-      setNormalizedMatchReturnView("home");
-      setNormalizedMatchToOpen({
-        ...item.match,
-        turn_journey_id: item.match.turn_journey_id || referenteNormalizedNextJourney?.turn_journey_id,
-        turno: referenteNormalizedNextJourney?.turno || referenteNextMatch?.turno,
-        journey_number: item.match.journey_number || referenteNormalizedNextJourney?.journey_number,
-        initialSide: side,
-      });
-      setActiveView("referee-normalized-match");
-      return;
-    }
-    setRefereeMatchToOpen({ phase: "groups", groupIndex: item.groupIndex, matchId: item.match.id, initialSide: side });
-    setActiveView("groups");
-  };
-  const printGeneralSheet = () => {
-    const popup = window.open("", "_blank", "width=900,height=700");
-    if (!popup) { window.alert("Permití las ventanas emergentes para imprimir la planilla general."); return; }
-    const escapeHtml = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
-    const rows = filteredJornadaMatches.map((item) => {
-      const category = item.categoryLabel || tournament.groups?.[item.groupIndex]?.categoryLabel || "—";
-      return "<tr><td>" + escapeHtml(category) + "</td><td>" + escapeHtml(item.match.team1) + "</td><td>" + escapeHtml(item.match.team2) + "</td><td>_____ - _____</td></tr>";
-    }).join("");
-    const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Planilla general FEFUTIN</title><style>@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#171c27;margin:0}.brand{color:#ff0000;font-weight:900;letter-spacing:3px;font-size:13px}header{border-bottom:4px solid #ff0000;padding-bottom:12px;margin-bottom:16px}h1{font-size:21px;margin:8px 0 5px}.meta{font-size:11px;color:#555}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:11px}th{background:#171c27;color:#fff;text-align:left;padding:8px 6px}td{height:38px;padding:7px 6px;border:1px solid #cfd3da}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><header><div class="brand">FEFUTIN</div><h1>PLANILLA GENERAL · JORNADA ' + escapeHtml(formattedDate) + '</h1><div class="meta">' + escapeHtml(tournament.title || "Torneo FEFUTIN") + ' · ' + escapeHtml(referenteJornadaMatches.length) + ' partidos</div></header><table><thead><tr><th>Categoría</th><th>Equipo local</th><th>Equipo visitante</th><th>Resultado</th></tr></thead><tbody>' + rows + '</tbody></table></body></html>';
-    popup.onload = () => { popup.focus(); popup.print(); };
-    popup.document.open(); popup.document.write(html); popup.document.close();
-  };
-  return (
-    <div style={{ display: "grid", gap: ".6rem" }}>
-      <label style={{ display: "grid", gap: ".35rem", marginBottom: ".8rem", color: "#ff0000", fontSize: ".78rem", fontWeight: 900 }}>
-        FILTRAR POR CATEGORÍA
-        <select value={referenteSheetCategoryFilter} onChange={(event) => setReferenteSheetCategoryFilter(event.target.value)} style={{ width: "100%", padding: ".7rem", border: "1px solid #ff0000", borderRadius: "7px", background: "#fff", color: "#171c27", fontWeight: 700 }}>
-          <option value="Todas">Todas las categorías</option>
-          {jornadaCategories.map((category) => <option key={category} value={category}>{category}</option>)}
-        </select>
-      </label>
-      {filteredClubMatches.map((item, index) => {
-        const category = String(item.categoryLabel || tournament.groups?.[item.groupIndex]?.categoryLabel || "Categoría " + (index + 1)).trim();
-        return (
-          <div key={item.groupIndex + "-" + item.match.id} style={{ display: "grid", gap: ".4rem", padding: ".65rem", border: "1px solid #493039", borderRadius: "8px", background: "#171c27" }}>
-            <strong style={{ color: "#ff0000", fontSize: ".88rem" }}>{category.toLocaleUpperCase("es")}</strong>
-            <div style={{ color: "#fff", fontSize: ".78rem" }}>{item.match.team1} vs. {item.match.team2}</div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: ".45rem" }}>
-              <button type="button" onClick={() => openCategorySheet(item, "local")} style={{ width: "100%", padding: ".7rem .4rem", border: "1px solid #ff0000", borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900, cursor: "pointer" }}>ABRIR PLANILLA</button>
-            </div>
-          </div>
-        );
-      })}
-      <button type="button" onClick={printGeneralSheet} style={{ display: "grid", gap: ".25rem", width: "100%", padding: ".85rem", border: "2px solid #ff0000", borderRadius: "8px", background: "#ff0000", color: "#fff", textAlign: "left", cursor: "pointer" }}>
-        <strong>PLANILLA GENERAL</strong>
-        <span style={{ fontSize: ".72rem" }}>{filteredJornadaMatches.length} partidos · {referenteSheetCategoryFilter === "Todas" ? "Todas las categorías" : referenteSheetCategoryFilter}</span>
-        <span style={{ fontSize: ".72rem" }}>IMPRIMIR / GUARDAR PDF →</span>
-      </button>
-    </div>
-  );
-})()}
-                        <button type="button" onClick={() => setShowReferenteJornadaSheets(false)} style={{ width: "100%", marginTop: "1rem", padding: ".75rem", border: "1px solid #777", borderRadius: "8px", background: "#fff", color: "#171c27", fontWeight: 900, cursor: "pointer" }}>CERRAR</button>
-                      </div>
-                    </div>
-                  )}
-                </>;
-              })() : <p style={{ margin: 0, color: "#e5e7eb", fontSize: ".82rem", lineHeight: 1.5, textAlign: "center" }}>Todavía no hay una próxima jornada programada para tu club. Cuando se cargue el fixture, aparecerá acá.</p>}
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div style={{ margin: 0, padding: "1rem", border: "2px solid #ff0000", borderRadius: "14px", background: "linear-gradient(135deg, #171c27, #090a0e)", color: "#e5e7eb", fontSize: ".82rem", lineHeight: 1.5, textAlign: "center" }}>
+                  Todavía no hay próximas jornadas programadas para tu club. Cuando se carguen los fixtures, aparecerá una tarjeta por cada rama.
+                </div>
+              )}
             </section>
           )}
           {isArbitro && (
