@@ -155,16 +155,16 @@ export function RefereeCarnets({ currentUser, canManage, onBack, onSaved }) {
           <p style={{ color: "#ddd", textAlign: "center" }}>Todavía no hay árbitros aprobados para mostrar.</p>
         ) : (
           <>
-            <article className="fefutin-carnet-motion" style={{ width: "100%", maxWidth: "620px", minWidth: 0, boxSizing: "border-box", margin: "0 auto", border: "2px solid #ff0000", borderRadius: "18px", overflow: "hidden", background: "linear-gradient(135deg,#242424 0%,#101010 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)", animation: "fefutinCarnetSway 5.5s ease-in-out infinite", transformOrigin: "50% 85%" }}>
-              <div style={{ boxSizing: "border-box", width: "100%", padding: ".8rem 1rem", background: "#ff0000", display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem" }}>
+            <article className="fefutin-carnet-motion" style={{ width: "100%", maxWidth: "620px", minWidth: 0, boxSizing: "border-box", margin: "0 auto", border: "1px solid rgba(255,0,0,.85)", borderRadius: "18px", overflow: "hidden", background: "radial-gradient(circle at 100% 0%,rgba(255,0,0,.13),transparent 34%),linear-gradient(135deg,#202630 0%,#101319 58%,#080808 100%)", color: "#fff", boxShadow: "0 12px 30px rgba(0,0,0,.35)", animation: "fefutinCarnetSway 5.5s ease-in-out infinite", transformOrigin: "50% 85%" }}>
+              <div style={{ boxSizing: "border-box", width: "100%", padding: ".75rem 1rem", background: "linear-gradient(115deg,#080808 0%,#171c27 72%,#090909 100%)", borderBottom: "3px solid #ff0000", display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".75rem" }}>
                 <div style={{ minWidth: 0 }}>
                   <p style={{ margin: 0, color: "#fff", fontSize: "clamp(.62rem,2.5vw,.78rem)", fontWeight: 900, letterSpacing: ".1em", overflowWrap: "anywhere" }}>FEFUTIN</p>
                   <p style={{ margin: ".15rem 0 0", color: "#fff", fontSize: "clamp(.52rem,2.2vw,.66rem)", fontWeight: 700, letterSpacing: ".06em", overflowWrap: "anywhere" }}>FEDERACIÓN DE FÚTBOL INFANTIL</p>
                 </div>
                 <img
-                  src="https://fefutin.wordpress.com/wp-content/uploads/2017/03/fefutin-logo-grande1.png?h=184&w=166"
+                  src="/fefutin-logo-2026.png"
                   alt="Logo oficial de FEFUTIN"
-                  style={{ flex: "0 0 auto", width: "54px", height: "54px", objectFit: "contain", padding: "3px", boxSizing: "border-box", background: "#fff", border: "1px solid rgba(255,255,255,.8)", borderRadius: "8px" }}
+                  style={{ flex: "0 0 auto", width: "62px", height: "62px", objectFit: "contain", padding: "3px", boxSizing: "border-box", background: "#080808", border: "1px solid rgba(255,0,0,.7)", borderRadius: "12px", filter: "drop-shadow(0 3px 8px rgba(0,0,0,.5))" }}
                 />
               </div>
               <div style={{ boxSizing: "border-box", width: "100%", padding: "clamp(.75rem,3vw,1.15rem)", display: "grid", gridTemplateColumns: "clamp(82px,25%,132px) minmax(0,1fr)", gap: "clamp(.65rem,3vw,1.1rem)", alignItems: "start" }}>
