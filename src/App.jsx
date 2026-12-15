@@ -2656,13 +2656,17 @@ export function TournamenSportApp() {
   const [authInput, setAuthInput] = useState({ email: "", password: "" });
   const [authMode, setAuthMode] = useState("login");
   const [registerInput, setRegisterInput] = useState({ username: "", requestedRole: "arbitro" });
-  const [activeView, setActiveView] = useState(() => new URLSearchParams(window.location.search).has("fefutin_payment") ? "fefutin-payments" : "home");
+  const [activeView, setActiveView] = useState(() => {
+    const paymentReturn = new URLSearchParams(window.location.search).has("fefutin_payment");
+    if (paymentReturn) return "fefutin-payments";
+    try { return sessionStorage.getItem("fefutin_last_view") || "home"; } catch { return "home"; }
+  });
   const [autoGenerateFefutinTransfer, setAutoGenerateFefutinTransfer] = useState(false);
   const [managementInboxTab, setManagementInboxTab] = useState(null);
   const [showWhoWeAre, setShowWhoWeAre] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(true);
-  const [showFootballRain, setShowFootballRain] = useState(false);
-  const [activeTournament, setActiveTournament] = useState(null);
+  const [showWelcome, setShowWelcome] = useState(() => { try { return sessionStorage.getItem("fefutin_welcome_seen") !== "1"; } catch { return true; } });
+  
+  const [activeTournament, setActiveTournament] = useState(() => { try { const saved = sessionStorage.getItem("fefutin_last_tournament"); return saved ? JSON.parse(saved) : null; } catch { return null; } });
   const [refereeMatchToOpen, setRefereeMatchToOpen] = useState(null);
   const [normalizedMatchToOpen, setNormalizedMatchToOpen] = useState(null);
   const [normalizedMatchReturnView, setNormalizedMatchReturnView] = useState("referee-designations");
@@ -2691,6 +2695,18 @@ export function TournamenSportApp() {
   const [loadingRegisteredProfiles, setLoadingRegisteredProfiles] = useState(false);
   const [registeredProfilesSearch, setRegisteredProfilesSearch] = useState("");
   const [selectedRegisteredProfileIds, setSelectedRegisteredProfileIds] = useState([]);
+  // Recordar la pantalla y el torneo abierto durante la sesión del navegador.
+  useEffect(() => {
+    if (!authReady) return;
+    try {
+      sessionStorage.setItem("fefutin_last_view", activeView || "home");
+      if (activeTournament) sessionStorage.setItem("fefutin_last_tournament", JSON.stringify(activeTournament));
+      else sessionStorage.removeItem("fefutin_last_tournament");
+    } catch (error) {
+      console.warn("No se pudo guardar la última pantalla de FEFUTIN:", error);
+    }
+  }, [authReady, activeView, activeTournament]);
+
   const isAdmin = currentUser?.role === "admin";
   const isDirectivo = currentUser?.role === "directivo";
   const isArbitro = currentUser?.role === "arbitro";
@@ -2741,15 +2757,6 @@ export function TournamenSportApp() {
     url.searchParams.delete("fefutin_payment");
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
   }, []);
-
-  // Al iniciar o restaurar una sesión visitante, mostrar siempre el inicio público.
-  // La navegación posterior hacia torneos queda libre: el efecto depende del cambio de sesión.
-  useEffect(() => {
-    if (!authReady || currentUser?.role !== "visitante") return;
-    setActiveTournament(null);
-    setActiveView("home");
-    setEditingTournament(false);
-  }, [authReady, currentUser?.id, currentUser?.role]);
 
   // También cubre al visitante público sin sesión: una URL de retorno de pago
   // no debe dejarlo en una pantalla privada ni caer por defecto en Playoffs.
@@ -2896,13 +2903,6 @@ export function TournamenSportApp() {
 
       if (mounted) {
         setCurrentUser(user);
-        if (user.role === "visitante") {
-          setActiveTournament(null);
-          setRefereeMatchToOpen(null);
-          setNormalizedMatchToOpen(null);
-          setEditingTournament(false);
-          setActiveView("home");
-        }
         setAuthReady(true);
       }
     };
@@ -2935,13 +2935,6 @@ export function TournamenSportApp() {
         const user = await buildCurrentUser(authUser);
         if (mounted) {
           setCurrentUser(user);
-          if (user?.role === "visitante") {
-            setActiveTournament(null);
-            setRefereeMatchToOpen(null);
-            setNormalizedMatchToOpen(null);
-            setEditingTournament(false);
-            setActiveView("home");
-          }
           setAuthReady(true);
         }
         if (!user && mounted) await supabase.auth.signOut();
@@ -3756,6 +3749,8 @@ export function TournamenSportApp() {
     // La próxima persona que inicie sesión tendrá
     // una visita completamente nueva.
     sessionStorage.removeItem("tournamentclash_visita_id");
+    sessionStorage.removeItem("fefutin_last_view");
+    sessionStorage.removeItem("fefutin_last_tournament");
 
     setCurrentUser(null);
     setActiveView("home");
@@ -3775,6 +3770,8 @@ export function TournamenSportApp() {
       }
 
       sessionStorage.removeItem("tournamentclash_visita_id");
+      sessionStorage.removeItem("fefutin_last_view");
+      sessionStorage.removeItem("fefutin_last_tournament");
       setCurrentUser(null);
       setActiveTournament(null);
       setEditingTournament(false);
@@ -5261,33 +5258,6 @@ export function TournamenSportApp() {
     <div className="cr-container tc-theme-clash">
       {showWelcome && activeView !== "admin-login" && (
         <section className="fefutin-welcome" aria-label="Bienvenida a FEFUTIN">
-          {showFootballRain && (
-            <div className="fefutin-football-rain" aria-hidden="true">
-              {Array.from({ length: 58 }, (_, index) => {
-                const randomA = (Math.sin((index + 1) * 12.9898) * 43758.5453) % 1;
-                const randomB = (Math.sin((index + 1) * 78.233) * 19341.271) % 1;
-                const randomC = (Math.sin((index + 1) * 39.425) * 9271.113) % 1;
-                const a = (randomA + 1) % 1;
-                const b = (randomB + 1) % 1;
-                const c = (randomC + 1) % 1;
-                return (
-                  <span
-                    key={index}
-                    style={{
-                      left: `${42 + a * 16}%`,
-                      animationDelay: `${b * 1.35}s`,
-                      animationDuration: `${2.1 + c * 2.25}s`,
-                      fontSize: `${1.25 + a * 2.35}rem`,
-                      "--fall-x": `${-42 + b * 84}vw`,
-                      "--bounce-x": `${-18 + c * 36}vw`,
-                      "--bounce-height": `${8 + a * 26}vh`,
-                      "--spin": `${240 + b * 1080}deg`,
-                    }}
-                  >⚽</span>
-                );
-              })}
-            </div>
-          )}
           <div className="fefutin-welcome-panel">
             <img src="https://fefutin.wordpress.com/wp-content/uploads/2017/03/fefutin-logo-grande1.png?h=184&w=166" alt="Logo histórico de FEFUTIN" className="fefutin-welcome-logo" />
             <div className="fefutin-welcome-kicker">FEDERACIÓN DE FÚTBOL INFANTIL</div>
@@ -5295,14 +5265,9 @@ export function TournamenSportApp() {
             <p>Pasión, formación y competencia.</p>
             <button
               type="button"
-              disabled={showFootballRain}
               onClick={() => {
-                if (showFootballRain) return;
-                setShowFootballRain(true);
-                window.setTimeout(() => {
-                  setShowWelcome(false);
-                  setShowFootballRain(false);
-                }, 5800);
+                try { sessionStorage.setItem("fefutin_welcome_seen", "1"); } catch {}
+                setShowWelcome(false);
               }}
             >BIENVENIDOS</button>
           </div>
