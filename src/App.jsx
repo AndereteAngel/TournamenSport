@@ -3327,6 +3327,10 @@ export function TournamenSportApp() {
         setLoadingReferenteNextJourneys(false);
         return;
       }
+      if (activeView !== "home") {
+        setLoadingReferenteNextJourneys(false);
+        return;
+      }
       setLoadingReferenteNextJourneys(true);
       setReferenteNextJourneysError("");
       try {
