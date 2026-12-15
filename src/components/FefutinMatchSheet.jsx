@@ -486,7 +486,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
   const activePlayers = activeSide === "local" ? localPlayers : visitorPlayers;
   const activeClubName = activeSide === "local" ? localName : visitorName;
   const displayedPlayers = activePlayers.length ? activePlayers : Array.from({ length: 14 }, () => null);
-  const fefutinLogoUrl = "https://fefutin.wordpress.com/wp-content/uploads/2017/03/fefutin-logo-grande1.png?h=184&w=166";
+  const fefutinLogoUrl = "/fefutin-logo-2026.png";
   const getClubLogoUrl = (logoPath) => logoPath
     ? supabase.storage.from("fefutin-clubs").getPublicUrl(logoPath).data.publicUrl
     : "";
