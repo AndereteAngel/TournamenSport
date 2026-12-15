@@ -35,6 +35,8 @@ export function FefutinFinance({ currentUser, onBack }) {
   const [dateFilter, setDateFilter] = useState("");
   const [clubFilter, setClubFilter] = useState("all");
   const [conceptFilter, setConceptFilter] = useState("all");
+  const [reviewingPaymentId, setReviewingPaymentId] = useState("");
+  const [reviewMessage, setReviewMessage] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -42,7 +44,7 @@ export function FefutinFinance({ currentUser, onBack }) {
     try {
       const { data: payments, error: paymentsError } = await supabase
         .from("fefutin_payments")
-        .select("id,amount,currency,status,payer_user_id,initiated_at,paid_at")
+        .select("id,provider,amount,currency,status,payer_user_id,initiated_at,paid_at,metadata,provider_status_detail")
         .order("initiated_at", { ascending: false })
         .limit(1000);
       if (paymentsError) throw paymentsError;
@@ -128,6 +130,30 @@ export function FefutinFinance({ currentUser, onBack }) {
       setLoading(false);
     }
   }, []);
+
+  const reviewTransfer = async (paymentId, decision) => {
+    if (reviewingPaymentId) return;
+    let reason = null;
+    if (decision === "approve" && !window.confirm("¿Confirmás que el dinero ingresó en la cuenta de FEFUTIN? Los fichajes quedarán acreditados.")) return;
+    if (decision === "reject") {
+      reason = window.prompt("Indicá el motivo del rechazo (mínimo 5 caracteres):");
+      if (!reason || reason.trim().length < 5) return;
+    }
+    setReviewingPaymentId(paymentId);
+    setReviewMessage("");
+    const { data, error: rpcError } = await supabase.rpc("review_fefutin_transfer", {
+      p_payment_id: paymentId,
+      p_decision: decision,
+      p_rejection_reason: reason,
+    });
+    if (rpcError || data?.error) {
+      setReviewMessage(rpcError?.message || data?.error || "No se pudo procesar la transferencia.");
+    } else {
+      setReviewMessage(decision === "approve" ? "Transferencia acreditada y fichajes actualizados." : "Transferencia rechazada. Los cargos siguen pendientes.");
+      await load();
+    }
+    setReviewingPaymentId("");
+  };
 
   useEffect(() => { load(); }, [load]);
 
@@ -239,6 +265,39 @@ export function FefutinFinance({ currentUser, onBack }) {
       </header>
 
       {error && <div role="alert" style={{ ...panel, borderColor: "#ff0000", color: "#ffd5dc", marginBottom: "1rem" }}>{error}</div>}
+
+      {(() => {
+        const transfers = rows.filter((row) => row.provider === "transfer" && row.status === "pending");
+        return (
+          <section style={{ ...panel, marginBottom: "1rem", borderColor: transfers.length ? "#ff0000" : "#343c4b" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".7rem", flexWrap: "wrap" }}>
+              <div>
+                <div style={{ color: "#ff0000", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".1em" }}>CONTROL DE TRANSFERENCIAS</div>
+                <h2 style={{ margin: ".25rem 0 0", fontSize: "1.05rem" }}>Pendientes de verificación</h2>
+              </div>
+              <strong style={{ fontSize: "1.3rem" }}>{transfers.length}</strong>
+            </div>
+            {reviewMessage && <p role="status" style={{ color: "#ffe2a8", fontSize: ".8rem" }}>{reviewMessage}</p>}
+            {transfers.length ? <div style={{ display: "grid", gap: ".7rem", marginTop: ".8rem" }}>
+              {transfers.map((row) => (
+                <article key={row.id} style={{ background: "#202938", border: "1px solid #394456", borderRadius: 11, padding: ".85rem" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: ".7rem", flexWrap: "wrap" }}>
+                    <div><strong>{row.items[0]?.club || "Club sin identificar"}</strong><div style={subText}>Solicitó: {row.payer} · {dateLabel(row.initiated_at)}</div><div style={subText}>Referencia: {row.id.slice(0, 8)}</div></div>
+                    <strong style={{ fontSize: "1.1rem" }}>{money(row.amount)}</strong>
+                  </div>
+                  <div style={{ display: "grid", gap: ".25rem", marginTop: ".65rem" }}>
+                    {row.items.map((item) => <div key={item.id} style={{ ...subText, display: "flex", justifyContent: "space-between", gap: ".5rem" }}><span>{item.player || item.concept}</span><strong>{money(item.amount)}</strong></div>)}
+                  </div>
+                  <div style={{ display: "flex", gap: ".55rem", flexWrap: "wrap", marginTop: ".8rem" }}>
+                    <button type="button" disabled={Boolean(reviewingPaymentId)} onClick={() => reviewTransfer(row.id, "approve")} style={{ border: 0, borderRadius: 8, background: "#168b52", color: "#fff", padding: ".65rem .85rem", fontWeight: 900 }}>{reviewingPaymentId === row.id ? "Procesando…" : "Confirmar ingreso y acreditar"}</button>
+                    <button type="button" disabled={Boolean(reviewingPaymentId)} onClick={() => reviewTransfer(row.id, "reject")} style={{ border: "1px solid #e16b7a", borderRadius: 8, background: "transparent", color: "#ffd1d8", padding: ".65rem .85rem", fontWeight: 800 }}>Rechazar</button>
+                  </div>
+                </article>
+              ))}
+            </div> : <p style={{ ...subText, marginBottom: 0, marginTop: ".7rem" }}>No hay transferencias pendientes de verificación.</p>}
+          </section>
+        );
+      })()}
 
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,235px),1fr))", gap: ".8rem", marginBottom: "1rem" }}>
         <article style={{ ...panel, borderTop: "3px solid #ff0000" }}>
