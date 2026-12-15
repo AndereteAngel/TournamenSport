@@ -485,15 +485,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
   };
   const activePlayers = activeSide === "local" ? localPlayers : visitorPlayers;
   const activeClubName = activeSide === "local" ? localName : visitorName;
-  const visiblePlayers = activePlayers.slice(0, 15);
-  const displayedPlayers = [...visiblePlayers, ...Array.from({ length: 15 - visiblePlayers.length }, () => null)];
-  const printSheet = (orientation) => {
-    const sheet = document.querySelector(".fefutin-print-sheet");
-    if (!sheet) return;
-    sheet.classList.toggle("print-portrait", orientation === "portrait");
-    sheet.classList.toggle("print-landscape", orientation === "landscape");
-    window.print();
-  };
+  const displayedPlayers = activePlayers.length ? activePlayers : Array.from({ length: 14 }, () => null);
   const fefutinLogoUrl = "https://fefutin.wordpress.com/wp-content/uploads/2017/03/fefutin-logo-grande1.png?h=184&w=166";
   const getClubLogoUrl = (logoPath) => logoPath
     ? supabase.storage.from("fefutin-clubs").getPublicUrl(logoPath).data.publicUrl
@@ -706,8 +698,6 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
         /* Impresión oficial: ancho completo y 15 filas de idéntica altura */
         @media print {
           @page { size: A4 landscape; margin: 2mm; }
-          @page fefutinPortrait { size: A4 portrait; margin: 6mm; }
-          .fefutin-print-sheet.print-portrait { page: fefutinPortrait; }
           html, body { width:100%!important; margin:0!important; padding:0!important; }
           .fefutin-sheet-overlay { position:absolute!important; inset:0!important; width:100%!important; padding:0!important; margin:0!important; overflow:visible!important; }
           .fefutin-print-sheet { width:100%!important; max-width:none!important; margin:0!important; padding:0!important; }
@@ -716,18 +706,6 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
             display:flex!important; flex-direction:column!important; width:100%!important;
             height:204mm!important; min-height:204mm!important; max-height:204mm!important;
             margin:0!important; padding:0!important; box-sizing:border-box!important;
-          }
-          .fefutin-print-sheet.print-portrait .fefutin-print-team-page {
-            height:281mm!important; min-height:281mm!important; max-height:281mm!important;
-          }
-          .fefutin-print-sheet.print-portrait .fefutin-print-team-page .fefutin-sheet-table col:nth-child(1){width:8%!important}
-          .fefutin-print-sheet.print-portrait .fefutin-print-team-page .fefutin-sheet-table col:nth-child(2){width:42%!important}
-          .fefutin-print-sheet.print-portrait .fefutin-print-team-page .fefutin-sheet-table col:nth-child(3){width:14%!important}
-          .fefutin-print-sheet.print-portrait .fefutin-print-team-page .fefutin-sheet-table col:nth-child(4){width:10%!important}
-          .fefutin-print-sheet.print-portrait .fefutin-print-team-page .fefutin-sheet-table col:nth-child(5){width:26%!important}
-          .fefutin-print-sheet.print-portrait .fefutin-print-team-page .fefutin-sheet-table tbody tr,
-          .fefutin-print-sheet.print-portrait .fefutin-print-team-page .fefutin-sheet-table tbody td {
-            height:12mm!important; min-height:12mm!important; max-height:12mm!important;
           }
           .fefutin-print-sheet .fefutin-print-team-page .fefutin-sheet-table {
             display:table!important; width:100%!important; min-width:0!important; max-width:none!important;
@@ -851,8 +829,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
           {notice&&<p className="fefutin-no-print" style={{color:"#166534",fontWeight:700}}>{notice}</p>}
           {error&&<p className="fefutin-no-print" style={{color:"#ff0000"}}>{error}</p>}
           <div className="fefutin-sheet-actions fefutin-no-print">
-            <button type="button" onClick={() => printSheet("landscape")} disabled={loading || saving || closingCategory} style={{background:"#ff0000",color:"#fff",borderColor:"#ff0000"}}>IMPRIMIR HORIZONTAL</button>
-            <button type="button" onClick={() => printSheet("portrait")} disabled={loading || saving || closingCategory} style={{background:"#171c27",color:"#fff",borderColor:"#171c27"}}>IMPRIMIR VERTICAL</button>
+            <button type="button" onClick={() => window.print()} disabled={loading || saving || closingCategory} style={{background:"#ff0000",color:"#fff",borderColor:"#ff0000"}}>IMPRIMIR / GUARDAR PDF</button>
             <button type="button" onClick={backToJourney} disabled={saving || closingCategory} style={{background:"#343a40",color:"#fff",borderColor:"#343a40"}}>VOLVER</button>
             {isReferee && match?.id && match?.turn_journey_id && !match?.referee_closed && <button type="button" onClick={closeCategory} disabled={saving || closingCategory} style={{background:"#166534",color:"#fff",borderColor:"#166534"}}>{saving || closingCategory ? "CERRANDO CATEGORÍA..." : "CERRAR PLANILLA DE CATEGORÍA"}</button>}
             {match?.referee_closed && <strong style={{color:"#166534",alignSelf:"center"}}>✓ PARTIDO CERRADO · SOLO LECTURA</strong>}
