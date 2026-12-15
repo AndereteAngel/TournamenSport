@@ -18,7 +18,7 @@ const secondaryButton = {
 
 const emptyForm = { categoryId: "", first_name: "", last_name: "", birth_date: "", dni: "", photo_path: "", dni_front_path: "", dni_back_path: "" };
 
-export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack }) {
+export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack, onGoToPayments }) {
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [newCategory, setNewCategory] = useState("");
@@ -36,6 +36,8 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack })
   const [dniDocuments, setDniDocuments] = useState(null);
   const [dniLoading, setDniLoading] = useState(false);
   const [dniError, setDniError] = useState("");
+  const [showPostRegistrationChoice, setShowPostRegistrationChoice] = useState(false);
+  const [lastRegisteredPlayer, setLastRegisteredPlayer] = useState("");
 
   const loadRegistry = useCallback(async () => {
     setLoading(true);
@@ -158,7 +160,9 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack })
     setSaving(false);
     if (saveError) { setError(saveError.message || "No se pudo guardar la inscripción."); return; }
     setForm({ ...emptyForm, categoryId: category.rosterId });
+    setLastRegisteredPlayer(`${form.last_name.trim()}, ${form.first_name.trim()}`);
     setNotice("Jugador inscripto. Quedó pendiente de revisión.");
+    setShowPostRegistrationChoice(true);
     await loadRegistry();
   };
 
@@ -210,6 +214,32 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack })
     });
     setDniLoading(false);
   };
+
+  const continueRegistration = () => {
+    setShowPostRegistrationChoice(false);
+    setNotice("");
+    setError("");
+    setActiveView("inscribir");
+  };
+
+  const goToPayments = () => {
+    setShowPostRegistrationChoice(false);
+    onGoToPayments?.();
+  };
+
+      {showPostRegistrationChoice && (
+        <div role="presentation" style={{ position: "fixed", inset: 0, zIndex: 10000, display: "grid", placeItems: "center", padding: "1rem", background: "rgba(0,0,0,.82)" }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="registration-next-title" style={{ width: "100%", maxWidth: 480, boxSizing: "border-box", padding: "1.25rem", border: "1px solid #ff0000", borderRadius: 16, background: "#171c27", color: "#fff", boxShadow: "0 20px 60px rgba(0,0,0,.55)" }}>
+            <div style={{ color: "#22c55e", fontWeight: 900, fontSize: ".72rem", letterSpacing: ".1em" }}>INSCRIPCIÓN COMPLETADA</div>
+            <h2 id="registration-next-title" style={{ margin: ".4rem 0", fontSize: "1.25rem" }}>¿Cómo querés continuar?</h2>
+            <p style={{ color: "#d1d5db", fontSize: ".88rem", lineHeight: 1.5 }}>Se registró a <strong>{lastRegisteredPlayer}</strong>. El fichaje quedó pendiente de revisión y ya tiene su cargo correspondiente.</p>
+            <div style={{ display: "grid", gap: ".65rem", marginTop: "1rem" }}>
+              <button type="button" onClick={continueRegistration} style={{ width: "100%", padding: ".9rem", border: "1px solid #ff0000", borderRadius: 10, background: "#ff0000", color: "#fff", fontWeight: 900 }}>＋ CARGAR NUEVO JUGADOR</button>
+              <button type="button" onClick={goToPayments} style={{ width: "100%", padding: ".9rem", border: "1px solid #fff", borderRadius: 10, background: "#fff", color: "#171c27", fontWeight: 900 }}>IR A PAGAR LOS FICHAJES</button>
+            </div>
+          </section>
+        </div>
+      )}
 
   return (
     <main style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: "clamp(.75rem,3vw,1.25rem)", color: "#fff", background: "#080808", border: "1px solid #ff0000", borderRadius: "12px", display: "grid", gap: "1rem" }}>
