@@ -38,19 +38,30 @@ export function Navbar({
         setReferenteClub(null);
         return;
       }
-      const { data, error } = await supabase.rpc("get_fefutin_my_teams");
-      if (cancelled) return;
-      if (error) {
-        console.error("No se pudo cargar el club del referente en la navegación:", error);
+      if (!currentUser?.clubId) {
         setReferenteClub(null);
         return;
       }
-      const club = (data || []).find((item) => item?.club_name);
-      setReferenteClub(club || null);
+      const { data, error } = await supabase
+        .from("fefutin_clubs")
+        .select("id, name, logo_path")
+        .eq("id", currentUser.clubId)
+        .maybeSingle();
+      if (cancelled) return;
+      if (error) {
+        console.error("No se pudo cargar el escudo del club del referente:", error);
+        setReferenteClub(null);
+        return;
+      }
+      setReferenteClub(data ? {
+        club_id: data.id,
+        club_name: data.name,
+        logo_path: data.logo_path,
+      } : null);
     };
     loadReferenteClub();
     return () => { cancelled = true; };
-  }, [currentUser?.id, currentUser?.role]);
+  }, [currentUser?.id, currentUser?.role, currentUser?.clubId]);
 
   const handleCopyCode = () => {
     if (!tournamentCode) return;
