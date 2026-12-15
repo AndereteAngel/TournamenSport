@@ -19,6 +19,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
   const [voidedPhotoIds, setVoidedPhotoIds] = useState(() => new Set());
   const [playersBySheet, setPlayersBySheet] = useState({});
   const [matchesById, setMatchesById] = useState({});
+  const [refereeCarnets, setRefereeCarnets] = useState([]);
   const [photos, setPhotos] = useState([]);
   const [tournaments, setTournaments] = useState([]);
   const [tournamentTurns, setTournamentTurns] = useState([]);
@@ -66,6 +67,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
       { data: tournamentRows, error: tournamentsError },
       { data: turnRows, error: turnsError },
       { data: voidedRows, error: voidedError },
+      { data: refereeRows, error: refereesError },
     ] = await Promise.all([
       supabase.from("fefutin_match_sheets").select("*").order("updated_at", { ascending: false }),
       supabase.from("fefutin_jornada_photos").select("*").order("jornada_date", { ascending: false }),
@@ -73,6 +75,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
       supabase.from("tournaments").select("id, title, game"),
       supabase.rpc("get_fefutin_tournament_turns", { p_tournament_id: null }),
       supabase.from("fefutin_voided_match_sheets").select("sheet_id, photo_ids"),
+      supabase.from("fefutin_referee_carnets").select("user_id, first_name, last_name, referee_number"),
     ]);
 
     // La tabla de anulaciones es complementaria: la migración de archivo vigente
@@ -82,13 +85,13 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
       console.warn("Archivo FEFUTIN: tabla opcional de anulaciones no instalada; se continúa sin marcas de anulación.", voidedError);
     }
 
-    if (sheetsError || photosError || jornadaSheetsError || tournamentsError || turnsError || (voidedError && !optionalVoidedTableMissing)) {
+    if (sheetsError || photosError || jornadaSheetsError || tournamentsError || turnsError || (voidedError && !optionalVoidedTableMissing) || refereesError) {
       console.error("Error al cargar el archivo FEFUTIN:", { sheetsError, photosError, tournamentsError, voidedError });
       const failedQuery = sheetsError ? "fefutin_match_sheets" :
         photosError ? "fefutin_jornada_photos" :
         jornadaSheetsError ? "fefutin_jornada_sheets (aplicá la migración digital de jornada)" :
-        tournamentsError ? "tournaments" : turnsError ? "fefutin_tournament_turns" : "fefutin_voided_match_sheets";
-      const failure = sheetsError || photosError || jornadaSheetsError || tournamentsError || turnsError || voidedError;
+        tournamentsError ? "tournaments" : turnsError ? "fefutin_tournament_turns" : refereesError ? "fefutin_referee_carnets" : "fefutin_voided_match_sheets";
+      const failure = sheetsError || photosError || jornadaSheetsError || tournamentsError || turnsError || voidedError || refereesError;
       setError(`No se pudo cargar ${failedQuery}: ${failure?.message || failure?.details || "error de consulta o permisos"}`);
       setLoading(false);
       return;
@@ -122,7 +125,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
     if (normalizedMatchIds.length) {
       const { data: matchRows, error: matchesError } = await supabase
         .from("fefutin_matches")
-        .select("id, local_score, visitor_score, status, local_name_snapshot, visitor_name_snapshot, scheduled_date")
+        .select("id, referee_id, local_score, visitor_score, status, local_name_snapshot, visitor_name_snapshot, scheduled_date")
         .in("id", normalizedMatchIds);
       if (matchesError) {
         console.error("Error al cargar los resultados normalizados:", matchesError);
@@ -149,6 +152,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
     setVoidedPhotoIds(new Set((voidedRows || []).flatMap((item) => item.photo_ids || []).map(String)));
     setPlayersBySheet(playersMap);
     setMatchesById(matchesMap);
+    setRefereeCarnets(refereeRows || []);
     setPhotos(photoItems);
     setTournaments(tournamentRows || []);
     setTournamentTurns(turnRows || []);
@@ -236,6 +240,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
 
   const [filterBranch, setFilterBranch] = useState("");
   const [filterTurn, setFilterTurn] = useState("");
+  const [filterReferee, setFilterReferee] = useState("");
   const [documentViewBySheet, setDocumentViewBySheet] = useState({});
 
   const normalizeBranch = (value) => {
@@ -291,12 +296,42 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
     return branchMatches && turnMatches;
   };
 
-  const filteredJornadaSheets = filterBranch ? jornadaSheets.filter(matchesSheetFilters) : [];
+  const refereeNameById = refereeCarnets.reduce((acc, referee) => {
+    acc[String(referee.user_id)] = [referee.first_name, referee.last_name].filter(Boolean).join(" ").trim() || `Árbitro ${referee.referee_number || ""}`;
+    return acc;
+  }, {});
+  const normalizeRefereeName = (value) => String(value || "").trim().toLocaleLowerCase("es").replace(/\\s+/g, " ");
+  const refereeOptions = (() => {
+    const options = new Map();
+    refereeCarnets.forEach((referee) => {
+      const value = String(referee.user_id);
+      options.set(value, { value, label: refereeNameById[value] });
+    });
+    [...sheets.map((sheet) => sheet.arbitro_designado), ...jornadaSheets.map((sheet) => sheet.referee_name), ...photos.map((photo) => photo.referee_name)]
+      .filter(Boolean).forEach((name) => {
+        const normalized = normalizeRefereeName(name);
+        if (!normalized || [...options.values()].some((item) => normalizeRefereeName(item.label) === normalized)) return;
+        options.set(`name:${normalized}`, { value: `name:${normalized}`, label: String(name).trim() });
+      });
+    return [...options.values()].sort((a, b) => a.label.localeCompare(b.label, "es"));
+  })();
+  const refereeMatches = (refereeId, refereeName) => {
+    if (!filterReferee) return true;
+    if (filterReferee.startsWith("name:")) return normalizeRefereeName(refereeName) === filterReferee.slice(5);
+    return String(refereeId || "") === filterReferee ||
+      normalizeRefereeName(refereeName) === normalizeRefereeName(refereeNameById[filterReferee]);
+  };
+
+  const filteredJornadaSheets = filterBranch ? jornadaSheets.filter((sheet) =>
+    matchesSheetFilters(sheet) && refereeMatches(sheet.referee_id, sheet.referee_name)
+  ) : [];
   const filteredSheets = filterBranch ? sheets.filter((sheet) => {
     const tournament = archivedTournaments.find((item) => String(item.id) === String(sheet.tournament_id));
+    const matchRefereeId = matchesById[sheet.normalized_match_id]?.referee_id;
     return Boolean(tournament) &&
       (!filterBranch || getTournamentBranch(tournament) === filterBranch) &&
-      (!filterTurn || getSheetTurn(sheet) === filterTurn);
+      (!filterTurn || getSheetTurn(sheet) === filterTurn) &&
+      refereeMatches(matchRefereeId, sheet.arbitro_designado);
   }) : [];
 
   // Una planilla local y otra visitante pertenecen al mismo partido normalizado.
@@ -310,13 +345,15 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(sheet);
     });
-    return [...groups.entries()].map(([key, groupSheets]) => ({
-      key,
-      sheets: groupSheets,
-      match: groupSheets[0]?.normalized_match_id
+    return [...groups.entries()].map(([key, groupSheets]) => {
+      const match = groupSheets[0]?.normalized_match_id
         ? matchesById[groupSheets[0].normalized_match_id] || null
-        : null,
-    }));
+        : null;
+      return { key, sheets: groupSheets, match };
+    }).filter((group) => refereeMatches(
+      group.match?.referee_id,
+      group.sheets.find((item) => item.arbitro_designado)?.arbitro_designado
+    ));
   })();
 
   const isPhotoForSheet = (photo, sheet) => {
@@ -347,6 +384,9 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
   };
 
   const filteredPhotos = filterBranch ? photos.filter((photo) => {
+    const associatedSheet = photo.match_sheet_id ? sheets.find((item) => String(item.id) === String(photo.match_sheet_id)) : null;
+    const assignedRefereeId = matchesById[associatedSheet?.normalized_match_id]?.referee_id;
+    if (!refereeMatches(assignedRefereeId || (!associatedSheet ? photo.referee_id : null), associatedSheet?.arbitro_designado || (!associatedSheet ? photo.referee_name : ""))) return false;
     const photoTournament = archivedTournaments.find((item) => String(item.id) === String(photo.tournament_id));
     return Boolean(photoTournament) &&
       (!filterBranch || getTournamentBranch(photoTournament) === filterBranch) &&
@@ -419,10 +459,19 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                   </select>
                 </label>
               )}
+              {filterBranch && (
+                <label style={{ display: "grid", gap: ".3rem", color: "#eee", fontSize: ".76rem", fontWeight: 800 }}>
+                  3. ÁRBITRO
+                  <select value={filterReferee} onChange={(event) => setFilterReferee(event.target.value)} style={{ minWidth: 0, padding: ".7rem", borderRadius: "8px", background: "#fff", color: "#171c27", border: "1px solid #777" }}>
+                    <option value="">Todos los árbitros</option>
+                    {refereeOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                  </select>
+                </label>
+              )}
             </div>
             {filterBranch && (
               <p style={{ color: "#ff0000", textAlign: "center", fontSize: ".8rem", margin: "0 0 .8rem" }}>
-                {filterBranch} · {filterTurn} · Todas las categorías
+                {filterBranch} · {filterTurn || "Todos los días"} · {filterReferee ? refereeOptions.find((item) => item.value === filterReferee)?.label || "Árbitro seleccionado" : "Todos los árbitros"} · Todas las categorías
               </p>
             )}
             {!filterBranch ? (
@@ -459,7 +508,7 @@ export function FefutinSheetArchive({ mode = "archive", currentUser, assignedMat
                           RESULTADO ANULADO · SOLO HISTORIAL
                         </strong>
                       )}
-                      <small style={{ display: "block", color: "#bbb", marginTop: ".25rem" }}>{getTournamentTitle(sheet.tournament_id)} · {sheet.categoria || "Sin categoría"} · {sheet.jornada ? `Jornada ${sheet.jornada}` : "Jornada sin indicar"} · {formatDate(group.match?.scheduled_date || sheet.fecha_partido)}</small>
+                      <small style={{ display: "block", color: "#bbb", marginTop: ".25rem" }}>{getTournamentTitle(sheet.tournament_id)} · {sheet.categoria || "Sin categoría"} · {sheet.jornada ? `Jornada ${sheet.jornada}` : "Jornada sin indicar"} · {formatDate(group.match?.scheduled_date || sheet.fecha_partido)} · Árbitro: {refereeNameById[String(group.match?.referee_id || "")] || sheet.arbitro_designado || "Sin identificar"}</small>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".55rem", marginTop: ".8rem" }}>
                         <button type="button" onClick={() => setDocumentViewBySheet((previous) => ({ ...previous, [group.key]: "digital" }))} style={{ padding: ".65rem .35rem", border: "1px solid #ff0000", borderRadius: "8px", background: selectedView === "digital" ? "#ff0000" : "#101010", color: "#fff", fontWeight: 900, fontSize: ".75rem" }}>PLANILLAS DIGITALES · {group.sheets.length}</button>
                         <button type="button" onClick={() => setDocumentViewBySheet((previous) => ({ ...previous, [group.key]: "physical" }))} style={{ padding: ".65rem .35rem", border: "1px solid #ff0000", borderRadius: "8px", background: selectedView === "physical" ? "#ff0000" : "#101010", color: "#fff", fontWeight: 900, fontSize: ".75rem" }}>PLANILLAS FÍSICAS</button>
