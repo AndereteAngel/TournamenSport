@@ -33,6 +33,31 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
   const [transferWhatsAppUrl, setTransferWhatsAppUrl] = useState("");
   const [transferPlayerCount, setTransferPlayerCount] = useState(0);
   const [transferDialogOpen, setTransferDialogOpen] = useState(false);
+  const [aliasCopied, setAliasCopied] = useState(false);
+
+  const copyTransferAlias = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(FEFUTIN_TRANSFER_ALIAS);
+      } else {
+        const field = document.createElement("textarea");
+        field.value = FEFUTIN_TRANSFER_ALIAS;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        document.body.removeChild(field);
+        if (!copied) throw new Error("No se pudo copiar el alias");
+      }
+      setAliasCopied(true);
+      window.setTimeout(() => setAliasCopied(false), 2200);
+    } catch (copyError) {
+      console.error("No se pudo copiar el alias:", copyError);
+      setAliasCopied(false);
+    }
+  };
   const autoTransferStartedRef = useRef(false);
 
   const isAdminOrDirectivo = ["admin", "directivo"].includes(currentUser?.role);
@@ -183,20 +208,23 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
 
       {error && <div role="alert" style={{ ...card, borderColor: "#ff0000", color: "#ffd5dc", marginBottom: "1rem" }}>{error}</div>}
 
-      {isReferente && pendingCharges.length > 0 && (
+      {isReferente && (
         <section style={{ ...card, marginBottom: "1rem", border: "2px solid #ff0000", background: "linear-gradient(135deg,#242c3b,#171c27)" }}>
-          <div style={{ color: "#ff0000", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".12em" }}>DATOS PARA PAGAR A FEFUTIN</div>
-          <h2 style={{ margin: ".25rem 0 .8rem", fontSize: "1.08rem" }}>Transferencia bancaria</h2>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".8rem", flexWrap: "wrap" }}>
-            <div><div style={{ color: "#c4cad4", fontSize: ".7rem", fontWeight: 900 }}>ALIAS</div><strong style={{ fontSize: "1.45rem" }}>{FEFUTIN_TRANSFER_ALIAS}</strong></div>
-            <button type="button" onClick={() => navigator.clipboard?.writeText(FEFUTIN_TRANSFER_ALIAS)} style={{ border: "1px solid #fff", borderRadius: 8, padding: ".6rem .8rem", background: "#fff", color: "#171c27", fontWeight: 900 }}>COPIAR ALIAS</button>
+          <div style={{ color: "#ff0000", fontSize: ".7rem", fontWeight: 900, letterSpacing: ".1em" }}>PAGO POR TRANSFERENCIA</div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".75rem", flexWrap: "wrap", marginTop: ".55rem" }}>
+            <div>
+              <div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>ALIAS FEFUTIN</div>
+              <strong style={{ display: "block", fontSize: "1.5rem", letterSpacing: ".03em" }}>{FEFUTIN_TRANSFER_ALIAS}</strong>
+            </div>
+            <button type="button" onClick={copyTransferAlias} style={{ border: "1px solid #fff", borderRadius: 8, padding: ".7rem .9rem", background: "#fff", color: "#171c27", fontWeight: 900 }}>{aliasCopied ? "✓ COPIADO" : "COPIAR ALIAS"}</button>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: ".8rem", marginTop: ".9rem" }}>
-            <div><div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>TOTAL PENDIENTE</div><strong style={{ fontSize: "1.2rem" }}>{money(totals.pendingAmount)}</strong></div>
-            <div><div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>JUGADORES</div><strong style={{ fontSize: "1.2rem" }}>{totals.pendingCount}</strong></div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".7rem", margin: ".9rem 0" }}>
+            <div><div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>TOTAL PENDIENTE</div><strong style={{ fontSize: "1.25rem" }}>{money(totals.pendingAmount)}</strong></div>
+            <div><div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>FICHAJES</div><strong style={{ fontSize: "1.25rem" }}>{totals.pendingCount}</strong></div>
           </div>
-          <p style={{ color: "#c4cad4", fontSize: ".76rem", lineHeight: 1.45, margin: ".8rem 0" }}>El total corresponde a todos los fichajes pendientes de tu club. Al preparar el pago se genera una referencia y el mensaje para enviar el comprobante por WhatsApp.</p>
-          <button type="button" onClick={() => startTransfer(pendingCharges.map((charge) => charge.id))} disabled={transferLoading} style={{ width: "100%", border: 0, borderRadius: 9, background: transferLoading ? "#596273" : "#ff0000", color: "#fff", padding: ".8rem", fontWeight: 900 }}>{transferLoading ? "PREPARANDO…" : "PAGAR TODOS LOS FICHAJES PENDIENTES"}</button>
+          <button type="button" onClick={() => startTransfer(pendingCharges.map((charge) => charge.id))} disabled={transferLoading || pendingCharges.length === 0} style={{ width: "100%", border: 0, borderRadius: 9, background: transferLoading || pendingCharges.length === 0 ? "#596273" : "#ff0000", color: "#fff", padding: ".85rem", fontWeight: 900 }}>{transferLoading ? "PREPARANDO…" : pendingCharges.length ? "PREPARAR TRANSFERENCIA" : "NO HAY PAGOS PENDIENTES"}</button>
+          {transferError && <p role="alert" style={{ color: "#ffd1d8", background: "#4a1f2a", borderRadius: 8, padding: ".65rem", margin: ".7rem 0 0", fontSize: ".8rem" }}>{transferError}</p>}
+          <p style={{ color: "#c4cad4", fontSize: ".72rem", lineHeight: 1.4, margin: ".65rem 0 0" }}>Copiá el alias, transferí el total y enviá el comprobante. FEFUTIN acreditará los fichajes después de verificar el pago.</p>
         </section>
       )}
 
@@ -210,7 +238,7 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
               <div style={{ color: "#c4cad4", fontSize: ".7rem", fontWeight: 900 }}>ALIAS PARA TRANSFERIR</div>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".7rem", flexWrap: "wrap", marginTop: ".3rem" }}>
                 <strong style={{ fontSize: "1.55rem", letterSpacing: ".04em" }}>{FEFUTIN_TRANSFER_ALIAS}</strong>
-                <button type="button" onClick={() => navigator.clipboard?.writeText(FEFUTIN_TRANSFER_ALIAS)} style={{ border: "1px solid #fff", borderRadius: 8, padding: ".55rem .75rem", background: "#fff", color: "#171c27", fontWeight: 900 }}>COPIAR ALIAS</button>
+                <button type="button" onClick={copyTransferAlias} style={{ border: "1px solid #fff", borderRadius: 8, padding: ".55rem .75rem", background: "#fff", color: "#171c27", fontWeight: 900 }}>{aliasCopied ? "✓ COPIADO" : "COPIAR ALIAS"}</button>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: ".8rem", marginTop: "1rem" }}>
                 <div><div style={{ color: "#c4cad4", fontSize: ".68rem", fontWeight: 900 }}>IMPORTE TOTAL</div><strong style={{ display: "block", fontSize: "1.35rem", marginTop: ".2rem" }}>{money(transferDetails.amount)}</strong></div>
@@ -228,18 +256,22 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
       )}
 
 
-      <section style={{ ...card, marginBottom: "1rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
-        <div>
-          <div style={{ color: "#c4cad4", fontSize: ".75rem", fontWeight: 800, letterSpacing: ".08em" }}>VALOR ACTUAL DEL FICHAJE</div>
-          <div style={{ color: "#fff", fontSize: "1.65rem", fontWeight: 900, marginTop: ".25rem" }}>{money(concept?.amount ?? 20000)}</div>
-          <div style={{ color: "#aeb7c5", fontSize: ".78rem" }}>Por jugador · el valor queda guardado en cada cargo</div>
-        </div>
-        <div style={{ background: "#252f3e", borderRadius: 10, padding: ".7rem .9rem", color: "#f4c5cc", fontSize: ".8rem", fontWeight: 800 }}>
-          {concept?.name || "Fichaje de jugador"}
-        </div>
-      </section>
+      {!isReferente && (
+        <section style={{ ...card, marginBottom: "1rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
+          <div>
+            <div style={{ color: "#c4cad4", fontSize: ".75rem", fontWeight: 800, letterSpacing: ".08em" }}>VALOR ACTUAL DEL FICHAJE</div>
+            <div style={{ color: "#fff", fontSize: "1.65rem", fontWeight: 900, marginTop: ".25rem" }}>{money(concept?.amount ?? 20000)}</div>
+            <div style={{ color: "#aeb7c5", fontSize: ".78rem" }}>Por jugador · el valor queda guardado en cada cargo</div>
+          </div>
+          <div style={{ background: "#252f3e", borderRadius: 10, padding: ".7rem .9rem", color: "#f4c5cc", fontSize: ".8rem", fontWeight: 800 }}>
+            {concept?.name || "Fichaje de jugador"}
+          </div>
+        </section>
+      )}
 
-      <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))", gap: ".7rem", marginBottom: "1rem" }}>
+
+
+      {!isReferente && <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))", gap: ".7rem", marginBottom: "1rem" }}>
         {[
           ["Jugadores con cargo", totals.players, "#fff"],
           ["Deuda pendiente", money(totals.pendingAmount), "#ffd1d8"],
@@ -253,38 +285,7 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
             <div style={{ color, fontSize: "1.2rem", fontWeight: 900, overflowWrap: "anywhere" }}>{value}</div>
           </div>
         ))}
-      </section>
-
-      {isReferente && pendingCharges.length > 0 && (
-        <section style={{ ...card, marginBottom: "1rem", border: "1px solid #ff0000" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".75rem", flexWrap: "wrap" }}>
-            <div>
-              <h2 style={{ margin: 0, fontSize: "1rem" }}>Pagar fichajes pendientes</h2>
-              <p style={{ margin: ".3rem 0 0", color: "#c4cad4", fontSize: ".78rem" }}>
-                Seleccioná uno o varios jugadores para agruparlos en una transferencia bancaria
-              </p>
-            </div>
-            <button type="button" onClick={toggleAllPending} disabled={transferLoading}
-              style={{ border: "1px solid #697386", borderRadius: 8, background: "#263244", color: "#fff", padding: ".55rem .7rem", fontWeight: 800, fontSize: ".75rem" }}>
-              {pendingCharges.every((item) => selectedChargeIds.includes(item.id)) ? "Quitar selección" : "Seleccionar todos"}
-            </button>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".75rem", flexWrap: "wrap", marginTop: ".9rem" }}>
-            <div>
-              <div style={{ color: "#b9c1ce", fontSize: ".7rem", fontWeight: 800 }}>SELECCIONADOS: {selectedChargeIds.length}</div>
-              <strong style={{ color: "#ffd1d8", fontSize: "1.25rem" }}>{money(selectedAmount)}</strong>
-            </div>
-            <button type="button" onClick={startTransfer} disabled={transferLoading || selectedChargeIds.length === 0}
-              style={{ border: 0, borderRadius: 9, background: transferLoading || selectedChargeIds.length === 0 ? "#596273" : "#ff0000", color: "#fff", padding: ".8rem 1rem", fontWeight: 900, cursor: transferLoading || selectedChargeIds.length === 0 ? "not-allowed" : "pointer" }}>
-              {transferLoading ? "Preparando transferencia…" : "GENERAR TRANSFERENCIA"}
-            </button>
-          </div>
-          {transferError && <p role="alert" style={{ color: "#ffd1d8", background: "#4a1f2a", borderRadius: 8, padding: ".65rem", margin: ".8rem 0 0", fontSize: ".8rem" }}>{transferError}</p>}
-          <p style={{ color: "#aeb7c5", fontSize: ".7rem", margin: ".65rem 0 0" }}>
-            Los fichajes seguirán pendientes hasta que FEFUTIN verifique el ingreso de la transferencia.
-          </p>
-        </section>
-      )}
+      </section>}
 
       <section style={{ ...card, marginBottom: "1rem" }}>
         <h2 style={{ margin: "0 0 .8rem", fontSize: "1.05rem" }}>Fichajes y deudas por jugador</h2>
@@ -302,17 +303,7 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
               const roster = { category_label: charge.category_label };
               const paid = charge.status === "pagado";
               return (
-                <article key={charge.id} style={{ display: "grid", gridTemplateColumns: isReferente && charge.status === "pendiente" ? "auto minmax(0,1fr) auto" : "minmax(0,1fr) auto", gap: ".5rem .8rem", alignItems: "center", padding: ".8rem", borderRadius: 10, background: "#202938", border: "1px solid #394456" }}>
-                  {isReferente && charge.status === "pendiente" && (
-                    <input
-                      type="checkbox"
-                      aria-label={`Seleccionar fichaje de ${player?.first_name || "jugador"} ${player?.last_name || ""}`}
-                      checked={selectedChargeIds.includes(charge.id)}
-                      onChange={() => toggleCharge(charge.id)}
-                      disabled={transferLoading}
-                      style={{ width: "20px", height: "20px", accentColor: "#ff0000" }}
-                    />
-                  )}
+                <article key={charge.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".5rem .8rem", alignItems: "center", padding: ".8rem", borderRadius: 10, background: "#202938", border: "1px solid #394456" }}>
                   <div style={{ minWidth: 0 }}>
                     <div style={{ color: "#fff", fontWeight: 900, overflowWrap: "anywhere" }}>{player?.last_name || ""}, {player?.first_name || "Jugador"}</div>
                     <div style={{ color: "#bdc6d3", fontSize: ".76rem", marginTop: ".2rem" }}>{club?.name || "Club"} · {roster?.category_label || "Categoría sin dato"}</div>
@@ -329,11 +320,6 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
             })}
           </div>
         )}
-      </section>
-
-      <section style={card}>
-        <h2 style={{ margin: "0 0 .45rem", fontSize: "1rem" }}>Transferencias bancarias</h2>
-        <p style={{ color: "#c4cad4", fontSize: ".82rem", lineHeight: 1.5, margin: 0 }}>FEFUTIN recibe las transferencias en un único alias. La acreditación de los fichajes se realiza únicamente después de la verificación administrativa del ingreso.</p>
       </section>
 
       {payments.length > 0 && (
