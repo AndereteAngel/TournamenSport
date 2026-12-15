@@ -70,14 +70,6 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
 
   useEffect(() => { load(); }, [load]);
 
-  useEffect(() => {
-    if (!autoGenerateTransfer || autoTransferStarted || loading || !isReferente) return;
-    setAutoTransferStarted(true);
-    onTransferReady?.();
-    if (pendingCharges.length > 0) {
-      startTransfer(pendingCharges.map((charge) => charge.id));
-    }
-  }, [autoGenerateTransfer, autoTransferStarted, loading, isReferente, pendingCharges, onTransferReady]);
 
 
   const totals = useMemo(() => {
@@ -149,6 +141,16 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
     await load();
     setTransferLoading(false);
   };
+
+
+  useEffect(() => {
+    if (!autoGenerateTransfer || autoTransferStarted || loading || !isReferente) return;
+    setAutoTransferStarted(true);
+    onTransferReady?.();
+    if (pendingCharges.length > 0) {
+      startTransfer(pendingCharges.map((charge) => charge.id));
+    }
+  }, [autoGenerateTransfer, autoTransferStarted, loading, isReferente, pendingCharges, onTransferReady]);
 
   const card = {
     background: "#171C27",
