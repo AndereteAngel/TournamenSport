@@ -110,7 +110,7 @@ export function Navbar({
         }}
       >
         <img
-          src="https://fefutin.wordpress.com/wp-content/uploads/2017/03/fefutin-logo-grande1.png?h=184&w=166"
+          src="/fefutin-logo-2026.png"
           alt="FEFUTIN - abrir ingreso y registro"
           title="Ir a ingreso y registro"
           role="button"
