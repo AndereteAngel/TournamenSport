@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabaseClient";
+import { FEFUTIN_TRANSFER_ALIAS, FEFUTIN_TRANSFER_WHATSAPP } from "../config/fefutinPayments";
 
 const money = (value) => new Intl.NumberFormat("es-AR", {
   style: "currency",
@@ -12,7 +13,7 @@ const statusLabel = {
   pagado: "Pagado",
   exonerado: "Exonerado",
   anulado: "Anulado",
-  pending: "En proceso",
+  pending: "Pendiente de verificación",
   approved: "Acreditado",
   rejected: "Rechazado",
   cancelled: "Cancelado",
@@ -26,13 +27,10 @@ export function FefutinPayments({ currentUser, onBack }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedChargeIds, setSelectedChargeIds] = useState([]);
-  const [checkoutLoading, setCheckoutLoading] = useState(false);
-  const [checkoutError, setCheckoutError] = useState("");
-  const [checkoutReturn] = useState(() => new URLSearchParams(window.location.search).get("fefutin_payment"));
-  const [checkoutPaymentId] = useState(() => new URLSearchParams(window.location.search).get("payment_id"));
-  const [checkoutVerification, setCheckoutVerification] = useState("");
-  const [checkingPaymentId, setCheckingPaymentId] = useState("");
-  const [paymentCheckMessage, setPaymentCheckMessage] = useState("");
+  const [transferLoading, setTransferLoading] = useState(false);
+  const [transferError, setTransferError] = useState("");
+  const [transferDetails, setTransferDetails] = useState(null);
+  const [transferWhatsAppUrl, setTransferWhatsAppUrl] = useState("");
 
   const isAdminOrDirectivo = ["admin", "directivo"].includes(currentUser?.role);
   const isReferente = currentUser?.role === "referente";
@@ -44,7 +42,7 @@ export function FefutinPayments({ currentUser, onBack }) {
       supabase.rpc("get_fefutin_payment_charge_overview"),
       supabase
         .from("fefutin_payments")
-        .select("id,amount,currency,status,initiated_at,paid_at")
+        .select("id,amount,currency,status,provider,initiated_at,paid_at")
         .order("initiated_at", { ascending: false })
         .limit(12),
       supabase
@@ -68,46 +66,7 @@ export function FefutinPayments({ currentUser, onBack }) {
   }, []);
 
   useEffect(() => { load(); }, [load]);
-  useEffect(() => {
-    if (!checkoutReturn) return;
-    load();
-    if (!checkoutPaymentId) return;
-    let active = true;
-    (async () => {
-      setCheckoutVerification("checking");
-      const { data, error: verifyError } = await supabase.functions.invoke("check-fefutin-payment", {
-        body: { payment_id: checkoutPaymentId },
-      });
-      if (!active) return;
-      if (verifyError || data?.error) {
-        setCheckoutVerification("error");
-      } else if (data?.status === "approved" || data?.result === "APPROVED") {
-        setCheckoutVerification("approved");
-      } else {
-        setCheckoutVerification("pending");
-      }
-      await load();
-    })();
-    return () => { active = false; };
-  }, [checkoutReturn, checkoutPaymentId, load]);
 
-  const verifyExistingPayment = useCallback(async (paymentId) => {
-    if (!paymentId || checkingPaymentId) return;
-    setCheckingPaymentId(paymentId);
-    setPaymentCheckMessage("");
-    const { data, error: verifyError } = await supabase.functions.invoke("check-fefutin-payment", {
-      body: { payment_id: paymentId },
-    });
-    if (verifyError || data?.error) {
-      setPaymentCheckMessage(data?.error || verifyError?.message || "No se pudo verificar el pago. Sigue pendiente.");
-    } else if (data?.status === "approved" || data?.result === "APPROVED") {
-      setPaymentCheckMessage("Mercado Pago confirmó la acreditación. Se actualizó el estado del cargo.");
-    } else {
-      setPaymentCheckMessage("Mercado Pago todavía no confirma la acreditación. El pago continúa pendiente.");
-    }
-    await load();
-    setCheckingPaymentId("");
-  }, [checkingPaymentId, load]);
 
   const totals = useMemo(() => {
     const pending = charges.filter((item) => item.status === "pendiente");
@@ -145,31 +104,35 @@ export function FefutinPayments({ currentUser, onBack }) {
     setSelectedChargeIds(allSelected ? [] : pendingCharges.map((item) => item.id));
   };
 
-  const startCheckout = async () => {
-    if (!isReferente || selectedChargeIds.length === 0 || checkoutLoading) return;
-    setCheckoutLoading(true);
-    setCheckoutError("");
+  const startTransfer = async () => {
+    if (!isReferente || selectedChargeIds.length === 0 || transferLoading) return;
+    setTransferLoading(true);
+    setTransferError("");
+    setTransferDetails(null);
+    setTransferWhatsAppUrl("");
     const { data, error: invokeError } = await supabase.functions.invoke("create-fefutin-payment", {
       body: { charge_ids: selectedChargeIds },
     });
     if (invokeError || data?.error) {
-      setCheckoutError(data?.error || invokeError?.message || "No se pudo iniciar el pago. Intentá nuevamente.");
-      setCheckoutLoading(false);
+      setTransferError(data?.error || invokeError?.message || "No se pudo preparar la transferencia. Intentá nuevamente.");
+      setTransferLoading(false);
       return;
     }
-    if (data?.result === "APPROVED") {
-      setCheckoutError("");
-      setPaymentCheckMessage("Mercado Pago ya confirmó la acreditación de este fichaje. Se actualizó el estado.");
-      await load();
-      setCheckoutLoading(false);
-      return;
-    }
-    if (!data?.checkout_url) {
-      setCheckoutError("El servidor no devolvió un enlace seguro para continuar el pago.");
-      setCheckoutLoading(false);
-      return;
-    }
-    window.location.assign(data.checkout_url);
+    const amount = Number(data?.amount || selectedAmount);
+    const reference = data?.external_reference || data?.payment_id;
+    const message = [
+      "Hola FEFUTIN, envío el comprobante de una transferencia.",
+      `Club: ${data?.club_name || "No informado"}`,
+      `Importe transferido: ${money(amount)}`,
+      `Referencia: ${reference}`,
+      `Detalle: ${(data?.items || []).map((item) => item.title).join("; ") || "Fichajes de jugadores"}`,
+    ].join("\\n");
+    const whatsappUrl = `https://wa.me/${FEFUTIN_TRANSFER_WHATSAPP}?text=${encodeURIComponent(message)}`;
+    setTransferDetails({ amount, reference, paymentId: data.payment_id });
+    setTransferWhatsAppUrl(whatsappUrl);
+    setSelectedChargeIds([]);
+    await load();
+    setTransferLoading(false);
   };
 
   const card = {
@@ -202,11 +165,7 @@ export function FefutinPayments({ currentUser, onBack }) {
       </div>
 
       {error && <div role="alert" style={{ ...card, borderColor: "#ff0000", color: "#ffd5dc", marginBottom: "1rem" }}>{error}</div>}
-      {checkoutReturn && (
-        <div role="status" style={{ ...card, borderColor: "#d39b35", color: "#ffe2a8", marginBottom: "1rem" }}>
-          {checkoutVerification === "approved" ? "Pago acreditado. El cargo ya figura como pagado." : checkoutVerification === "checking" ? "Volviste de Mercado Pago. Estamos consultando la orden directamente para verificar la acreditación." : checkoutVerification === "pending" ? "Mercado Pago todavía no informa la acreditación completa. El cargo permanece pendiente; podés actualizar nuevamente." : checkoutVerification === "error" ? "No pudimos verificar la orden en este momento. El cargo sigue protegido y no se marcará como pagado sin confirmación." : "Volviste de Mercado Pago. Estamos actualizando el estado del pago."}
-        </div>
-      )}
+
 
       <section style={{ ...card, marginBottom: "1rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
         <div>
@@ -241,10 +200,10 @@ export function FefutinPayments({ currentUser, onBack }) {
             <div>
               <h2 style={{ margin: 0, fontSize: "1rem" }}>Pagar fichajes pendientes</h2>
               <p style={{ margin: ".3rem 0 0", color: "#c4cad4", fontSize: ".78rem" }}>
-                Seleccioná uno o varios jugadores para pagar juntos con Mercado Pago
+                Seleccioná uno o varios jugadores para agruparlos en una transferencia bancaria
               </p>
             </div>
-            <button type="button" onClick={toggleAllPending} disabled={checkoutLoading}
+            <button type="button" onClick={toggleAllPending} disabled={transferLoading}
               style={{ border: "1px solid #697386", borderRadius: 8, background: "#263244", color: "#fff", padding: ".55rem .7rem", fontWeight: 800, fontSize: ".75rem" }}>
               {pendingCharges.every((item) => selectedChargeIds.includes(item.id)) ? "Quitar selección" : "Seleccionar todos"}
             </button>
@@ -254,14 +213,14 @@ export function FefutinPayments({ currentUser, onBack }) {
               <div style={{ color: "#b9c1ce", fontSize: ".7rem", fontWeight: 800 }}>SELECCIONADOS: {selectedChargeIds.length}</div>
               <strong style={{ color: "#ffd1d8", fontSize: "1.25rem" }}>{money(selectedAmount)}</strong>
             </div>
-            <button type="button" onClick={startCheckout} disabled={checkoutLoading || selectedChargeIds.length === 0}
-              style={{ border: 0, borderRadius: 9, background: checkoutLoading || selectedChargeIds.length === 0 ? "#596273" : "#009ee3", color: "#fff", padding: ".8rem 1rem", fontWeight: 900, cursor: checkoutLoading || selectedChargeIds.length === 0 ? "not-allowed" : "pointer" }}>
-              {checkoutLoading ? "Preparando pago…" : "PAGAR / CONTINUAR CON MERCADO PAGO"}
+            <button type="button" onClick={startTransfer} disabled={transferLoading || selectedChargeIds.length === 0}
+              style={{ border: 0, borderRadius: 9, background: transferLoading || selectedChargeIds.length === 0 ? "#596273" : "#ff0000", color: "#fff", padding: ".8rem 1rem", fontWeight: 900, cursor: transferLoading || selectedChargeIds.length === 0 ? "not-allowed" : "pointer" }}>
+              {transferLoading ? "Preparando transferencia…" : "GENERAR TRANSFERENCIA"}
             </button>
           </div>
-          {checkoutError && <p role="alert" style={{ color: "#ffd1d8", background: "#ff0000", borderRadius: 8, padding: ".65rem", margin: ".8rem 0 0", fontSize: ".8rem" }}>{checkoutError}</p>}
+          {transferError && <p role="alert" style={{ color: "#ffd1d8", background: "#4a1f2a", borderRadius: 8, padding: ".65rem", margin: ".8rem 0 0", fontSize: ".8rem" }}>{transferError}</p>}
           <p style={{ color: "#aeb7c5", fontSize: ".7rem", margin: ".65rem 0 0" }}>
-            La deuda solo se marcará como pagada cuando Mercado Pago confirme la acreditación al servidor
+            Los fichajes seguirán pendientes hasta que FEFUTIN verifique el ingreso de la transferencia.
           </p>
         </section>
       )}
@@ -311,19 +270,9 @@ export function FefutinPayments({ currentUser, onBack }) {
         )}
       </section>
 
-      <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))", gap: ".8rem" }}>
-        <div style={card}>
-          <h2 style={{ margin: "0 0 .45rem", fontSize: "1rem" }}>Mercado Pago</h2>
-          <p style={{ color: "#c4cad4", fontSize: ".82rem", lineHeight: 1.5, margin: 0 }}>
-            Los pagos se realizan en el checkout seguro de Mercado Pago. La acreditación se confirma mediante una notificación firmada y una consulta de la orden en el servidor.
-          </p>
-        </div>
-        <div style={card}>
-          <h2 style={{ margin: "0 0 .45rem", fontSize: "1rem" }}>Material oficial</h2>
-          <p style={{ color: "#c4cad4", fontSize: ".82rem", lineHeight: 1.5, margin: 0 }}>
-            El catálogo de productos y sus precios se incorporará en la siguiente etapa, usando esta misma sección y el registro de pagos.
-          </p>
-        </div>
+      <section style={card}>
+        <h2 style={{ margin: "0 0 .45rem", fontSize: "1rem" }}>Transferencias bancarias</h2>
+        <p style={{ color: "#c4cad4", fontSize: ".82rem", lineHeight: 1.5, margin: 0 }}>FEFUTIN recibe las transferencias en un único alias. La acreditación de los fichajes se realiza únicamente después de la verificación administrativa del ingreso.</p>
       </section>
 
       {payments.length > 0 && (
@@ -336,14 +285,13 @@ export function FefutinPayments({ currentUser, onBack }) {
                 <span>{new Date(payment.initiated_at).toLocaleDateString("es-AR")} · {statusLabel[payment.status] || payment.status}</span>
                 <div style={{ display: "flex", alignItems: "center", gap: ".65rem", flexWrap: "wrap" }}>
                   <strong>{money(payment.amount)}</strong>
-                  {payment.status === "pending" && (
+                  {payment.status === "pending" && payment.provider === "transfer" && (
                     <button
                       type="button"
-                      onClick={() => verifyExistingPayment(payment.id)}
-                      disabled={Boolean(checkingPaymentId)}
+                      disabled
                       style={{ border: "1px solid #d7a2aa", borderRadius: 8, padding: ".4rem .6rem", background: "#ff0000", color: "#fff", fontWeight: 800, fontSize: ".72rem", cursor: checkingPaymentId ? "wait" : "pointer" }}
                     >
-                      {checkingPaymentId === payment.id ? "Verificando…" : "Verificar en Mercado Pago"}
+                      Pendiente de verificación
                     </button>
                   )}
                 </div>
