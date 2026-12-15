@@ -3038,9 +3038,15 @@ export function TournamenSportApp() {
     if (error) {
       setAccessActionError(error.message || "No se pudo eliminar el club.");
     } else {
-      const paths = data?.storage_paths || [];
-      const { error: storageError } = await supabase.storage.from("fefutin-clubs").remove(paths);
-      if (storageError) console.warn("No se pudo borrar el escudo del club:", storageError);
+      const paths = data?.storage_paths || {};
+      const removals = [
+        paths.club_logo && supabase.storage.from("fefutin-clubs").remove([paths.club_logo]),
+        Array.isArray(paths.player_photos) && paths.player_photos.length && supabase.storage.from("fefutin-player-photos").remove(paths.player_photos),
+        Array.isArray(paths.player_dni) && paths.player_dni.length && supabase.storage.from("fefutin-player-dni").remove(paths.player_dni),
+        Array.isArray(paths.jornada_photos) && paths.jornada_photos.length && supabase.storage.from("fefutin-jornada-photos").remove(paths.jornada_photos),
+      ].filter(Boolean);
+      const storageResults = await Promise.all(removals);
+      storageResults.forEach((result) => { if (result?.error) console.warn("No se pudo borrar un archivo del club:", result.error); });
       await Promise.all([loadActiveClubs(), refreshPendingRequests()]);
       showNotice(`${club.club_name} fue eliminado junto con sus datos operativos.`);
     }
