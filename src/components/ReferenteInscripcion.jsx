@@ -167,10 +167,10 @@ export function ReferenteInscripcion({ currentUser, onBack, onSubmitted }) {
     <div className="tc-form-screen" style={{ width: "100%", maxWidth: "100%", minWidth: 0, padding: "0", minHeight: "70vh", boxSizing: "border-box" }}>
       <section className="cr-card" style={{ width: "100%", maxWidth: "100%", minWidth: 0, margin: 0, padding: "clamp(1rem, 2.5vw, 2rem)", boxSizing: "border-box", background: "#080808", color: "#fff", border: "1px solid #ff0000" }}>
         <button type="button" className="tc-form-back" onClick={onBack}>← Volver al inicio</button>
-        <p style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em", fontSize: ".72rem", margin: "1.25rem 0 .35rem" }}>ÁREA DEL REFERENTE</p>
+        <p style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em", fontSize: ".72rem", margin: "1.25rem 0 .35rem" }}>{currentUser?.role === "directivo" ? "GESTIÓN DE CLUBES" : "ÁREA DEL REFERENTE"}</p>
         <h2 className="cr-title" style={{ color: "#fff", margin: "0 0 .5rem" }}>INSCRIPCIÓN INSTITUCIONAL</h2>
         <p style={{ color: "#d1d5db", lineHeight: 1.6, marginTop: 0 }}>
-          Registrá tu institución en FEFUTIN. Primero se aprueba el club y su estructura permanente; la participación en torneos se solicita después, por separado.
+          Registrá una institución en FEFUTIN. Primero se aprueba el club y su estructura permanente; la participación en torneos se solicita después, por separado.
         </p>
 
         <form onSubmit={handleReview} style={{ display: "grid", gap: "1.25rem" }}>
