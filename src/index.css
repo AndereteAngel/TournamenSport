@@ -7767,21 +7767,30 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   }
 }
 
-/* FEFUTIN — mostrar la imagen original completa, sin duplicarla en el fondo. */
+
+
+/* FEFUTIN — Séniors y Futsal: imagen vertical girada para cubrir la card horizontal. */
 .tc-home-screen .tc-home-division-card--detail {
+  position: relative !important;
+  container-type: size;
+  overflow: hidden !important;
   background: #171c27 !important;
 }
-.tc-home-screen .tc-home-division-card--detail::before {
-  content: none !important;
-  display: none !important;
-}
 .tc-home-screen .tc-home-division-card--detail img {
-  object-fit: contain !important;
-  object-position: center;
-  transform: none !important;
+  position: absolute !important;
+  inset: auto !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 100cqh !important;
+  height: 100cqw !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  transform: translate(-50%, -50%) rotate(90deg) !important;
   filter: none !important;
-  background: #171c27;
+  background: transparent !important;
 }
 .tc-home-screen .tc-home-division-card--detail:hover img {
-  transform: none !important;
+  transform: translate(-50%, -50%) rotate(90deg) scale(1.035) !important;
 }
