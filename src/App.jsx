@@ -3017,7 +3017,7 @@ export function TournamenSportApp() {
 
     let cancelled = false;
     const loadPendingOverview = async () => {
-      if (!cancelled) await refreshPendingRequests();
+      if (!cancelled) await Promise.all([refreshPendingRequests(), loadManagedClubs()]);
     };
 
     loadPendingOverview();
@@ -6413,7 +6413,7 @@ export function TournamenSportApp() {
           )}
 
           {canManageAccess && (() => {
-            const totalPendingGeneral = pendingAccessRequests.length + pendingPlayerApprovalsCount + pendingClubTournamentRequestsCount;
+            const totalPendingGeneral = pendingAccessRequests.length + pendingPlayerApprovalsCount + pendingClubTournamentRequestsCount + pendingClubApprovalsCount;
             const hasPendingGeneral = !loadingAccessRequests && totalPendingGeneral > 0;
             return (
               <>
