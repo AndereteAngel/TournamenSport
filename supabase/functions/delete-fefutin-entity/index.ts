@@ -14,7 +14,7 @@ function json(body: unknown, status = 200) {
   });
 }
 
-type EntityType = "player" | "club" | "tournament" | "referee_carnet";
+type EntityType = "player" | "club" | "tournament" | "referee_carnet" | "pending_player_uploads";
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -36,9 +36,78 @@ Deno.serve(async (req: Request) => {
   const { data: authData, error: authError } = await userClient.auth.getUser(jwt);
   if (authError || !authData.user) return json({ error: "No se pudo validar tu sesión." }, 401);
 
-  let body: { entity_type?: unknown; entity_id?: unknown };
+  let body: { entity_type?: unknown; entity_id?: unknown; files?: unknown };
   try { body = await req.json(); } catch { return json({ error: "Solicitud inválida." }, 400); }
   const entityType = body.entity_type as EntityType;
+
+  if (entityType === "pending_player_uploads") {
+    if (!Array.isArray(body.files) || body.files.length > 3) {
+      return json({ error: "La lista de archivos temporales no es válida." }, 400);
+    }
+
+    const admin = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: profile, error: profileError } = await admin
+      .from("profiles")
+      .select("role,approval_status,deactivated_at")
+      .eq("id", authData.user.id)
+      .maybeSingle();
+
+    if (profileError || !profile || profile.approval_status !== "aprobado" || profile.deactivated_at
+        || !["admin", "directivo", "referente"].includes(profile.role)) {
+      return json({ error: "No tenés permisos para limpiar archivos temporales." }, 403);
+    }
+
+    const cleanupErrors: Array<{ bucket: string; path: string; message: string }> = [];
+    let removed = 0;
+
+    for (const rawFile of body.files) {
+      if (!rawFile || typeof rawFile !== "object") {
+        cleanupErrors.push({ bucket: "", path: "", message: "Archivo temporal inválido." });
+        continue;
+      }
+      const file = rawFile as { bucket?: unknown; path?: unknown };
+      const bucket = file.bucket;
+      const path = file.path;
+
+      if ((bucket !== "fefutin-player-photos" && bucket !== "fefutin-player-dni")
+          || typeof path !== "string"
+          || !path.startsWith(authData.user.id + "/")
+          || path.includes("..")
+          || path.length > 500) {
+        cleanupErrors.push({ bucket: String(bucket || ""), path: String(path || ""), message: "El archivo no pertenece a tu carpeta de carga." });
+        continue;
+      }
+
+      const referenceChecks = bucket === "fefutin-player-photos"
+        ? await Promise.all([
+            admin.from("fefutin_club_roster_players").select("id").eq("photo_path", path).limit(1),
+            admin.from("fefutin_players").select("id").eq("photo_path", path).limit(1),
+          ])
+        : await Promise.all([
+            admin.from("fefutin_club_roster_players").select("id").eq("dni_front_path", path).limit(1),
+            admin.from("fefutin_club_roster_players").select("id").eq("dni_back_path", path).limit(1),
+          ]);
+
+      const referenceError = referenceChecks.find((result) => result.error)?.error;
+      if (referenceError) {
+        cleanupErrors.push({ bucket, path, message: referenceError.message });
+        continue;
+      }
+      if (referenceChecks.some((result) => (result.data || []).length > 0)) {
+        cleanupErrors.push({ bucket, path, message: "El archivo ya está vinculado a un jugador y no se eliminó." });
+        continue;
+      }
+
+      const { error: removeError } = await admin.storage.from(bucket).remove([path]);
+      if (removeError) cleanupErrors.push({ bucket, path, message: removeError.message });
+      else removed += 1;
+    }
+
+    return json({ success: cleanupErrors.length === 0, removed, cleanup_errors: cleanupErrors });
+  }
+
   const entityId = body.entity_id;
   if (!["player", "club", "tournament", "referee_carnet"].includes(entityType) || typeof entityId !== "string"
       || !/^[0-9a-f-]{36}$/i.test(entityId)) {
