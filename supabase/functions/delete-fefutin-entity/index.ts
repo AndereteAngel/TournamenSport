@@ -28,7 +28,7 @@ Deno.serve(async (req: Request) => {
   const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "").trim();
   if (!jwt) return json({ error: "Sesión no válida." }, 401);
 
-  const userClient = createClient(supabaseUrl, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const userClient = createClient(supabaseUrl, anonKey, {\n    global: { headers: { Authorization: `Bearer ${jwt}` } },\n    auth: { persistSession: false, autoRefreshToken: false },\n  });
   const { data: authData, error: authError } = await userClient.auth.getUser(jwt);
   if (authError || !authData.user) return json({ error: "No se pudo validar tu sesión." }, 401);
 
