@@ -18,6 +18,8 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
   const [showActivity, setShowActivity] = useState(false);
   const [activity, setActivity] = useState([]);
   const [activityLoading, setActivityLoading] = useState(false);
+  const [members, setMembers] = useState([]);
+  const [membersLoading, setMembersLoading] = useState(false);
 
   const loadActivity = useCallback(async () => {
     if (!clubId) return;
@@ -38,6 +40,23 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
   useEffect(() => {
     if (showActivity) loadActivity();
   }, [showActivity, loadActivity]);
+
+  const loadMembers = useCallback(async () => {
+    if (!clubId) return;
+    setMembersLoading(true);
+    const { data, error } = await supabase.rpc("fefutin_get_club_referentes", { p_club_id: clubId });
+    if (error) {
+      setInviteError(error.message || "No se pudieron consultar los referentes.");
+      setMembers([]);
+    } else {
+      setMembers(data || []);
+    }
+    setMembersLoading(false);
+  }, [clubId]);
+
+  useEffect(() => {
+    loadMembers();
+  }, [loadMembers]);
 
   const generateInvite = async () => {
     if (!clubId) return;
@@ -72,6 +91,21 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
       <div>
         <strong style={{ color: "#fff" }}>REFERENTES Y ACTIVIDAD DEL CLUB</strong>
         <p style={{ color: "#aaa", fontSize: ".8rem", margin: ".3rem 0 0" }}>{clubName || "Club seleccionado"} · Podés compartir un único enlace vigente con varios referentes.</p>
+      </div>
+      <div style={{ display: "grid", gap: ".45rem", padding: ".75rem", borderRadius: "9px", background: "#1b1b1b", border: "1px solid #333" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: ".5rem", alignItems: "center" }}>
+          <strong style={{ color: "#fff", fontSize: ".78rem" }}>REFERENTES VINCULADOS</strong>
+          <button type="button" onClick={loadMembers} disabled={membersLoading} style={{ ...buttonStyle, padding: ".3rem .55rem" }}>↻</button>
+        </div>
+        {membersLoading ? <span style={{ color: "#aaa", fontSize: ".75rem" }}>Cargando referentes...</span> : members.length ? members.map((member) => (
+          <div key={member.membership_id} style={{ display: "flex", justifyContent: "space-between", gap: ".6rem", alignItems: "center", borderTop: "1px solid #333", paddingTop: ".45rem" }}>
+            <div style={{ minWidth: 0 }}>
+              <strong style={{ color: "#fff", fontSize: ".78rem", display: "block" }}>{[member.first_name, member.last_name].filter(Boolean).join(" ") || member.username || "Referente"}</strong>
+              <span style={{ color: "#999", fontSize: ".68rem" }}>{member.email || member.username || ""}</span>
+            </div>
+            <span style={{ color: member.status === "activo" ? "#86efac" : member.status === "pendiente" ? "#facc15" : "#fca5a5", fontSize: ".66rem", fontWeight: 900, whiteSpace: "nowrap" }}>{String(member.status).toUpperCase()}</span>
+          </div>
+        )) : <span style={{ color: "#aaa", fontSize: ".75rem" }}>Todavía no hay referentes vinculados.</span>}
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: ".55rem" }}>
         <button type="button" onClick={generateInvite} disabled={busy} style={buttonStyle}>
