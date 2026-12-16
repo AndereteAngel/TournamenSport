@@ -3097,31 +3097,7 @@ export function TournamenSportApp() {
     setLoadingInstitutionalUsers(false);
   };
 
-  const [deletingClubId, setDeletingClubId] = useState(null);
   const [resettingRefereeId, setResettingRefereeId] = useState(null);
-
-  const handleDeleteClub = async (club) => {
-    if (!canManageAccess || !club?.club_id || deletingClubId) return;
-    if (!window.confirm(`¿Eliminar definitivamente a ${club.club_name}? Se borrarán sus inscripciones, planteles, jugadores asociados y datos operativos. Los torneos, días y categorías se conservarán.`)) return;
-    setDeletingClubId(club.club_id);
-    const { data, error } = await supabase.rpc("delete_fefutin_club", { p_club_id: club.club_id });
-    if (error) {
-      setAccessActionError(error.message || "No se pudo eliminar el club.");
-    } else {
-      const paths = data?.storage_paths || {};
-      const removals = [
-        paths.club_logo && supabase.storage.from("fefutin-clubs").remove([paths.club_logo]),
-        Array.isArray(paths.player_photos) && paths.player_photos.length && supabase.storage.from("fefutin-player-photos").remove(paths.player_photos),
-        Array.isArray(paths.player_dni) && paths.player_dni.length && supabase.storage.from("fefutin-player-dni").remove(paths.player_dni),
-        Array.isArray(paths.jornada_photos) && paths.jornada_photos.length && supabase.storage.from("fefutin-jornada-photos").remove(paths.jornada_photos),
-      ].filter(Boolean);
-      const storageResults = await Promise.all(removals);
-      storageResults.forEach((result) => { if (result?.error) console.warn("No se pudo borrar un archivo del club:", result.error); });
-      await Promise.all([loadActiveClubs(), refreshPendingRequests()]);
-      showNotice(`${club.club_name} fue eliminado junto con sus datos operativos.`);
-    }
-    setDeletingClubId(null);
-  };
 
   const handleDeactivateInstitutionalUser = async (user) => {
     if (!canManageAccess || !user?.user_id || deactivatingInstitutionalUserId) return;
@@ -5748,7 +5724,7 @@ export function TournamenSportApp() {
                       </div>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".7rem", flexWrap: "wrap", marginTop: ".7rem" }}>
                         <span style={{ display: "inline-block", color: "#fff", background: club.is_active ? "#166534" : "#555", borderRadius: "20px", padding: ".22rem .65rem", fontSize: ".7rem", fontWeight: 800 }}>{club.is_active ? "ACTIVO" : "BAJA"}</span>
-                        <button type="button" className="tc-form-back" onClick={() => handleToggleClubActive(club)} disabled={updatingClubStatusId === club.club_id || (!club.is_active && false) || (club.is_active && club.has_active_participations)} style={{ borderColor: club.is_active ? "#ff0000" : "#16a34a", color: "#fff", background: club.is_active ? "#991b1b" : "#166534", opacity: updatingClubStatusId === club.club_id || (club.is_active && club.has_active_participations) ? .6 : 1 }}>
+                        <button type="button" className="tc-form-back" onClick={() => handleToggleClubActive(club)} disabled={updatingClubStatusId === club.club_id || (club.is_active && club.has_active_participations)} style={{ borderColor: club.is_active ? "#ff0000" : "#16a34a", color: "#fff", background: club.is_active ? "#991b1b" : "#166534", opacity: updatingClubStatusId === club.club_id || (club.is_active && club.has_active_participations) ? .6 : 1 }}>
                           {updatingClubStatusId === club.club_id ? "Procesando..." : club.is_active ? "Dar de baja" : "Reactivar club"}
                         </button>
                       </div>
