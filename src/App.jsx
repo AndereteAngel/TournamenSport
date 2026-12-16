@@ -2648,6 +2648,9 @@ export function TournamenSportApp() {
   const [processingAccessId, setProcessingAccessId] = useState(null);
   const [activeClubs, setActiveClubs] = useState([]);
   const [loadingActiveClubs, setLoadingActiveClubs] = useState(false);
+  const [activeInstitutionalUsers, setActiveInstitutionalUsers] = useState([]);
+  const [loadingInstitutionalUsers, setLoadingInstitutionalUsers] = useState(false);
+  const [deactivatingInstitutionalUserId, setDeactivatingInstitutionalUserId] = useState(null);
   const [removingClubTournamentId, setRemovingClubTournamentId] = useState(null);
   const [activeReferees, setActiveReferees] = useState([]);
   const [loadingActiveReferees, setLoadingActiveReferees] = useState(false);
@@ -2996,9 +2999,11 @@ export function TournamenSportApp() {
     if (canManageAccess) {
       loadActiveReferees();
       loadActiveClubs();
+      loadActiveInstitutionalUsers();
     } else {
       setActiveReferees([]);
       setActiveClubs([]);
+      setActiveInstitutionalUsers([]);
     }
   }, [canManageAccess, currentUser?.id]);
 
@@ -3038,6 +3043,19 @@ export function TournamenSportApp() {
     setLoadingActiveClubs(false);
   };
 
+  const loadActiveInstitutionalUsers = async () => {
+    if (!canManageAccess) return;
+    setLoadingInstitutionalUsers(true);
+    const { data, error } = await supabase.rpc("get_fefutin_active_institutional_users");
+    if (error) {
+      console.error("Error al cargar funciones institucionales:", error);
+      setAccessActionError(error.message || "No se pudieron cargar referentes y directivos.");
+    } else {
+      setActiveInstitutionalUsers(data || []);
+    }
+    setLoadingInstitutionalUsers(false);
+  };
+
   const [deletingClubId, setDeletingClubId] = useState(null);
   const [resettingRefereeId, setResettingRefereeId] = useState(null);
 
@@ -3062,6 +3080,22 @@ export function TournamenSportApp() {
       showNotice(`${club.club_name} fue eliminado junto con sus datos operativos.`);
     }
     setDeletingClubId(null);
+  };
+
+  const handleDeactivateInstitutionalUser = async (user) => {
+    if (!canManageAccess || !user?.user_id || deactivatingInstitutionalUserId) return;
+    const roleLabel = user.role === "directivo" ? "directivo" : "referente";
+    const displayName = user.username || user.email || "esta cuenta";
+    if (!window.confirm(`¿Dar de baja a ${roleLabel} ${displayName}? Se conservarán el club y todo su historial, pero la cuenta ya no podrá ingresar.`)) return;
+    setDeactivatingInstitutionalUserId(user.user_id);
+    const { error } = await supabase.rpc("deactivate_fefutin_institutional_user", { p_user_id: user.user_id });
+    if (error) {
+      setAccessActionError(error.message || "No se pudo dar de baja la cuenta.");
+    } else {
+      await Promise.all([loadActiveInstitutionalUsers(), loadActiveClubs(), refreshPendingRequests()]);
+      showNotice(`${displayName} fue dado de baja. El historial quedó conservado.`);
+    }
+    setDeactivatingInstitutionalUserId(null);
   };
 
   const handleResetRefereeCarnet = async (referee) => {
@@ -5532,15 +5566,16 @@ export function TournamenSportApp() {
               <div>
                 <p style={{ color: "#ff0000", fontWeight: 900, letterSpacing: "0.12em", fontSize: "0.72rem", margin: 0 }}>GESTIÓN DE USUARIOS</p>
                 <h2 className="cr-title" style={{ margin: "0.35rem 0" }}>CENTRO DE GESTIÓN FEFUTIN</h2>
-                <p style={{ color: "var(--tc-text, #fff)", opacity: 0.75, margin: 0 }}>Organizá todos los llamados y registros desde estas tres secciones.</p>
+                <p style={{ color: "var(--tc-text, #fff)", opacity: 0.75, margin: 0 }}>Organizá las altas, bajas y registros desde estas cuatro secciones.</p>
               </div>
               <button type="button" className="tc-form-back" onClick={() => { setManagementInboxTab(null); setAccessActionError(""); refreshPendingRequests(); }} disabled={loadingAccessRequests}>↻ Reiniciar vista</button>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: ".65rem", margin: "1rem 0 1.4rem" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 150px), 1fr))", gap: ".65rem", margin: "1rem 0 1.4rem" }}>
               {[
-                { id: "torneos", title: "TORNEOS", subtitle: "Clubes e inscripciones", count: activeClubs.length + pendingAccessRequests.filter((r) => r.requested_role === "referente" || r.requested_role === "directivo").length + pendingClubTournamentRequestsCount, icon: "🏆" },
+                { id: "torneos", title: "TORNEOS", subtitle: "Inscripciones y participaciones", count: pendingClubTournamentRequestsCount, icon: "🏆" },
                 { id: "jugadores", title: "JUGADORES", subtitle: "Llamados, altas y carnets", count: "GESTIÓN", icon: "⚽" },
                 { id: "arbitros", title: "ÁRBITROS", subtitle: "Solicitudes, carnets y estadísticas", count: activeReferees.length + pendingAccessRequests.filter((r) => r.requested_role === "arbitro").length, icon: "🟨" },
+                { id: "funciones", title: "FUNCIONES Y CLUBES", subtitle: "Clubes, referentes y directivos", count: activeClubs.length + activeInstitutionalUsers.length + pendingAccessRequests.filter((r) => ["referente", "directivo"].includes(r.requested_role)).length, icon: "🏢" },
               ].map((item) => {
                 const selected = managementInboxTab === item.id;
                 return <button key={item.id} type="button" onClick={() => setManagementInboxTab(item.id)} aria-pressed={selected}
@@ -5554,17 +5589,17 @@ export function TournamenSportApp() {
             </div>
             {managementInboxTab && <>
             {accessActionError && <div role="alert" style={{ border: "1px solid #ff0000", color: "#fff", background: "#ff0000", borderRadius: "8px", padding: "0.8rem", marginBottom: "1rem" }}>{accessActionError}</div>}
-            {managementInboxTab !== "jugadores" && (loadingAccessRequests ? (
+            {(managementInboxTab === "arbitros" || managementInboxTab === "funciones") && (loadingAccessRequests ? (
               <p style={{ color: "#fff", textAlign: "center", padding: "2rem" }}>Cargando solicitudes...</p>
-            ) : pendingAccessRequests.filter((request) => managementInboxTab === "arbitros" ? request.requested_role === "arbitro" : request.requested_role !== "arbitro").length === 0 ? (
+            ) : pendingAccessRequests.filter((request) => managementInboxTab === "arbitros" ? request.requested_role === "arbitro" : ["referente", "directivo"].includes(request.requested_role)).length === 0 ? (
               <div style={{ border: "1px solid #555", borderRadius: "12px", padding: "2rem 1rem", textAlign: "center", color: "#fff" }}>
                 <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>✓</div>
-                <strong>{managementInboxTab === "arbitros" ? "No hay solicitudes de árbitros pendientes" : "No hay solicitudes de clubes o directivos pendientes"}</strong>
-                <p style={{ opacity: 0.7, marginBottom: 0 }}>Cuando alguien solicite acceso como árbitro, referente o directivo, aparecerá aquí.</p>
+                <strong>{managementInboxTab === "arbitros" ? "No hay solicitudes de árbitros pendientes" : "No hay solicitudes de referentes o directivos pendientes"}</strong>
+                <p style={{ opacity: 0.7, marginBottom: 0 }}>{managementInboxTab === "arbitros" ? "Las solicitudes de árbitros aparecerán aquí." : "Las solicitudes de referentes y directivos aparecerán aquí."}</p>
               </div>
             ) : (
               <div style={{ display: "grid", gap: "0.85rem" }}>
-                {pendingAccessRequests.filter((request) => managementInboxTab === "arbitros" ? request.requested_role === "arbitro" : request.requested_role !== "arbitro").map((request) => (
+                {pendingAccessRequests.filter((request) => managementInboxTab === "arbitros" ? request.requested_role === "arbitro" : ["referente", "directivo"].includes(request.requested_role)).map((request) => (
                   <article key={request.id} style={{ border: "1px solid #ff0000", borderRadius: "12px", background: "#111", padding: "1rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
                     <div style={{ minWidth: 0 }}>
                       <strong style={{ color: "#fff", display: "block", fontSize: "1rem" }}>{request.username || "Sin nombre"}</strong>
@@ -5615,11 +5650,11 @@ export function TournamenSportApp() {
 
             {managementInboxTab === "torneos" && <FefutinClubTournamentRequests onChanged={async () => { await loadActiveClubs(); await refreshPendingRequests(); }} />}
 
-            {managementInboxTab === "torneos" && <div style={{ borderTop: "1px solid #3a3a3a", marginTop: "1.75rem", paddingTop: "1.4rem" }}>
+            {managementInboxTab === "funciones" && <div style={{ borderTop: "1px solid #3a3a3a", marginTop: "1.75rem", paddingTop: "1.4rem" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", flexWrap: "wrap", marginBottom: "0.9rem" }}>
                 <div>
-                  <h3 style={{ color: "#fff", margin: 0 }}>CLUBES HABILITADOS</h3>
-                  <p style={{ color: "#aaa", fontSize: "0.82rem", margin: "0.3rem 0 0" }}>Administrá las inscripciones de cada club sin eliminar los torneos de FEFUTIN.</p>
+                  <h3 style={{ color: "#fff", margin: 0 }}>CLUBES ACTIVOS</h3>
+                  <p style={{ color: "#aaa", fontSize: "0.82rem", margin: "0.3rem 0 0" }}>Administrá las instituciones y sus datos. Las inscripciones se gestionan exclusivamente en Torneos.</p>
                 </div>
                 <button type="button" className="tc-form-back" onClick={loadActiveClubs} disabled={loadingActiveClubs}>↻ Actualizar clubes</button>
               </div>
@@ -5644,17 +5679,37 @@ export function TournamenSportApp() {
                           {deletingClubId === club.club_id ? "Eliminando..." : "Eliminar club y sus datos"}
                         </button>
                       </div>
-                      <div style={{ marginTop: "0.8rem", borderTop: "1px solid #3a3a3a", paddingTop: "0.7rem" }}>
-                        <strong style={{ color: "#ffb3bf", fontSize: "0.76rem" }}>TORNEOS INSCRIPTOS</strong>
-                        {Array.isArray(club.tournaments) && club.tournaments.length > 0 ? club.tournaments.map((tournament) => (
-                          <div key={tournament.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.6rem", flexWrap: "wrap", marginTop: "0.55rem", padding: "0.55rem", background: "#1b1b1b", borderRadius: "8px" }}>
-                            <span style={{ color: "#fff", fontSize: "0.84rem" }}>{tournament.title} · {tournament.category_label}</span>
-                            <button type="button" className="tc-form-back" onClick={() => handleRemoveClubTournament(club, tournament)} disabled={removingClubTournamentId === tournament.id} style={{ borderColor: "#ff0000", color: "#fff", background: "#ff0000", opacity: removingClubTournamentId === tournament.id ? 0.6 : 1 }}>
-                              {removingClubTournamentId === tournament.id ? "Quitando..." : "Quitar inscripción"}
-                            </button>
-                          </div>
-                        )) : <p style={{ color: "#aaa", fontSize: "0.82rem", marginBottom: 0 }}>Este club no tiene torneos vinculados.</p>}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>}
+
+            {managementInboxTab === "funciones" && <div style={{ borderTop: "1px solid #3a3a3a", marginTop: "1.75rem", paddingTop: "1.4rem" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".75rem", flexWrap: "wrap", marginBottom: ".9rem" }}>
+                <div>
+                  <h3 style={{ color: "#fff", margin: 0 }}>REFERENTES Y DIRECTIVOS ACTIVOS</h3>
+                  <p style={{ color: "#aaa", fontSize: ".82rem", margin: ".3rem 0 0" }}>Las bajas conservan el historial y los registros institucionales.</p>
+                </div>
+                <button type="button" className="tc-form-back" onClick={loadActiveInstitutionalUsers} disabled={loadingInstitutionalUsers}>↻ Actualizar funciones</button>
+              </div>
+              {loadingInstitutionalUsers ? (
+                <p style={{ color: "#ddd", textAlign: "center", padding: "1rem" }}>Cargando referentes y directivos...</p>
+              ) : activeInstitutionalUsers.length === 0 ? (
+                <p style={{ color: "#aaa", padding: ".5rem 0" }}>No hay referentes o directivos activos para mostrar.</p>
+              ) : (
+                <div style={{ display: "grid", gap: ".7rem" }}>
+                  {activeInstitutionalUsers.map((user) => (
+                    <article key={user.user_id} style={{ border: "1px solid #444", borderRadius: "10px", background: "#111", padding: ".85rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".8rem", flexWrap: "wrap" }}>
+                      <div style={{ minWidth: 0 }}>
+                        <strong style={{ color: "#fff", display: "block" }}>{user.username || "Sin nombre"}</strong>
+                        <span style={{ color: "#aaa", fontSize: ".82rem", display: "block", overflowWrap: "anywhere" }}>{user.email || "Sin email registrado"}</span>
+                        <span style={{ display: "inline-block", marginTop: ".4rem", color: "#fff", background: user.role === "directivo" ? "#343434" : "#ff0000", borderRadius: "20px", padding: ".22rem .6rem", fontSize: ".7rem", fontWeight: 800 }}>{user.role === "directivo" ? "DIRECTIVO" : "REFERENTE"}</span>
+                        {user.club_name && <span style={{ color: "#ccc", fontSize: ".8rem", display: "block", marginTop: ".35rem" }}>Club: {user.club_name}</span>}
                       </div>
+                      <button type="button" className="tc-form-back" onClick={() => handleDeactivateInstitutionalUser(user)} disabled={deactivatingInstitutionalUserId === user.user_id} style={{ borderColor: "#ff0000", color: "#fff", background: "#ff0000", opacity: deactivatingInstitutionalUserId === user.user_id ? .6 : 1 }}>
+                        {deactivatingInstitutionalUserId === user.user_id ? "Procesando..." : "Dar de baja"}
+                      </button>
                     </article>
                   ))}
                 </div>
