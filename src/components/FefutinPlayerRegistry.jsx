@@ -86,7 +86,10 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack, o
     if (!label) { setError("Escribí el nombre de la categoría."); return; }
     setError("");
     setNotice("");
-    const createArgs = currentUser?.role === "directivo" || currentUser?.role === "admin"\n      ? { p_category_label: label, p_club_id: clubId }\n      : { p_category_label: label };\n    const { data, error: createError } = await supabase.rpc("create_fefutin_permanent_roster", createArgs);
+    const createArgs = currentUser?.role === "directivo" || currentUser?.role === "admin"
+      ? { p_category_label: label, p_club_id: clubId }
+      : { p_category_label: label };
+    const { data, error: createError } = await supabase.rpc("create_fefutin_permanent_roster", createArgs);
     if (createError) { setError(createError.message || "No se pudo crear la categoría."); return; }
     setNewCategory("");
     await loadRegistry();
