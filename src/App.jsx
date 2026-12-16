@@ -3109,7 +3109,7 @@ export function TournamenSportApp() {
     if (error) {
       setAccessActionError(error.message || "No se pudo dar de baja la cuenta.");
     } else {
-      await Promise.all([loadActiveInstitutionalUsers(), loadActiveClubs(), refreshPendingRequests()]);
+      await Promise.all([loadActiveInstitutionalUsers(), loadActiveClubs(), loadManagedClubs(), refreshPendingRequests()]);
       showNotice(`${displayName} fue dado de baja. El historial quedó conservado.`);
     }
     setDeactivatingInstitutionalUserId(null);
@@ -5757,9 +5757,12 @@ export function TournamenSportApp() {
                         <span style={{ display: "inline-block", marginTop: ".4rem", color: "#fff", background: user.role === "directivo" ? "#343434" : "#ff0000", borderRadius: "20px", padding: ".22rem .6rem", fontSize: ".7rem", fontWeight: 800 }}>{user.role === "directivo" ? "DIRECTIVO" : "REFERENTE"}</span>
                         {user.club_name && <span style={{ color: "#ccc", fontSize: ".8rem", display: "block", marginTop: ".35rem" }}>Club: {user.club_name}</span>}
                       </div>
-                      <button type="button" className="tc-form-back" onClick={() => handleDeactivateInstitutionalUser(user)} disabled={deactivatingInstitutionalUserId === user.user_id} style={{ borderColor: "#ff0000", color: "#fff", background: "#ff0000", opacity: deactivatingInstitutionalUserId === user.user_id ? .6 : 1 }}>
-                        {deactivatingInstitutionalUserId === user.user_id ? "Procesando..." : "Dar de baja"}
-                      </button>
+                      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: ".35rem" }}>
+                        <button type="button" className="tc-form-back" onClick={() => handleDeactivateInstitutionalUser(user)} disabled={deactivatingInstitutionalUserId === user.user_id || (user.role === "referente" && user.has_active_participations)} style={{ borderColor: "#ff0000", color: "#fff", background: "#ff0000", opacity: deactivatingInstitutionalUserId === user.user_id || (user.role === "referente" && user.has_active_participations) ? .6 : 1 }}>
+                          {deactivatingInstitutionalUserId === user.user_id ? "Procesando..." : "Dar de baja"}
+                        </button>
+                        {user.role === "referente" && user.has_active_participations && <small style={{ color: "#fbbf24", maxWidth: "220px", textAlign: "right" }}>Primero quitá las participaciones del club desde Torneos.</small>}
+                      </div>
                     </article>
                   ))}
                 </div>
