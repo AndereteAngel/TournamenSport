@@ -19,7 +19,6 @@ export function FefutinClubInviteGate({ currentUser }) {
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
-  const [clubName, setClubName] = useState("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -70,12 +69,6 @@ export function FefutinClubInviteGate({ currentUser }) {
       setLoading(false);
       return;
     }
-    const { data: club } = await supabase
-      .from("fefutin_clubs")
-      .select("name")
-      .eq("id", clubId)
-      .maybeSingle();
-    setClubName(club?.name || "tu club");
     window.history.replaceState({}, "", window.location.pathname);
     window.location.reload();
   };
