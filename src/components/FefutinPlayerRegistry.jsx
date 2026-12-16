@@ -114,10 +114,33 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack, o
     if (uploadError) setError(uploadError.message || "No se pudo subir el archivo.");
     else {
       const field = kind === "photo" ? "photo_path" : kind === "front" ? "dni_front_path" : "dni_back_path";
+      const previousPath = form[field];
+      if (previousPath && previousPath !== path) {
+        const { error: cleanupError } = await supabase.storage.from(bucket).remove([previousPath]);
+        if (cleanupError) {
+          console.warn("No se pudo limpiar el archivo reemplazado:", cleanupError);
+        }
+      }
       setForm((previous) => ({ ...previous, [field]: path }));
       setNotice(kind === "photo" ? "Foto del jugador cargada." : kind === "front" ? "Frente del DNI cargado." : "Dorso del DNI cargado.");
     }
     setUploading((previous) => ({ ...previous, [kind]: false }));
+  };
+
+  const handleBack = async () => {
+    const pendingFiles = [
+      { bucket: "fefutin-player-photos", path: form.photo_path },
+      { bucket: "fefutin-player-dni", path: form.dni_front_path },
+      { bucket: "fefutin-player-dni", path: form.dni_back_path },
+    ].filter((item) => item.path);
+    const results = await Promise.all(pendingFiles.map(({ bucket, path }) =>
+      supabase.storage.from(bucket).remove([path])
+    ));
+    const failed = results.some((result) => result.error);
+    if (failed) {
+      console.warn("Algunos archivos de una inscripción cancelada quedaron pendientes de limpieza.");
+    }
+    onBack?.();
   };
 
   const submitPlayer = async (event) => {
@@ -264,7 +287,7 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack, o
   return (
     <main style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: "clamp(.75rem,3vw,1.25rem)", color: "#fff", background: "#080808", border: "1px solid #ff0000", borderRadius: "12px", display: "grid", gap: "1rem" }}>
       <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".75rem", flexWrap: "wrap" }}>
-        <button type="button" onClick={onBack} style={secondaryButton}>← Volver a MI CLUB</button>
+        <button type="button" onClick={handleBack} disabled={saving || Object.values(uploading).some(Boolean)} style={secondaryButton}>← Volver a MI CLUB</button>
         <button type="button" onClick={loadRegistry} disabled={loading} style={secondaryButton}>↻ Actualizar</button>
       </header>
 
