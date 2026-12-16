@@ -87,173 +87,75 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
         }
 
         const normalizedMatchId = String(match.id);
-        const isNormalizedMatch = Boolean(match?.round_id || match?.tournament_category_id) && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(normalizedMatchId);
+        const isNormalizedMatch = Boolean(match?.round_id || match?.tournament_category_id)
+          && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(normalizedMatchId);
+        if (!isNormalizedMatch) {
+          throw new Error("Esta planilla no pertenece a un partido de la competencia normalizada. Abrí el partido desde el fixture actualizado.");
+        }
+
         let normalizedRoster = null;
         let localClub = null;
         let visitorClub = null;
         let local = [];
         let visitor = [];
 
-        if (isNormalizedMatch) {
-          const { data: rosterData, error: rosterError } = await supabase.rpc("get_fefutin_match_sheet_roster", {
-            p_match_id: normalizedMatchId,
-          });
-          if (rosterError) throw rosterError;
-          if (!rosterData?.local || !rosterData?.visitor) {
-            throw new Error("No se encontraron las inscripciones exactas de ambos clubes para esta categoría y turno.");
-          }
-          normalizedRoster = rosterData;
-          const rosterClubIds = [rosterData.local.club_id, rosterData.visitor.club_id].filter(Boolean);
-          const { data: rosterClubs, error: rosterClubsError } = rosterClubIds.length
-            ? await supabase.from("fefutin_clubs").select("id, name, headquarters_address, logo_path").in("id", rosterClubIds)
-            : { data: [], error: null };
-          if (rosterClubsError) throw rosterClubsError;
-          localClub = {
-            id: rosterData.local.club_id,
-            name: rosterData.local.name,
-            headquarters_address: rosterData.local.headquarters_address || "",
-            logo_path: (rosterClubs || []).find((club) => club.id === rosterData.local.club_id)?.logo_path || "",
-          };
-          visitorClub = {
-            id: rosterData.visitor.club_id,
-            name: rosterData.visitor.name,
-            headquarters_address: rosterData.visitor.headquarters_address || "",
-            logo_path: (rosterClubs || []).find((club) => club.id === rosterData.visitor.club_id)?.logo_path || "",
-          };
-          const toSheetPlayers = (players, clubName) => (players || []).map((player) => ({
-            ...player,
-            player_id: player.player_id,
-            club: clubName,
-            nombre: player.nombre || "",
-            apellido: player.apellido || "",
-            carnet_number: player.carnet_number || "",
-            dni: player.dni || "",
-            numero_camiseta: player.numero_camiseta === "" || player.numero_camiseta == null
-              ? ""
-              : Number(player.numero_camiseta),
-            goles: Number(player.goles || 0),
-            es_capitan: Boolean(player.es_capitan),
-            tarjetas_amarillas: Number(player.tarjetas_amarillas || 0) || "",
-            tarjetas_rojas: Number(player.tarjetas_rojas || 0) || "",
-            estado_habilitacion: getPlayerStatus(player),
-            observaciones: player.observaciones || "",
-          }));
-          local = toSheetPlayers(rosterData.local.players, localName);
-          visitor = toSheetPlayers(rosterData.visitor.players, visitorName);
-        } else {
-          // Compatibilidad temporal: los partidos antiguos siguen leyendo sus inscripciones legacy.
-          let legacyTurnId = null;
-          if (tournament?.fefutin_branch_id) {
-            const { data: turnRows, error: turnRowsError } = await supabase.rpc("get_fefutin_tournament_turns", {
-              p_tournament_id: tournament.id,
-            });
-            if (turnRowsError) throw turnRowsError;
-            const legacyTurnName = tournament.fefutin_turno ||
-              (String(tournament.game || "").toLocaleLowerCase("es").includes("fin de semana") ? "Fin de semana" : "Semanal");
-            legacyTurnId = (turnRows || []).find((item) => item.turno === legacyTurnName)?.turn_id || null;
-          }
-          let registrationsQuery = supabase
-            .from("fefutin_club_tournaments")
-            .select("id, category_label, club_id, turn_id")
-            .eq("tournament_id", tournament.id);
-          if (legacyTurnId) registrationsQuery = registrationsQuery.eq("turn_id", legacyTurnId);
-          const { data: registrations, error: registrationsError } = await registrationsQuery;
-          if (registrationsError) throw registrationsError;
-
-          const categoryParts = String(category || "").split("·").map((part) => part.trim()).filter(Boolean);
-          const categoryName = categoryParts[categoryParts.length - 1] || "";
-          const matchingRegistrations = (registrations || []).filter((item) => {
-            const registrationCategory = normalize(item.category_label);
-            return registrationCategory === normalize(category) ||
-              registrationCategory === normalize(categoryName) ||
-              registrationCategory === normalize("TODA LA TIRA");
-          });
-          const clubIds = [...new Set(matchingRegistrations.map((item) => item.club_id).filter(Boolean))];
-          const { data: clubs, error: clubsError } = clubIds.length
-            ? await supabase.from("fefutin_clubs").select("id, name, headquarters_address, court_type, logo_path").in("id", clubIds)
-            : { data: [], error: null };
-          if (clubsError) throw clubsError;
-
-          localClub = (clubs || []).find((club) => normalize(club.name) === normalize(localName));
-          visitorClub = (clubs || []).find((club) => normalize(club.name) === normalize(visitorName));
-
-          const localRegistration = localClub
-            ? matchingRegistrations.find((item) => item.club_id === localClub.id)
-            : null;
-          const visitorRegistration = visitorClub
-            ? matchingRegistrations.find((item) => item.club_id === visitorClub.id)
-            : null;
-          const registrationIds = [localRegistration?.id, visitorRegistration?.id].filter(Boolean);
-          const { data: teams, error: teamsError } = registrationIds.length
-            ? await supabase.from("fefutin_teams")
-                .select("id, club_tournament_id, status")
-                .in("club_tournament_id", registrationIds)
-            : { data: [], error: null };
-          if (teamsError) throw teamsError;
-
-          const localTeam = localRegistration
-            ? (teams || []).find((team) => team.club_tournament_id === localRegistration.id)
-            : null;
-          const visitorTeam = visitorRegistration
-            ? (teams || []).find((team) => team.club_tournament_id === visitorRegistration.id)
-            : null;
-          const teamIds = [localTeam?.id, visitorTeam?.id].filter(Boolean);
-          const { data: teamPlayers, error: teamPlayersError } = teamIds.length
-            ? await supabase.from("fefutin_team_players")
-                .select("id, team_id, first_name, last_name, jersey_number, approval_status, registry_player_id")
-                .in("team_id", teamIds)
-                .eq("approval_status", "aprobado")
-            : { data: [], error: null };
-          if (teamPlayersError) throw teamPlayersError;
-
-          const registryIds = [...new Set((teamPlayers || []).map((item) => item.registry_player_id).filter(Boolean))];
-          const { data: officialPlayers, error: officialPlayersError } = registryIds.length
-            ? await supabase.from("fefutin_players")
-                .select("id, first_name, last_name, dni, carnet_number, status, carnet_status")
-                .in("id", registryIds)
-            : { data: [], error: null };
-          if (officialPlayersError) throw officialPlayersError;
-
-          const officialById = new Map((officialPlayers || []).map((player) => [player.id, player]));
-          const buildPlayers = (teamId, clubName) => (teamPlayers || [])
-            .filter((item) => item.team_id === teamId && item.registry_player_id && officialById.has(item.registry_player_id))
-            .map((item) => {
-              const official = officialById.get(item.registry_player_id);
-              return {
-                player_id: official.id,
-                club: clubName,
-                nombre: official.first_name || item.first_name || "",
-                apellido: official.last_name || item.last_name || "",
-                carnet_number: official.carnet_number || "",
-                dni: official.dni || "",
-                numero_camiseta: item.jersey_number === "" || item.jersey_number == null ? "" : Number(item.jersey_number),
-                goles: 0,
-                es_capitan: false,
-                tarjetas_amarillas: "",
-                tarjetas_rojas: "",
-                estado_habilitacion: getPlayerStatus(official),
-                observaciones: "",
-              };
-            });
-
-          local = localTeam ? buildPlayers(localTeam.id, localName) : [];
-          visitor = visitorTeam ? buildPlayers(visitorTeam.id, visitorName) : [];
+        const { data: rosterData, error: rosterError } = await supabase.rpc("get_fefutin_match_sheet_roster", {
+          p_match_id: normalizedMatchId,
+        });
+        if (rosterError) throw rosterError;
+        if (!rosterData?.local || !rosterData?.visitor) {
+          throw new Error("No se encontraron las inscripciones exactas de ambos clubes para esta categoría y turno.");
         }
+        normalizedRoster = rosterData;
+        const rosterClubIds = [rosterData.local.club_id, rosterData.visitor.club_id].filter(Boolean);
+        const { data: rosterClubs, error: rosterClubsError } = rosterClubIds.length
+          ? await supabase.from("fefutin_clubs").select("id, name, headquarters_address, logo_path").in("id", rosterClubIds)
+          : { data: [], error: null };
+        if (rosterClubsError) throw rosterClubsError;
+        localClub = {
+          id: rosterData.local.club_id,
+          name: rosterData.local.name,
+          headquarters_address: rosterData.local.headquarters_address || "",
+          logo_path: (rosterClubs || []).find((club) => club.id === rosterData.local.club_id)?.logo_path || "",
+        };
+        visitorClub = {
+          id: rosterData.visitor.club_id,
+          name: rosterData.visitor.name,
+          headquarters_address: rosterData.visitor.headquarters_address || "",
+          logo_path: (rosterClubs || []).find((club) => club.id === rosterData.visitor.club_id)?.logo_path || "",
+        };
+        const toSheetPlayers = (players, clubName) => (players || []).map((player) => ({
+          ...player,
+          player_id: player.player_id,
+          club: clubName,
+          nombre: player.nombre || "",
+          apellido: player.apellido || "",
+          carnet_number: player.carnet_number || "",
+          dni: player.dni || "",
+          numero_camiseta: player.numero_camiseta === "" || player.numero_camiseta == null
+            ? ""
+            : Number(player.numero_camiseta),
+          goles: Number(player.goles || 0),
+          es_capitan: Boolean(player.es_capitan),
+          tarjetas_amarillas: Number(player.tarjetas_amarillas || 0) || "",
+          tarjetas_rojas: Number(player.tarjetas_rojas || 0) || "",
+          estado_habilitacion: getPlayerStatus(player),
+          observaciones: player.observaciones || "",
+        }));
+        local = toSheetPlayers(rosterData.local.players, localName);
+        visitor = toSheetPlayers(rosterData.visitor.players, visitorName);
 
-        let existingSheetsQuery = supabase
+        const existingSheetsQuery = supabase
           .from("fefutin_match_sheets")
           .select("*")
-          .eq("tournament_id", tournament.id);
-        existingSheetsQuery = isNormalizedMatch
-          ? existingSheetsQuery.eq("normalized_match_id", normalizedMatchId)
-          : existingSheetsQuery.eq("match_id", String(match.id));
+          .eq("tournament_id", tournament.id)
+          .eq("normalized_match_id", normalizedMatchId);
         const { data: existingSheets, error: sheetError } = await existingSheetsQuery;
         if (sheetError) throw sheetError;
 
         const localSheet = (existingSheets || []).find((item) => item.lado === "local");
         const visitorSheet = (existingSheets || []).find((item) => item.lado === "visitante");
-        const legacySheet = (existingSheets || []).find((item) => !item.lado || item.lado === "conjunta");
-        const metadataSheet = localSheet || visitorSheet || legacySheet;
+        const metadataSheet = localSheet || visitorSheet;
 
         if (metadataSheet) {
           setMetadata({
@@ -274,7 +176,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
           }));
         }
 
-        const sheetIdsToLoad = [localSheet?.id, visitorSheet?.id, legacySheet?.id].filter(Boolean);
+        const sheetIdsToLoad = [localSheet?.id, visitorSheet?.id].filter(Boolean);
         if (sheetIdsToLoad.length) {
           const { data: savedPlayers, error: savedPlayersError } = await supabase
             .from("fefutin_match_sheet_players")
@@ -283,11 +185,11 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
           if (savedPlayersError) throw savedPlayersError;
 
           const localSaved = (savedPlayers || []).filter((item) =>
-            item.match_sheet_id === (localSheet?.id || legacySheet?.id) &&
+            item.match_sheet_id === localSheet?.id &&
             normalize(item.club) === normalize(localName)
           );
           const visitorSaved = (savedPlayers || []).filter((item) =>
-            item.match_sheet_id === (visitorSheet?.id || legacySheet?.id) &&
+            item.match_sheet_id === visitorSheet?.id &&
             normalize(item.club) === normalize(visitorName)
           );
           const mergeSaved = (players, rows) => {
