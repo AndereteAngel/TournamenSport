@@ -7767,35 +7767,21 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   }
 }
 
-
-/* FEFUTIN — imágenes de Futsal y Séniors: sujeto más visible sin perder fondo completo. */
+/* FEFUTIN — mostrar la imagen original completa, sin duplicarla en el fondo. */
 .tc-home-screen .tc-home-division-card--detail {
-  background-color: #171c27 !important;
+  background: #171c27 !important;
 }
 .tc-home-screen .tc-home-division-card--detail::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background-image: var(--division-card-image);
-  background-position: center;
-  background-size: cover;
-  filter: blur(9px) brightness(.58);
-  transform: scale(1.08);
+  content: none !important;
+  display: none !important;
 }
 .tc-home-screen .tc-home-division-card--detail img {
-  z-index: 1;
   object-fit: contain !important;
   object-position: center;
-  transform: scale(.94) !important;
-  filter: saturate(.9) contrast(1.04) !important;
-}
-.tc-home-screen .tc-home-division-card--detail::after {
-  z-index: 2;
-}
-.tc-home-screen .tc-home-division-card--detail span {
-  z-index: 3;
+  transform: none !important;
+  filter: none !important;
+  background: #171c27;
 }
 .tc-home-screen .tc-home-division-card--detail:hover img {
-  transform: scale(.98) !important;
+  transform: none !important;
 }
