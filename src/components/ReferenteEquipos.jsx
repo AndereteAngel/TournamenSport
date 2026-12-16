@@ -335,8 +335,13 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
       return;
     }
     setError("");
+    if (!activeClubId) {
+      setError("Primero seleccioná el club en el que querés crear la categoría.");
+      return;
+    }
     const { data: createdRosterId, error: createError } = await supabase.rpc("create_fefutin_permanent_roster", {
       p_category_label: category,
+      p_club_id: activeClubId,
     });
     if (createError) {
       setError(createError.message || "No se pudo crear la categoría.");
