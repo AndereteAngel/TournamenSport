@@ -192,19 +192,15 @@ export function FefutinPlayerApprovals() {
     setWorkingId(player.player_entry_id);
     setError("");
     setMessage("");
-    const { data, error: rpcError } = await supabase.rpc("delete_fefutin_player", { p_roster_player_id: player.player_entry_id });
-    if (rpcError) {
-      setError(rpcError.message || "No se pudo eliminar el jugador.");
+    const { data, error: deleteError } = await supabase.functions.invoke("delete-fefutin-entity", {
+      body: { entity_type: "player", entity_id: player.player_entry_id },
+    });
+    if (deleteError || data?.error) {
+      setError(data?.error || deleteError?.message || "No se pudo eliminar el jugador.");
     } else {
-      const paths = data?.storage_paths || {};
-      const removeTasks = [
-        paths.photo && supabase.storage.from("fefutin-player-photos").remove([paths.photo]),
-        paths.dni_front && supabase.storage.from("fefutin-player-dni").remove([paths.dni_front]),
-        paths.dni_back && supabase.storage.from("fefutin-player-dni").remove([paths.dni_back]),
-      ].filter(Boolean);
-      const storageResults = await Promise.all(removeTasks);
-      storageResults.forEach((result) => { if (result?.error) console.warn("No se pudo eliminar un archivo del jugador:", result.error); });
-      setMessage(`${player.first_name} ${player.last_name} fue eliminado del registro.`);
+      setMessage(data?.cleanup_errors?.length
+        ? `${player.first_name} ${player.last_name} fue eliminado, pero algunos archivos requieren revisión de administración.`
+        : `${player.first_name} ${player.last_name} fue eliminado del registro.`);
       await load();
     }
     setWorkingId(null);
