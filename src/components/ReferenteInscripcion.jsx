@@ -41,6 +41,9 @@ export function ReferenteInscripcion({ currentUser, onBack, onSubmitted }) {
   const [formError, setFormError] = useState("");
   const [imagePreview, setImagePreview] = useState("");
   const [saving, setSaving] = useState(false);
+  const [createdClubId, setCreatedClubId] = useState(null);
+  const [inviteUrl, setInviteUrl] = useState("");
+  const [inviteError, setInviteError] = useState("");
 
   useEffect(() => {
     if (!clubImage) {
@@ -104,7 +107,7 @@ export function ReferenteInscripcion({ currentUser, onBack, onSubmitted }) {
       uploadedDocuments.push({ file_name: file.name, file_path: filePath });
     }
 
-    const { error: registrationError } = await supabase.rpc(
+    const { data: createdClub, error: registrationError } = await supabase.rpc(
       "submit_fefutin_club_registration",
       {
         p_name: clubName.trim(),
@@ -125,8 +128,43 @@ export function ReferenteInscripcion({ currentUser, onBack, onSubmitted }) {
       return;
     }
 
+    if (currentUser?.role === "directivo") {
+      setCreatedClubId(createdClub);
+      const { data: token, error: inviteGenerationError } = await supabase.rpc("fefutin_create_club_invite", {
+        p_club_id: createdClub,
+      });
+      if (inviteGenerationError) {
+        console.error("El club se creó, pero no se pudo generar el enlace:", inviteGenerationError);
+        setInviteError(inviteGenerationError.message || "No se pudo generar el enlace de invitación.");
+      } else {
+        setInviteUrl(`${window.location.origin}/?club_invite=${encodeURIComponent(token)}`);
+      }
+      setShowReview(false);
+      setSaving(false);
+      return;
+    }
+
     if (onSubmitted) await onSubmitted();
     setSaving(false);
+  };
+
+  const regenerateInvite = async () => {
+    if (!createdClubId) return;
+    setInviteError("");
+    const { data: token, error } = await supabase.rpc("fefutin_create_club_invite", {
+      p_club_id: createdClubId,
+    });
+    if (error) {
+      setInviteError(error.message || "No se pudo generar el enlace.");
+      return;
+    }
+    setInviteUrl(`${window.location.origin}/?club_invite=${encodeURIComponent(token)}`);
+  };
+
+  const finishDirectivoRegistration = async () => {
+    if (onSubmitted) await onSubmitted({
+      notice: "Club creado. El enlace ya está preparado para compartir con sus referentes. Recordá habilitar el club para que puedan ingresar.",
+    });
   };
 
   const handleReview = (event) => {
@@ -250,6 +288,39 @@ export function ReferenteInscripcion({ currentUser, onBack, onSubmitted }) {
             REVISAR INSCRIPCIÓN INSTITUCIONAL
           </button>
         </form>
+
+        {createdClubId && currentUser?.role === "directivo" && (
+          <section style={{ marginTop: "1.25rem", border: "1px solid #ff0000", borderRadius: "12px", padding: "1rem", background: "#171717", display: "grid", gap: ".8rem" }}>
+            <h3 style={{ color: "#fff", margin: 0 }}>Club creado · Invitación para referentes</h3>
+            <p style={{ color: "#d1d5db", margin: 0, lineHeight: 1.5 }}>
+              Compartí este enlace con las personas que van a administrar el club. Cada una debe iniciar sesión y completar su nombre y apellido. Podés vincular varios referentes al mismo club.
+            </p>
+            {inviteUrl ? (
+              <>
+                <input readOnly value={inviteUrl} onFocus={(event) => event.target.select()} style={{ ...inputStyle, fontSize: ".82rem" }} />
+                <button type="button" onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(inviteUrl);
+                    setInviteError("Enlace copiado. Ya podés compartirlo.");
+                  } catch {
+                    setInviteError("Seleccioná el enlace y copialo manualmente.");
+                  }
+                }} style={{ padding: ".8rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, cursor: "pointer" }}>
+                  COPIAR ENLACE DE INVITACIÓN
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={regenerateInvite} style={{ padding: ".8rem", border: "1px solid #ff0000", borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, cursor: "pointer" }}>
+                GENERAR ENLACE DE INVITACIÓN
+              </button>
+            )}
+            {inviteError && <p role="status" style={{ color: "#fecaca", margin: 0, fontSize: ".82rem" }}>{inviteError}</p>}
+            <p style={{ color: "#facc15", fontSize: ".78rem", margin: 0 }}>El club debe quedar habilitado por administración antes de que los referentes puedan ingresar.</p>
+            <button type="button" onClick={finishDirectivoRegistration} style={{ padding: ".8rem", border: "1px solid #555", borderRadius: "8px", background: "#252a33", color: "#fff", fontWeight: 900, cursor: "pointer" }}>
+              TERMINAR
+            </button>
+          </section>
+        )}
 
         {showReview && (
           <section style={{ marginTop: "1.25rem", border: "1px solid #ff0000", borderRadius: "12px", padding: "1rem", background: "#171717" }}>
