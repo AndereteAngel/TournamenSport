@@ -5982,12 +5982,12 @@ export function TournamenSportApp() {
           tournaments={tournaments}
           currentUser={currentUser}
           onBack={() => setActiveView("home")}
-          onSubmitted={async () => {
+          onSubmitted={async (result = {}) => {
             const { data: { user } } = await supabase.auth.getUser();
             const refreshedUser = await buildCurrentUser(user);
             setCurrentUser(refreshedUser);
             setActiveView("home");
-            showNotice("✅ Inscripción enviada. Quedó pendiente de aprobación por administración o un directivo.");
+            showNotice(result.notice || "✅ Inscripción enviada. Quedó pendiente de aprobación por administración o un directivo.");
           }}
         />
       ) : ["referente-equipos", "referente-torneos"].includes(activeView) && canAccessClubManagement ? (
