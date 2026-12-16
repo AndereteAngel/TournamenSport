@@ -70,7 +70,7 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
       supabase.rpc("get_fefutin_payment_charge_overview"),
       supabase
         .from("fefutin_payments")
-        .select("id,amount,currency,status,provider,initiated_at,paid_at")
+        .select("id,amount,currency,status,initiated_at,paid_at")
         .order("initiated_at", { ascending: false })
         .limit(12),
       supabase
@@ -335,7 +335,7 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
                 <span>{new Date(payment.initiated_at).toLocaleDateString("es-AR")} · {statusLabel[payment.status] || payment.status}</span>
                 <div style={{ display: "flex", alignItems: "center", gap: ".65rem", flexWrap: "wrap" }}>
                   <strong>{money(payment.amount)}</strong>
-                  {payment.status === "pending" && payment.provider === "transfer" && (
+                  {payment.status === "pending" && (
                     <button
                       type="button"
                       disabled
