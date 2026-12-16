@@ -779,7 +779,6 @@ export function FefutinTurnCompetition({
                 const events = Array.isArray(summary.events) ? summary.events : [];
                 const goals = events.filter((item) => Number(item.goals) > 0);
                 const sanctions = events.filter((item) => Number(item.yellow_cards) > 0 || Number(item.red_cards) > 0);
-                const notes = events.filter((item) => item.observations);
                 return (
                   <section key={side.key} style={{ display: "grid", alignContent: "start", gap: ".55rem", padding: ".8rem", border: "1px solid #343c49", borderRadius: "10px", background: "#171c27", minWidth: 0 }}>
                     <strong style={{ fontSize: ".82rem", overflowWrap: "anywhere" }}>{side.label}</strong>
@@ -802,18 +801,6 @@ export function FefutinTurnCompetition({
                         </p>
                       )) : <p style={{ margin: ".35rem 0", color: "#9ca3af", fontSize: ".75rem" }}>Sin tarjetas registradas.</p>}
                     </div>
-                    {notes.length > 0 && (
-                      <div>
-                        <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".08em" }}>OBSERVACIONES DE JUGADORES</small>
-                        {notes.map((item, index) => <p key={side.key + "-note-" + index} style={{ margin: ".35rem 0", color: "#cbd5e1", fontSize: ".75rem" }}>{item.name ? item.name + ": " : ""}{item.observations}</p>)}
-                      </div>
-                    )}
-                    {summary.observations && (
-                      <div style={{ paddingTop: ".5rem", borderTop: "1px solid #3b4657" }}>
-                        <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".08em" }}>OBSERVACIONES DE PLANILLA</small>
-                        <p style={{ margin: ".35rem 0 0", color: "#cbd5e1", fontSize: ".75rem" }}>{summary.observations}</p>
-                      </div>
-                    )}
                   </section>
                 );
               })}
