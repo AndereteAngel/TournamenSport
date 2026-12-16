@@ -6049,7 +6049,7 @@ export function TournamenSportApp() {
           <div className="tc-home-divisions" aria-label="Divisiones de la liga">
             {renderDivisionCard("Babyfútbol", "/futbol%20infantil.jpg", "BABY FÚTBOL")}
             {renderDivisionCard("Femenino", "/futbol%20femenino.jpg", "FEMENINO")}
-            {renderDivisionCard("Futsal", "/WhatsApp%20Image%202026-10-30%20at%2020.59.32.jpeg", "FUTSAL")}
+            {renderDivisionCard("Futsal", "/futsal.jpg", "FUTSAL")}
             {renderDivisionCard("Séniors", "/futbol%20seniors.jpg", "SÉNIORS")}
           </div>
           {isReferente && (
