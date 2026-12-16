@@ -5590,9 +5590,9 @@ export function TournamenSportApp() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 150px), 1fr))", gap: ".65rem", margin: "1rem 0 1.4rem" }}>
               {[
                 { id: "torneos", title: "TORNEOS", subtitle: "Inscripciones y participaciones", count: pendingClubTournamentRequestsCount, icon: "🏆" },
-                { id: "jugadores", title: "JUGADORES", subtitle: "Llamados, altas y carnets", count: "GESTIÓN", icon: "⚽" },
-                { id: "arbitros", title: "ÁRBITROS", subtitle: "Solicitudes, carnets y estadísticas", count: activeReferees.length + pendingAccessRequests.filter((r) => r.requested_role === "arbitro").length, icon: "🟨" },
-                { id: "funciones", title: "FUNCIONES Y CLUBES", subtitle: "Clubes, referentes y directivos", count: managedClubs.length + activeInstitutionalUsers.length + pendingAccessRequests.filter((r) => ["referente", "directivo"].includes(r.requested_role)).length, icon: "🏢" },
+                { id: "jugadores", title: "JUGADORES", subtitle: "Llamados, altas y carnets", count: pendingPlayerApprovalsCount, icon: "⚽" },
+                { id: "arbitros", title: "ÁRBITROS", subtitle: "Solicitudes, carnets y estadísticas", count: pendingAccessRequests.filter((r) => r.requested_role === "arbitro").length, icon: "🟨" },
+                { id: "funciones", title: "FUNCIONES Y CLUBES", subtitle: "Clubes, referentes y directivos", count: pendingAccessRequests.filter((r) => ["referente", "directivo"].includes(r.requested_role)).length, icon: "🏢" },
               ].map((item) => {
                 const selected = managementInboxTab === item.id;
                 return <button key={item.id} type="button" onClick={() => setManagementInboxTab(item.id)} aria-pressed={selected}
@@ -5600,7 +5600,7 @@ export function TournamenSportApp() {
                   <span style={{ fontSize: "1.5rem" }}>{item.icon}</span>
                   <strong style={{ display: "block", width: "100%", minWidth: 0, marginTop: ".45rem", fontSize: "clamp(.68rem, 2.2vw, .95rem)", lineHeight: 1.15, letterSpacing: ".02em", overflowWrap: "anywhere", hyphens: "auto" }}>{item.title}</strong>
                   <span style={{ display: "block", width: "100%", minWidth: 0, color: "#ccc", fontSize: "clamp(.57rem, 1.7vw, .76rem)", lineHeight: 1.2, marginTop: ".25rem", overflowWrap: "anywhere", hyphens: "auto" }}>{item.subtitle}</span>
-                  <span style={{ display: "inline-block", maxWidth: "100%", boxSizing: "border-box", whiteSpace: "normal", overflowWrap: "anywhere", marginTop: ".6rem", color: "#fff", background: "#ff0000", borderRadius: "20px", padding: ".22rem .45rem", fontSize: "clamp(.55rem, 1.6vw, .68rem)", lineHeight: 1.15, fontWeight: 800 }}>{item.count}</span>
+                  <span aria-label={item.count + " solicitudes pendientes"} style={{ display: "inline-block", maxWidth: "100%", boxSizing: "border-box", whiteSpace: "normal", overflowWrap: "anywhere", marginTop: ".6rem", color: "#fff", background: item.count > 0 ? "#ff0000" : "#3b3b3b", border: item.count > 0 ? "1px solid #ff0000" : "1px solid #555", borderRadius: "20px", padding: ".22rem .5rem", fontSize: "clamp(.55rem, 1.6vw, .68rem)", lineHeight: 1.15, fontWeight: 800 }}>{item.count > 0 ? item.count + " pendiente" + (item.count === 1 ? "" : "s") : "Sin pendientes"}</span>
                 </button>;
               })}
             </div>
