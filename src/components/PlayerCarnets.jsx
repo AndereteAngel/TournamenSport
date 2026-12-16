@@ -20,6 +20,7 @@ const getOperationalStatus = (player) =>
 
 export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId = null, embedded = false }) {
   const [participations, setParticipations] = useState([]);
+  const [photoUrls, setPhotoUrls] = useState({});
   const [selectedKey, setSelectedKey] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -97,9 +98,24 @@ export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId =
   }, [players, search, categoryFilter, statusFilter]);
 
   const selectedPlayer = filteredPlayers.find((player) => player.carnet_number === selectedKey) || filteredPlayers[0] || null;
-  const photoUrl = selectedPlayer?.photo_path
-    ? supabase.storage.from("fefutin-player-photos").getPublicUrl(selectedPlayer.photo_path).data.publicUrl
-    : "";
+  useEffect(() => {
+    let active = true;
+    const paths = [...new Set(players.map((player) => player.photo_path).filter(Boolean))];
+    if (!paths.length) {
+      setPhotoUrls({});
+      return () => { active = false; };
+    }
+    Promise.all(paths.map(async (path) => {
+      const { data, error: signedError } = await supabase
+        .storage.from("fefutin-player-photos").createSignedUrl(path, 1800);
+      return [path, signedError ? "" : data.signedUrl];
+    })).then((entries) => {
+      if (active) setPhotoUrls(Object.fromEntries(entries));
+    });
+    return () => { active = false; };
+  }, [players]);
+
+  const photoUrl = selectedPlayer?.photo_path ? photoUrls[selectedPlayer.photo_path] || "" : "";
   const samplePhotoUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420"><rect width="320" height="420" fill="#242424"/><circle cx="160" cy="132" r="72" fill="#555"/><path d="M38 390c8-91 55-139 122-139s114 48 122 139" fill="#555"/><circle cx="160" cy="132" r="72" fill="none" stroke="#ff0000" stroke-width="8"/><text x="160" y="400" fill="#ddd" font-family="Arial,sans-serif" font-size="18" text-anchor="middle">FOTO DE MUESTRA</text></svg>');
   const logoUrl = selectedPlayer?.logo_path
     ? supabase.storage.from("fefutin-clubs").getPublicUrl(selectedPlayer.logo_path).data.publicUrl
@@ -218,7 +234,7 @@ export function PlayerCarnets({ currentUser, canManage = false, onBack, clubId =
                     return (
                       <tr key={player.id || player.carnet_number || index} style={{ borderTop: "1px solid #333" }}>
                         <td style={{ padding: ".55rem", color: "#ff0000", fontWeight: 900 }}>{index + 1}</td>
-                        <td style={{ padding: ".4rem" }}><img src={player.photo_path ? supabase.storage.from("fefutin-player-photos").getPublicUrl(player.photo_path).data.publicUrl : samplePhotoUrl} alt="" style={{ width: "42px", height: "48px", borderRadius: "5px", objectFit: "cover", display: "block" }} /></td>
+                        <td style={{ padding: ".4rem" }}><img src={player.photo_path ? photoUrls[player.photo_path] || samplePhotoUrl : samplePhotoUrl} alt="" style={{ width: "42px", height: "48px", borderRadius: "5px", objectFit: "cover", display: "block" }} /></td>
                         <td style={{ padding: ".55rem", minWidth: "125px" }}><strong>{[player.last_name, player.first_name].filter(Boolean).join(", ") || "Sin nombre"}</strong></td>
                         <td style={{ padding: ".55rem", whiteSpace: "nowrap" }}>{player.dni || "—"}</td>
                         <td style={{ padding: ".55rem" }}>{player.category_label || "—"}</td>
