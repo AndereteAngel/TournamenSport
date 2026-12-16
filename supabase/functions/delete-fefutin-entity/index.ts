@@ -14,7 +14,7 @@ function json(body: unknown, status = 200) {
   });
 }
 
-type EntityType = "player" | "club" | "tournament";
+type EntityType = "player" | "club" | "tournament" | "referee_carnet";
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -40,7 +40,7 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json(); } catch { return json({ error: "Solicitud inválida." }, 400); }
   const entityType = body.entity_type as EntityType;
   const entityId = body.entity_id;
-  if (!["player", "club", "tournament"].includes(entityType) || typeof entityId !== "string"
+  if (!["player", "club", "tournament", "referee_carnet"].includes(entityType) || typeof entityId !== "string"
       || !/^[0-9a-f-]{36}$/i.test(entityId)) {
     return json({ error: "Tipo o identificador de eliminación inválido." }, 400);
   }
@@ -49,6 +49,7 @@ Deno.serve(async (req: Request) => {
     player: { name: "delete_fefutin_player", args: { p_roster_player_id: entityId } },
     club: { name: "delete_fefutin_club", args: { p_club_id: entityId } },
     tournament: { name: "delete_fefutin_tournament", args: { p_tournament_id: entityId } },
+    referee_carnet: { name: "reset_fefutin_referee_carnet", args: { p_user_id: entityId } },
   };
   const rpc = rpcByType[entityType];
   const { data: deletionData, error: deletionError } = await userClient.rpc(rpc.name, rpc.args);
@@ -72,6 +73,8 @@ Deno.serve(async (req: Request) => {
     add("fefutin-player-photos", paths.player_photos);
     add("fefutin-player-dni", paths.player_dni);
     add("fefutin-jornada-photos", paths.jornada_photos);
+  } else if (entityType === "referee_carnet") {
+    add("fefutin-carnets", deletionData?.photo_path);
   } else {
     add("fefutin-jornada-photos", deletionData?.photo_storage_paths);
   }
