@@ -3053,7 +3053,7 @@ export function TournamenSportApp() {
     if (!canManageAccess || !club?.club_id || updatingClubStatusId) return;
     const nextStatus = !club.is_active;
     const prompt = nextStatus
-      ? `¿Reactivar el club ${club.club_name}? Se conservarán sus datos y su historial.`
+      ? `¿Aprobar y habilitar el club ${club.club_name}? A partir de ese momento aparecerá en Ficha de equipos para la gestión de jugadores y categorías.`
       : `¿Dar de baja el club ${club.club_name}? No se borrará ningún dato. Primero deben retirarse sus participaciones activas desde Torneos.`;
     if (!window.confirm(prompt)) return;
     setUpdatingClubStatusId(club.club_id);
@@ -5646,9 +5646,9 @@ export function TournamenSportApp() {
                         </div>
                       </div>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".7rem", flexWrap: "wrap", marginTop: ".7rem" }}>
-                        <span style={{ display: "inline-block", color: "#fff", background: club.is_active ? "#166534" : "#555", borderRadius: "20px", padding: ".22rem .65rem", fontSize: ".7rem", fontWeight: 800 }}>{club.is_active ? "ACTIVO" : "BAJA"}</span>
+                        <span style={{ display: "inline-block", color: "#fff", background: club.is_active ? "#166534" : "#555", borderRadius: "20px", padding: ".22rem .65rem", fontSize: ".7rem", fontWeight: 800 }}>{club.is_active ? "ACTIVO" : "PENDIENTE DE APROBACIÓN"}</span>
                         <button type="button" className="tc-form-back" onClick={() => handleToggleClubActive(club)} disabled={updatingClubStatusId === club.club_id || (club.is_active && club.has_active_participations)} style={{ borderColor: club.is_active ? "#ff0000" : "#16a34a", color: "#fff", background: club.is_active ? "#991b1b" : "#166534", opacity: updatingClubStatusId === club.club_id || (club.is_active && club.has_active_participations) ? .6 : 1 }}>
-                          {updatingClubStatusId === club.club_id ? "Procesando..." : club.is_active ? "Dar de baja" : "Reactivar club"}
+                          {updatingClubStatusId === club.club_id ? "Procesando..." : club.is_active ? "Dar de baja" : "Aprobar y habilitar"}
                         </button>
                       </div>
                       {club.is_active && club.has_active_participations && <small style={{ display: "block", color: "#fbbf24", marginTop: ".45rem" }}>Para darlo de baja, primero quitá sus participaciones activas desde Torneos.</small>}
