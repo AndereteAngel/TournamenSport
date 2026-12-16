@@ -211,6 +211,7 @@ export function ReferenteInscripcion({ currentUser, onBack, onSubmitted }) {
           Registrá una institución en FEFUTIN. Primero se aprueba el club y su estructura permanente; la participación en torneos se solicita después, por separado.
         </p>
 
+        {!createdClubId && (
         <form onSubmit={handleReview} style={{ display: "grid", gap: "1.25rem" }}>
           <section style={{ border: "1px solid #343434", borderRadius: "12px", padding: "1rem", display: "grid", gap: ".9rem" }}>
             <h3 style={{ color: "#fff", margin: 0 }}>1. Datos del club</h3>
@@ -288,6 +289,7 @@ export function ReferenteInscripcion({ currentUser, onBack, onSubmitted }) {
             REVISAR INSCRIPCIÓN INSTITUCIONAL
           </button>
         </form>
+        )}
 
         {createdClubId && currentUser?.role === "directivo" && (
           <section style={{ marginTop: "1.25rem", border: "1px solid #ff0000", borderRadius: "12px", padding: "1rem", background: "#171717", display: "grid", gap: ".8rem" }}>
