@@ -3662,9 +3662,9 @@ export function TournamenSportApp() {
 
   
 
-      const { data: deletionResult, error } = await supabase.rpc(
-        "delete_fefutin_tournament",
-        { p_tournament_id: tournament.id }
+      const { data: deletionResult, error } = await supabase.functions.invoke(
+        "delete-fefutin-entity",
+        { body: { entity_type: "tournament", entity_id: tournament.id } }
       );
 
       if (error) {
@@ -3675,22 +3675,9 @@ export function TournamenSportApp() {
         return;
       }
 
-      const photoPaths = Array.isArray(deletionResult?.photo_storage_paths)
-        ? deletionResult.photo_storage_paths.filter((path) => typeof path === "string" && path.trim())
-        : [];
-
-      let storageCleanupWarning = "";
-      if (photoPaths.length) {
-        const { error: storageError } = await supabase.storage
-          .from("fefutin-jornada-photos")
-          .remove(photoPaths);
-
-        if (storageError) {
-          console.error("El torneo se eliminó, pero quedaron archivos de fotos en Storage:", storageError, photoPaths);
-          storageCleanupWarning =
-            "\n\n⚠️ El torneo ya se eliminó de la base de datos, pero no se pudieron borrar todos los archivos de fotos. Revisá Storage en Supabase.";
-        }
-      }
+      const storageCleanupWarning = deletionResult?.cleanup_errors?.length
+        ? "\\n\\n⚠️ El torneo se eliminó, pero algunos archivos no pudieron borrarse. Administración debe revisar Storage."
+        : "";
 
       setTournaments((prev) => prev.filter((t) => t.id !== tournament.id));
 
