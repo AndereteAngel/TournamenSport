@@ -3439,36 +3439,10 @@ export function TournamenSportApp() {
   }, [isReferente, currentUser?.id, activeView]);
 
   useEffect(() => {
-    let cancelled = false;
-    const loadFefutinTournamentClubs = async () => {
-      const tournamentId = activeTournament?.id;
-      if (!tournamentId || activeTournament?.fefutinNewSchema) {
-        // Los torneos normalizados no usan las consultas heredadas de turnos/clubes.
-        setFefutinTournamentClubs([]);
-        setLoadingFefutinTournamentClubs(false);
-        return;
-      }
-
-      setLoadingFefutinTournamentClubs(true);
-      const { data, error } = await supabase.rpc("get_fefutin_tournament_clubs", {
-        p_tournament_id: tournamentId,
-      });
-
-      if (cancelled) return;
-      if (error) {
-        console.error("Error al cargar clubes FEFUTIN del torneo:", error);
-        setFefutinTournamentClubs([]);
-      } else {
-        setFefutinTournamentClubs(data || []);
-      }
-      setLoadingFefutinTournamentClubs(false);
-    };
-
-    loadFefutinTournamentClubs();
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTournament?.id, activeTournament?.status, activeTournament?.fefutinNewSchema]);
+    // Los clubes y sus participaciones se consultan desde el modelo normalizado por día/categoría.
+    setFefutinTournamentClubs([]);
+    setLoadingFefutinTournamentClubs(false);
+  }, [activeTournament?.id]);
 
   const fetchTournaments = async () => {
     setLoading(true);
