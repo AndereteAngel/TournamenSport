@@ -2783,6 +2783,8 @@ export function TournamenSportApp() {
   const canViewRefereeStats = isAdmin || isDirectivo || isArbitro;
   const canDeleteTournaments = isAdmin || isDirectivo;
   const canManageAccess = isAdmin || isDirectivo;
+  const pendingClubApprovalsCount = managedClubs.filter((club) => !club.is_active).length;
+  const pendingNotificationCount = pendingAccessRequests.length + pendingPlayerApprovalsCount + pendingClubTournamentRequestsCount + pendingClubApprovalsCount;
   const [catalogSeeded, setCatalogSeeded] = useState(false);
 
   useEffect(() => {
@@ -5326,8 +5328,13 @@ export function TournamenSportApp() {
           tournaments={tournaments}
           isAdmin={isAdmin}
           canManageAccess={canManageAccess}
-          pendingAccessCount={pendingAccessRequests.length}
-          onGoAccessRequests={() => { setAccessActionError(""); setActiveView("access-requests"); }}
+          pendingAccessCount={pendingNotificationCount}
+          onGoAccessRequests={() => {
+            setAccessActionError("");
+            setManagementInboxTab(pendingClubApprovalsCount > 0 ? "funciones" : null);
+            setActiveView("access-requests");
+            void Promise.all([refreshPendingRequests(), loadManagedClubs()]);
+          }}
           onGoStats={() => setActiveView("stats")}
           canAccessPayments={["admin", "directivo", "referente"].includes(currentUser?.role)}
           onGoPayments={() => setActiveView("fefutin-payments")}
@@ -5515,7 +5522,7 @@ export function TournamenSportApp() {
                 { id: "torneos", title: "TORNEOS", subtitle: "Inscripciones y participaciones", count: pendingClubTournamentRequestsCount, icon: "🏆" },
                 { id: "jugadores", title: "JUGADORES", subtitle: "Llamados, altas y carnets", count: pendingPlayerApprovalsCount, icon: "⚽" },
                 { id: "arbitros", title: "ÁRBITROS", subtitle: "Solicitudes, carnets y estadísticas", count: pendingAccessRequests.filter((r) => r.requested_role === "arbitro").length, icon: "🟨" },
-                { id: "funciones", title: "FUNCIONES Y CLUBES", subtitle: "Clubes, referentes y directivos", count: pendingAccessRequests.filter((r) => ["referente", "directivo"].includes(r.requested_role)).length, icon: "🏢" },
+                { id: "funciones", title: "FUNCIONES Y CLUBES", subtitle: "Clubes, referentes y directivos", count: pendingAccessRequests.filter((r) => ["referente", "directivo"].includes(r.requested_role)).length + pendingClubApprovalsCount, icon: "🏢" },
               ].map((item) => {
                 const selected = managementInboxTab === item.id;
                 return <button key={item.id} type="button" onClick={() => setManagementInboxTab(item.id)} aria-pressed={selected}
@@ -5531,7 +5538,7 @@ export function TournamenSportApp() {
             {accessActionError && <div role="alert" style={{ border: "1px solid #ff0000", color: "#fff", background: "#ff0000", borderRadius: "8px", padding: "0.8rem", marginBottom: "1rem" }}>{accessActionError}</div>}
             {(managementInboxTab === "arbitros" || managementInboxTab === "funciones") && (loadingAccessRequests ? (
               <p style={{ color: "#fff", textAlign: "center", padding: "2rem" }}>Cargando solicitudes...</p>
-            ) : pendingAccessRequests.filter((request) => managementInboxTab === "arbitros" ? request.requested_role === "arbitro" : ["referente", "directivo"].includes(request.requested_role)).length === 0 ? (
+            ) : pendingAccessRequests.filter((request) => managementInboxTab === "arbitros" ? request.requested_role === "arbitro" : ["referente", "directivo"].includes(request.requested_role)).length === 0 && !(managementInboxTab === "funciones" && pendingClubApprovalsCount > 0) ? (
               <div style={{ border: "1px solid #555", borderRadius: "12px", padding: "2rem 1rem", textAlign: "center", color: "#fff" }}>
                 <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>✓</div>
                 <strong>{managementInboxTab === "arbitros" ? "No hay solicitudes de árbitros pendientes" : "No hay solicitudes de referentes o directivos pendientes"}</strong>
@@ -5624,8 +5631,8 @@ export function TournamenSportApp() {
             {managementInboxTab === "funciones" && <div style={{ borderTop: "1px solid #3a3a3a", marginTop: "1.75rem", paddingTop: "1.4rem" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", flexWrap: "wrap", marginBottom: "0.9rem" }}>
                 <div>
-                  <h3 style={{ color: "#fff", margin: 0 }}>CLUBES ACTIVOS</h3>
-                  <p style={{ color: "#aaa", fontSize: "0.82rem", margin: "0.3rem 0 0" }}>Administrá las instituciones y sus datos. Las inscripciones se gestionan exclusivamente en Torneos.</p>
+                  <h3 style={{ color: "#fff", margin: 0 }}>CLUBES REGISTRADOS · PENDIENTES Y ACTIVOS</h3>
+                  <p style={{ color: "#aaa", fontSize: "0.82rem", margin: "0.3rem 0 0" }}>Los clubes pendientes se aprueban acá. Una vez habilitados, aparecen en Ficha de equipos para administrar categorías y jugadores.</p>
                 </div>
                 <button type="button" className="tc-form-back" onClick={loadManagedClubs} disabled={loadingManagedClubs}>↻ Actualizar clubes</button>
               </div>
