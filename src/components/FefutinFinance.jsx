@@ -44,7 +44,7 @@ export function FefutinFinance({ currentUser, onBack }) {
     try {
       const { data: payments, error: paymentsError } = await supabase
         .from("fefutin_payments")
-        .select("id,provider,amount,currency,status,payer_user_id,initiated_at,paid_at,metadata,provider_status_detail")
+        .select("id,amount,currency,status,payer_user_id,initiated_at,paid_at,metadata")
         .order("initiated_at", { ascending: false })
         .limit(1000);
       if (paymentsError) throw paymentsError;
@@ -267,7 +267,7 @@ export function FefutinFinance({ currentUser, onBack }) {
       {error && <div role="alert" style={{ ...panel, borderColor: "#ff0000", color: "#ffd5dc", marginBottom: "1rem" }}>{error}</div>}
 
       {(() => {
-        const transfers = rows.filter((row) => row.provider === "transfer" && row.status === "pending");
+        const transfers = rows.filter((row) => row.status === "pending");
         return (
           <section style={{ ...panel, marginBottom: "1rem", borderColor: transfers.length ? "#ff0000" : "#343c4b" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".7rem", flexWrap: "wrap" }}>
