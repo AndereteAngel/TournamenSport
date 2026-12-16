@@ -94,6 +94,17 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack, o
     setNotice("Categoría creada. Ya podés inscribir jugadores.");
   };
 
+  const cleanupPendingFiles = async (files) => {
+    const pending = (files || []).filter((item) => item?.bucket && item?.path);
+    if (!pending.length) return;
+    const { data, error: cleanupError } = await supabase.functions.invoke("delete-fefutin-entity", {
+      body: { entity_type: "pending_player_uploads", files: pending },
+    });
+    if (cleanupError || data?.cleanup_errors?.length || data?.error) {
+      console.warn("Algunos archivos temporales requieren revisión:", cleanupError || data?.cleanup_errors || data?.error);
+    }
+  };
+
   const uploadFile = async (kind, file) => {
     if (!file) return;
     const isPhoto = kind === "photo";
@@ -116,10 +127,7 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack, o
       const field = kind === "photo" ? "photo_path" : kind === "front" ? "dni_front_path" : "dni_back_path";
       const previousPath = form[field];
       if (previousPath && previousPath !== path) {
-        const { error: cleanupError } = await supabase.storage.from(bucket).remove([previousPath]);
-        if (cleanupError) {
-          console.warn("No se pudo limpiar el archivo reemplazado:", cleanupError);
-        }
+        await cleanupPendingFiles([{ bucket, path: previousPath }]);
       }
       setForm((previous) => ({ ...previous, [field]: path }));
       setNotice(kind === "photo" ? "Foto del jugador cargada." : kind === "front" ? "Frente del DNI cargado." : "Dorso del DNI cargado.");
@@ -133,13 +141,7 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack, o
       { bucket: "fefutin-player-dni", path: form.dni_front_path },
       { bucket: "fefutin-player-dni", path: form.dni_back_path },
     ].filter((item) => item.path);
-    const results = await Promise.all(pendingFiles.map(({ bucket, path }) =>
-      supabase.storage.from(bucket).remove([path])
-    ));
-    const failed = results.some((result) => result.error);
-    if (failed) {
-      console.warn("Algunos archivos de una inscripción cancelada quedaron pendientes de limpieza.");
-    }
+    await cleanupPendingFiles(pendingFiles);
     onBack?.();
   };
 
