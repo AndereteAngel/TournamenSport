@@ -3107,15 +3107,16 @@ export function TournamenSportApp() {
     if (!canManageAccess || !referee?.id || resettingRefereeId) return;
     if (!window.confirm(`¿Borrar la ficha, matrícula y fotografía de ${referee.username || referee.email}? La cuenta seguirá activa y podrá completar sus datos nuevamente.`)) return;
     setResettingRefereeId(referee.id);
-    const { data, error } = await supabase.rpc("reset_fefutin_referee_carnet", { p_user_id: referee.id });
-    if (error) setAccessActionError(error.message || "No se pudo borrar la ficha del árbitro.");
-    else {
-      if (data?.photo_path) {
-        const { error: storageError } = await supabase.storage.from("fefutin-carnets").remove([data.photo_path]);
-        if (storageError) console.warn("No se pudo borrar la fotografía del árbitro:", storageError);
-      }
+    const { data, error } = await supabase.functions.invoke("delete-fefutin-entity", {
+      body: { entity_type: "referee_carnet", entity_id: referee.id },
+    });
+    if (error || !data?.success) {
+      setAccessActionError(error?.message || data?.error || "No se pudo borrar la ficha del árbitro.");
+    } else {
       await loadActiveReferees();
-      showNotice("Ficha y carnet eliminados. El acceso del árbitro sigue habilitado.");
+      showNotice(data.cleanup_errors?.length
+        ? "La ficha y el carnet se eliminaron, pero no se pudo borrar la fotografía. Administración debe revisar Storage."
+        : "Ficha, carnet y fotografía eliminados. El acceso del árbitro sigue habilitado.");
     }
     setResettingRefereeId(null);
   };
@@ -3597,33 +3598,6 @@ export function TournamenSportApp() {
     setDeletingTournamentId(tournament.id);
 
     try {
-      if (tournament.fefutinNewSchema || tournament.fefutin_branch_id) {
-        const { error: deleteError } = await supabase
-          .from("tournaments")
-          .delete()
-          .eq("id", tournament.id);
-
-        if (deleteError) {
-          showNotice(deleteError.message || "No se pudo eliminar el torneo normalizado.");
-          return;
-        }
-
-        setTournaments((previous) =>
-          previous.filter((item) => String(item.id) !== String(tournament.id))
-        );
-        if (String(activeTournament?.id) === String(tournament.id)) {
-          setActiveTournament(null);
-          setActiveView("home");
-          setEditingTournament(false);
-        }
-        showNotice(
-          "Torneo eliminado. Se conservaron los planteles permanentes y las fichas de jugadores de todos los clubes."
-        );
-        return;
-      }
-
-  
-
       const { data: deletionResult, error } = await supabase.functions.invoke(
         "delete-fefutin-entity",
         { body: { entity_type: "tournament", entity_id: tournament.id } }
@@ -3638,7 +3612,7 @@ export function TournamenSportApp() {
       }
 
       const storageCleanupWarning = deletionResult?.cleanup_errors?.length
-        ? "\\n\\n⚠️ El torneo se eliminó, pero algunos archivos no pudieron borrarse. Administración debe revisar Storage."
+        ? "\n\n⚠️ El torneo se eliminó, pero algunos archivos no pudieron borrarse. Administración debe revisar Storage."
         : "";
 
       setTournaments((prev) => prev.filter((t) => t.id !== tournament.id));
