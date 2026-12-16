@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabaseClient";
 import { PlayerCarnets } from "./PlayerCarnets";
 import { FefutinPlayerRegistry } from "./FefutinPlayerRegistry";
+import { FefutinClubManagementTools } from "./FefutinClubManagementTools";
 
 const emptyPlayer = () => ({
   id: `nuevo-${Date.now()}-${Math.random().toString(36).slice(2)}`,
@@ -520,6 +521,9 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
 
         {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", borderRadius: "8px", padding: ".75rem" }}>{error}</p>}
         {notice && <p role="status" style={{ color: "#bbf7d0", background: "#052e16", border: "1px solid #166534", borderRadius: "8px", padding: ".75rem" }}>{notice}</p>}
+        {mode === "equipos" && currentUser?.role === "directivo" && activeClubId && !selectedSection && (
+          <FefutinClubManagementTools clubId={activeClubId} clubName={selectedClub?.club_name} />
+        )}
 
         {loading ? (
           <p style={{ color: "#ddd", textAlign: "center", padding: "2rem" }}>Cargando clubes y categorías...</p>
