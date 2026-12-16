@@ -3039,16 +3039,19 @@ export function TournamenSportApp() {
   };
 
   const loadManagedClubs = async () => {
-    if (!canManageAccess) return;
+    if (!canManageAccess) return [];
     setLoadingManagedClubs(true);
     const { data, error } = await supabase.rpc("get_fefutin_club_management_list");
     if (error) {
       console.error("Error al cargar el registro de clubes:", error);
       setAccessActionError(error.message || "No se pudo cargar el registro de clubes.");
-    } else {
-      setManagedClubs(data || []);
+      setLoadingManagedClubs(false);
+      return [];
     }
+    const clubs = data || [];
+    setManagedClubs(clubs);
     setLoadingManagedClubs(false);
+    return clubs;
   };
 
   const handleToggleClubActive = async (club) => {
@@ -5333,7 +5336,9 @@ export function TournamenSportApp() {
             setAccessActionError("");
             setManagementInboxTab(pendingClubApprovalsCount > 0 ? "funciones" : null);
             setActiveView("access-requests");
-            void Promise.all([refreshPendingRequests(), loadManagedClubs()]);
+            void Promise.all([refreshPendingRequests(), loadManagedClubs()]).then(([, clubs]) => {
+              if ((clubs || []).some((club) => !club.is_active)) setManagementInboxTab("funciones");
+            });
           }}
           onGoStats={() => setActiveView("stats")}
           canAccessPayments={["admin", "directivo", "referente"].includes(currentUser?.role)}
