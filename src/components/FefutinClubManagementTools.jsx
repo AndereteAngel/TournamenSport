@@ -1,6 +1,47 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabaseClient";
 
+const entityLabels = {
+  fefutin_clubs: "datos institucionales",
+  fefutin_club_rosters: "categoría del plantel",
+  fefutin_club_roster_players: "ficha de jugador",
+  fefutin_club_documents: "documentación del club",
+  fefutin_tournament_category_clubs: "participación en torneo",
+  fefutin_club_referentes: "vínculo de referente",
+};
+
+const actionLabels = { insert: "CREÓ", update: "MODIFICÓ", delete: "ELIMINÓ" };
+const fieldLabels = {
+  name: "nombre",
+  headquarters_address: "domicilio",
+  locality: "localidad",
+  logo_path: "escudo",
+  referente_phone: "teléfono de contacto",
+  category_label: "categoría",
+  first_name: "nombre del jugador",
+  last_name: "apellido del jugador",
+  dni: "DNI",
+  birth_date: "fecha de nacimiento",
+  photo_path: "foto",
+  approval_status: "estado de aprobación",
+  status: "estado",
+  jersey_number: "número de camiseta",
+  invite_token_hash: "enlace de invitación",
+};
+
+function changedFieldNames(item) {
+  const before = item.before_data || {};
+  const after = item.after_data || {};
+  const source = item.action === "delete" ? before : after;
+  const keys = item.action === "update"
+    ? Object.keys(after).filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
+    : Object.keys(source);
+  return keys
+    .filter((key) => !["id", "club_id", "roster_id", "updated_at", "created_at"].includes(key))
+    .map((key) => fieldLabels[key] || key.replaceAll("_", " "))
+    .slice(0, 5);
+}
+
 const buttonStyle = {
   border: "1px solid #ff0000",
   borderRadius: "8px",
@@ -147,9 +188,11 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
                     <time style={{ color: "#aaa", fontSize: ".68rem" }}>{new Date(item.created_at).toLocaleString("es-AR")}</time>
                   </div>
                   <div style={{ color: "#fca5a5", fontSize: ".72rem", fontWeight: 900, marginTop: ".2rem" }}>
-                    {String(item.action || "").toUpperCase()} · {item.entity_table}
+                    {actionLabels[item.action] || String(item.action || "").toUpperCase()} · {entityLabels[item.entity_table] || item.entity_table}
                   </div>
-                  <div style={{ color: "#aaa", fontSize: ".68rem", marginTop: ".15rem" }}>Registro: {item.entity_id || "—"}</div>
+                  <div style={{ color: "#cbd5e1", fontSize: ".7rem", marginTop: ".15rem" }}>
+                    {changedFieldNames(item).length ? `Cambios: ${changedFieldNames(item).join(", ")}` : "Movimiento registrado"}
+                  </div>
                 </article>
               ))}
             </div>
