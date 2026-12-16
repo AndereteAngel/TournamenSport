@@ -25,7 +25,7 @@ Deno.serve(async (req: Request) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY");
   if (!supabaseUrl || !anonKey || !serviceKey) return json({ error: "El servicio de eliminaciones no está configurado." }, 503);
 
-  const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "").trim();
+  const jwt = (req.headers.get("Authorization") || "").split(" ").slice(1).join(" ").trim();
   if (!jwt) return json({ error: "Sesión no válida." }, 401);
 
   const userClient = createClient(supabaseUrl, anonKey, {\n    global: { headers: { Authorization: `Bearer ${jwt}` } },\n    auth: { persistSession: false, autoRefreshToken: false },\n  });
