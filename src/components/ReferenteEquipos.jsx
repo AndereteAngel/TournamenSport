@@ -45,6 +45,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
   const [uploadingPlayerId, setUploadingPlayerId] = useState(null);
   const [editingPlayer, setEditingPlayer] = useState(null);
   const [selectedClubId, setSelectedClubId] = useState(null);
+  const [managedClubs, setManagedClubs] = useState([]);
   const [clubProfile, setClubProfile] = useState(null);
   const [clubTournamentSummaries, setClubTournamentSummaries] = useState([]);
   const [loadingClubTournamentSummaries, setLoadingClubTournamentSummaries] = useState(false);
@@ -145,6 +146,27 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
   useEffect(() => {
     loadParticipations();
   }, [loadParticipations]);
+
+  useEffect(() => {
+    if (mode !== "equipos" || currentUser?.role !== "directivo") {
+      setManagedClubs([]);
+      return undefined;
+    }
+    let cancelled = false;
+    const loadDirectivoClubs = async () => {
+      const { data, error: clubsError } = await supabase.rpc("get_fefutin_active_clubs");
+      if (cancelled) return;
+      if (clubsError) {
+        console.error("No se pudieron cargar los clubes habilitados para Ficha de equipos:", clubsError);
+        setError(clubsError.message || "No se pudieron cargar los clubes habilitados.");
+        setManagedClubs([]);
+      } else {
+        setManagedClubs(data || []);
+      }
+    };
+    loadDirectivoClubs();
+    return () => { cancelled = true; };
+  }, [mode, currentUser?.role, currentUser?.id]);
 
   const updatePlayer = (participationId, playerId, field, value) => {
     setRowsByParticipation((previous) => ({
@@ -331,7 +353,9 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
   const isManager = currentUser?.role === "admin" || currentUser?.role === "directivo";
   const isRegistrationScreen = mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && rosterView === "inscripcion";
   const isRosterMenuScreen = mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && rosterView === "menu";
-  const clubs = [...new Map(participations.map((item) => [item.club_id, item])).values()];
+  const clubs = currentUser?.role === "directivo"
+    ? managedClubs
+    : [...new Map(participations.map((item) => [item.club_id, item])).values()];
   const activeClubId = currentUser?.role === "referente"
     ? (selectedClubId || currentUser?.clubId || clubs[0]?.club_id || null)
     : selectedClubId;
@@ -494,7 +518,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
 
         {loading ? (
           <p style={{ color: "#ddd", textAlign: "center", padding: "2rem" }}>Cargando clubes y categorías...</p>
-        ) : mode !== "torneos" && participations.length === 0 && !(mode === "equipos" && selectedSection === "torneos") && !(mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && ["menu", "inscripcion", "registrados"].includes(rosterView)) ? (
+        ) : mode !== "torneos" && participations.length === 0 && !(mode === "equipos" && currentUser?.role === "directivo" && managedClubs.length > 0) && !(mode === "equipos" && selectedSection === "torneos") && !(mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && ["menu", "inscripcion", "registrados"].includes(rosterView)) ? (
           <div style={{ border: "1px dashed #555", borderRadius: "10px", padding: "1.5rem", textAlign: "center", color: "#ddd", marginTop: "1rem" }}>
             <strong>No hay categorías registradas todavía.</strong>
             <p style={{ color: "#aaa", marginBottom: 0 }}>Podés crear las categorías permanentes desde LISTAS DE BUENA FE. No necesitás estar inscripto en un torneo.</p>
