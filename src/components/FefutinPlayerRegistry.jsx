@@ -20,6 +20,7 @@ const emptyForm = { categoryId: "", first_name: "", last_name: "", birth_date: "
 
 export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack, onGoToPayments }) {
   const [categories, setCategories] = useState([]);
+  const [photoUrls, setPhotoUrls] = useState({});
   const [form, setForm] = useState(emptyForm);
   const [newCategory, setNewCategory] = useState("");
   const [loading, setLoading] = useState(true);
@@ -166,7 +167,26 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack, o
     await loadRegistry();
   };
 
-  const photoUrl = (path) => path ? supabase.storage.from("fefutin-player-photos").getPublicUrl(path).data.publicUrl : "";
+  useEffect(() => {
+    let active = true;
+    const paths = [...new Set(categories.flatMap((category) =>
+      category.players.map((player) => player.photo_path).filter(Boolean)
+    ))];
+    if (paths.length === 0) {
+      setPhotoUrls({});
+      return () => { active = false; };
+    }
+    Promise.all(paths.map(async (path) => {
+      const { data, error: signedUrlError } = await supabase
+        .storage.from("fefutin-player-photos").createSignedUrl(path, 1800);
+      return [path, signedUrlError ? "" : data.signedUrl];
+    })).then((entries) => {
+      if (active) setPhotoUrls(Object.fromEntries(entries));
+    });
+    return () => { active = false; };
+  }, [categories]);
+
+  const photoUrl = (path) => path ? photoUrls[path] || "" : "";
 
   const openDniDocuments = async (player) => {
     setDniPreviewOpen(true);
