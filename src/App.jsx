@@ -2663,8 +2663,6 @@ export function TournamenSportApp() {
   const [authMode, setAuthMode] = useState("login");
   const [registerInput, setRegisterInput] = useState({ username: "", requestedRole: "arbitro" });
   const [activeView, setActiveView] = useState(() => {
-    const paymentReturn = new URLSearchParams(window.location.search).has("fefutin_payment");
-    if (paymentReturn) return "fefutin-payments";
     try { return sessionStorage.getItem("fefutin_last_view") || "home"; } catch { return "home"; }
   });
   const [autoGenerateFefutinTransfer, setAutoGenerateFefutinTransfer] = useState(false);
@@ -2753,16 +2751,6 @@ export function TournamenSportApp() {
 
   const isReferente = currentUser?.role === "referente";
   const isPublicVisitor = !currentUser || currentUser?.role === "visitante";
-
-  // El parámetro de retorno de Mercado Pago se consume una sola vez.
-  // La vista ya se inicializó con él; quitarlo evita que recargas futuras
-  // vuelvan a abrir Pagos y compras al ingresar como administrador.
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (!url.searchParams.has("fefutin_payment")) return;
-    url.searchParams.delete("fefutin_payment");
-    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
-  }, []);
 
   // También cubre al visitante público sin sesión: una URL de retorno de pago
   // no debe dejarlo en una pantalla privada ni caer por defecto en Playoffs.
