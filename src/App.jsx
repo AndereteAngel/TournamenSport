@@ -5650,6 +5650,37 @@ export function TournamenSportApp() {
 
             {managementInboxTab === "torneos" && <FefutinClubTournamentRequests onChanged={async () => { await loadActiveClubs(); await refreshPendingRequests(); }} />}
 
+            {managementInboxTab === "torneos" && <div style={{ borderTop: "1px solid #3a3a3a", marginTop: "1.75rem", paddingTop: "1.4rem" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".75rem", flexWrap: "wrap", marginBottom: ".9rem" }}>
+                <div>
+                  <h3 style={{ color: "#fff", margin: 0 }}>PARTICIPACIONES ACTIVAS</h3>
+                  <p style={{ color: "#aaa", fontSize: ".82rem", margin: ".3rem 0 0" }}>Administrá las categorías y torneos en los que participa cada club.</p>
+                </div>
+                <button type="button" className="tc-form-back" onClick={loadActiveClubs} disabled={loadingActiveClubs}>↻ Actualizar participaciones</button>
+              </div>
+              {loadingActiveClubs ? (
+                <p style={{ color: "#ddd", textAlign: "center", padding: "1rem" }}>Cargando participaciones...</p>
+              ) : activeClubs.every((club) => !Array.isArray(club.tournaments) || club.tournaments.length === 0) ? (
+                <p style={{ color: "#aaa", padding: ".5rem 0" }}>No hay participaciones activas para mostrar.</p>
+              ) : (
+                <div style={{ display: "grid", gap: ".8rem" }}>
+                  {activeClubs.filter((club) => Array.isArray(club.tournaments) && club.tournaments.length > 0).map((club) => (
+                    <article key={club.club_id} style={{ border: "1px solid #444", borderRadius: "10px", background: "#111", padding: ".9rem" }}>
+                      <strong style={{ color: "#fff", display: "block", marginBottom: ".55rem" }}>{club.club_name}</strong>
+                      {club.tournaments.map((tournament) => (
+                        <div key={tournament.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".6rem", flexWrap: "wrap", marginTop: ".45rem", padding: ".55rem", background: "#1b1b1b", borderRadius: "8px" }}>
+                          <span style={{ color: "#fff", fontSize: ".84rem" }}>{tournament.title} · {tournament.category_label}</span>
+                          <button type="button" className="tc-form-back" onClick={() => handleRemoveClubTournament(club, tournament)} disabled={removingClubTournamentId === tournament.id} style={{ borderColor: "#ff0000", color: "#fff", background: "#ff0000", opacity: removingClubTournamentId === tournament.id ? .6 : 1 }}>
+                            {removingClubTournamentId === tournament.id ? "Quitando..." : "Quitar inscripción"}
+                          </button>
+                        </div>
+                      ))}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>}
+
             {managementInboxTab === "funciones" && <div style={{ borderTop: "1px solid #3a3a3a", marginTop: "1.75rem", paddingTop: "1.4rem" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", flexWrap: "wrap", marginBottom: "0.9rem" }}>
                 <div>
