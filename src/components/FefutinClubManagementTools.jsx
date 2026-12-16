@@ -1,0 +1,131 @@
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "../supabaseClient";
+
+const buttonStyle = {
+  border: "1px solid #ff0000",
+  borderRadius: "8px",
+  padding: ".65rem .85rem",
+  background: "#171c27",
+  color: "#fff",
+  fontWeight: 800,
+  cursor: "pointer",
+};
+
+export function FefutinClubManagementTools({ clubId, clubName }) {
+  const [inviteUrl, setInviteUrl] = useState("");
+  const [inviteError, setInviteError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [showActivity, setShowActivity] = useState(false);
+  const [activity, setActivity] = useState([]);
+  const [activityLoading, setActivityLoading] = useState(false);
+
+  const loadActivity = useCallback(async () => {
+    if (!clubId) return;
+    setActivityLoading(true);
+    const { data, error } = await supabase.rpc("fefutin_get_club_activity", {
+      p_club_id: clubId,
+      p_limit: 100,
+    });
+    if (error) {
+      setInviteError(error.message || "No se pudo consultar el historial.");
+      setActivity([]);
+    } else {
+      setActivity(data || []);
+    }
+    setActivityLoading(false);
+  }, [clubId]);
+
+  useEffect(() => {
+    if (showActivity) loadActivity();
+  }, [showActivity, loadActivity]);
+
+  const generateInvite = async () => {
+    if (!clubId) return;
+    setBusy(true);
+    setInviteError("");
+    const { data: token, error } = await supabase.rpc("fefutin_create_club_invite", {
+      p_club_id: clubId,
+    });
+    if (error) {
+      setInviteError(error.message || "No se pudo generar el enlace.");
+      setBusy(false);
+      return;
+    }
+    setInviteUrl(`${window.location.origin}/?club_invite=${encodeURIComponent(token)}`);
+    setBusy(false);
+  };
+
+  const revokeInvite = async () => {
+    if (!clubId) return;
+    setBusy(true);
+    setInviteError("");
+    const { error } = await supabase.rpc("fefutin_revoke_club_invite", {
+      p_club_id: clubId,
+    });
+    if (error) setInviteError(error.message || "No se pudo revocar el enlace.");
+    else setInviteUrl("");
+    setBusy(false);
+  };
+
+  return (
+    <section style={{ display: "grid", gap: ".8rem", margin: "1rem 0", padding: "1rem", border: "1px solid #ff0000", borderRadius: "12px", background: "#111" }}>
+      <div>
+        <strong style={{ color: "#fff" }}>REFERENTES Y ACTIVIDAD DEL CLUB</strong>
+        <p style={{ color: "#aaa", fontSize: ".8rem", margin: ".3rem 0 0" }}>{clubName || "Club seleccionado"} · Podés compartir un único enlace vigente con varios referentes.</p>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: ".55rem" }}>
+        <button type="button" onClick={generateInvite} disabled={busy} style={buttonStyle}>
+          {busy ? "PROCESANDO..." : "GENERAR / RENOVAR INVITACIÓN"}
+        </button>
+        <button type="button" onClick={() => setShowActivity((value) => !value)} style={buttonStyle}>
+          {showActivity ? "OCULTAR HISTORIAL" : "VER HISTORIAL DE ACTIVIDAD"}
+        </button>
+        {inviteUrl && <button type="button" onClick={revokeInvite} disabled={busy} style={{ ...buttonStyle, borderColor: "#777", color: "#fecaca" }}>REVOCAR ENLACE</button>}
+      </div>
+      {inviteUrl && (
+        <div style={{ display: "grid", gap: ".45rem" }}>
+          <input readOnly value={inviteUrl} onFocus={(event) => event.target.select()} style={{ width: "100%", boxSizing: "border-box", padding: ".7rem", borderRadius: "8px", border: "1px solid #555", background: "#fff", color: "#171c27", fontSize: ".8rem" }} />
+          <button type="button" onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(inviteUrl);
+              setInviteError("Enlace copiado. Podés enviarlo a los referentes.");
+            } catch {
+              setInviteError("Seleccioná el enlace y copialo manualmente.");
+            }
+          }} style={{ ...buttonStyle, background: "#ff0000" }}>COPIAR ENLACE</button>
+        </div>
+      )}
+      {inviteError && <p role="status" style={{ margin: 0, color: "#fecaca", fontSize: ".8rem" }}>{inviteError}</p>}
+      {showActivity && (
+        <div style={{ display: "grid", gap: ".5rem" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".5rem" }}>
+            <strong style={{ color: "#fff", fontSize: ".82rem" }}>HISTORIAL · ÚLTIMOS 100 MOVIMIENTOS</strong>
+            <button type="button" onClick={loadActivity} disabled={activityLoading} style={{ ...buttonStyle, padding: ".35rem .55rem" }}>↻</button>
+          </div>
+          {activityLoading ? (
+            <p style={{ color: "#aaa", margin: 0 }}>Cargando historial...</p>
+          ) : activity.length ? (
+            <div style={{ display: "grid", gap: ".45rem", maxHeight: "420px", overflowY: "auto" }}>
+              {activity.map((item) => (
+                <article key={item.id} style={{ padding: ".65rem", borderRadius: "8px", background: "#1b1b1b", border: "1px solid #333" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: ".5rem", flexWrap: "wrap" }}>
+                    <strong style={{ color: "#fff", fontSize: ".78rem" }}>{item.actor_name || "Usuario del sistema"}</strong>
+                    <time style={{ color: "#aaa", fontSize: ".68rem" }}>{new Date(item.created_at).toLocaleString("es-AR")}</time>
+                  </div>
+                  <div style={{ color: "#fca5a5", fontSize: ".72rem", fontWeight: 900, marginTop: ".2rem" }}>
+                    {String(item.action || "").toUpperCase()} · {item.entity_table}
+                  </div>
+                  <div style={{ color: "#aaa", fontSize: ".68rem", marginTop: ".15rem" }}>Registro: {item.entity_id || "—"}</div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p style={{ color: "#aaa", margin: 0, fontSize: ".8rem" }}>Todavía no hay movimientos registrados para este club.</p>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default FefutinClubManagementTools;
