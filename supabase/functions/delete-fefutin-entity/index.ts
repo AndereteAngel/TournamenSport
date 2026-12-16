@@ -68,6 +68,7 @@ Deno.serve(async (req: Request) => {
   } else if (entityType === "club") {
     const paths = deletionData?.storage_paths || {};
     add("fefutin-clubs", paths.club_logo);
+    add("fefutin-club-documents", paths.club_documents);
     add("fefutin-player-photos", paths.player_photos);
     add("fefutin-player-dni", paths.player_dni);
     add("fefutin-jornada-photos", paths.jornada_photos);
