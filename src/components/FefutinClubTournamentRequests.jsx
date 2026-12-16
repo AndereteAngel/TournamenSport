@@ -18,25 +18,40 @@ const buttonStyle = {
   cursor: "pointer",
 };
 
-export function ReferenteTorneoSolicitudes({ onBack, onSubmitted }) {
+export function ReferenteTorneoSolicitudes({ currentUser, onBack, onSubmitted }) {
   const [requests, setRequests] = useState([]);
   const [availableTurns, setAvailableTurns] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sendingId, setSendingId] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [clubs, setClubs] = useState([]);
+  const [selectedClubId, setSelectedClubId] = useState("");
+  const isDirectivo = currentUser?.role === "directivo";
 
   const loadData = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const [requestsResult, turnsResult] = await Promise.all([
-        supabase.rpc("get_fefutin_my_tournament_requests"),
-        supabase.rpc("get_fefutin_tournament_turns"),
-      ]);
+      const turnsResult = await supabase.rpc("get_fefutin_tournament_turns");
+      if (turnsResult.error) throw turnsResult.error;
+
+      let requestsResult;
+      if (isDirectivo) {
+        const clubsResult = await supabase.rpc("get_fefutin_active_clubs");
+        if (clubsResult.error) throw clubsResult.error;
+        const availableClubs = clubsResult.data || [];
+        setClubs(availableClubs);
+        const targetClubId = selectedClubId || availableClubs[0]?.club_id || "";
+        if (!selectedClubId && targetClubId) setSelectedClubId(targetClubId);
+        requestsResult = targetClubId
+          ? await supabase.rpc("get_fefutin_my_tournament_requests", { p_club_id: targetClubId })
+          : { data: [], error: null };
+      } else {
+        requestsResult = await supabase.rpc("get_fefutin_my_tournament_requests");
+      }
 
       if (requestsResult.error) throw requestsResult.error;
-      if (turnsResult.error) throw turnsResult.error;
 
       const allTurns = (turnsResult.data || []).map((turn) => ({
         tournamentId: turn.tournament_id,
@@ -58,7 +73,7 @@ export function ReferenteTorneoSolicitudes({ onBack, onSubmitted }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isDirectivo, selectedClubId]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -69,10 +84,13 @@ export function ReferenteTorneoSolicitudes({ onBack, onSubmitted }) {
     setError("");
     setNotice("");
     try {
-      const { error: requestError } = await supabase.rpc("submit_fefutin_club_tournament_request", {
+      if (isDirectivo && !selectedClubId) throw new Error("Elegí primero el club que querés inscribir.");
+      const requestArgs = {
         p_tournament_id: turn.tournamentId,
         p_turn_id: turn.id,
-      });
+        ...(isDirectivo ? { p_club_id: selectedClubId } : {}),
+      };
+      const { error: requestError } = await supabase.rpc("submit_fefutin_club_tournament_request", requestArgs);
       if (requestError) throw requestError;
 
       setNotice(`Solicitud enviada para ${turn.tournamentTitle} · ${turn.turno}. Incluye las categorías abiertas de ese día y quedó pendiente de aprobación.`);
@@ -90,7 +108,7 @@ export function ReferenteTorneoSolicitudes({ onBack, onSubmitted }) {
     <div className="tc-form-screen" style={{ width: "100%", maxWidth: "100%", padding: 0, minHeight: "70vh", boxSizing: "border-box" }}>
       <section className="cr-card" style={{ ...panelStyle, width: "100%", boxSizing: "border-box", padding: "clamp(1rem, 3vw, 2rem)" }}>
         <button type="button" className="tc-form-back" onClick={onBack}>← Volver al inicio</button>
-        <p style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em", fontSize: ".72rem", margin: "1.25rem 0 .35rem" }}>ÁREA DEL REFERENTE</p>
+        <p style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em", fontSize: ".72rem", margin: "1.25rem 0 .35rem" }}>{isDirectivo ? "GESTIÓN DE CLUBES" : "ÁREA DEL REFERENTE"}</p>
         <h2 className="cr-title" style={{ color: "#fff", margin: "0 0 .5rem" }}>TORNEOS</h2>
         <p style={{ color: "#d1d5db", lineHeight: 1.55, marginTop: 0 }}>
           Consultá los torneos en los que tu club ya participa y todas las competencias creadas. Si la inscripción está abierta, podés solicitar participar en las categorías de ese día.
@@ -98,12 +116,21 @@ export function ReferenteTorneoSolicitudes({ onBack, onSubmitted }) {
         {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", borderRadius: "8px", padding: ".75rem", whiteSpace: "pre-wrap" }}>{error}</p>}
         {notice && <p role="status" style={{ color: "#bbf7d0", background: "#052e16", border: "1px solid #166534", borderRadius: "8px", padding: ".75rem" }}>{notice}</p>}
 
+        {isDirectivo && (
+          <label style={{ display: "grid", gap: ".4rem", marginTop: "1rem", color: "#fff", fontWeight: 800, fontSize: ".85rem" }}>
+            CLUB A INSCRIBIR
+            <select value={selectedClubId} onChange={(event) => setSelectedClubId(event.target.value)} style={{ ...panelStyle, background: "#fff", color: "#171c27", padding: ".75rem", borderRadius: "8px" }}>
+              <option value="">Elegí un club habilitado</option>
+              {clubs.map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
+            </select>
+          </label>
+        )}
         <section style={{ ...panelStyle, borderColor: "#444", marginTop: "1rem" }}>
           <h3 style={{ color: "#fff", margin: 0 }}>MIS TORNEOS Y OTROS TORNEOS</h3>
           <p style={{ color: "#aaa", fontSize: ".82rem", margin: ".3rem 0 0" }}>
             Los torneos se mantienen visibles aunque la inscripción esté cerrada. Cada tarjeta indica la situación de tu club.
           </p>
-          {loading ? <p style={{ color: "#ccc" }}>Cargando torneos e inscripciones...</p> : (
+          {isDirectivo && !selectedClubId && !loading ? <p style={{ color: "#facc15" }}>No hay clubes habilitados para inscribir. Primero debe aprobarse el alta institucional.</p> : loading ? <p style={{ color: "#ccc" }}>Cargando torneos e inscripciones...</p> : (
             <div style={{ display: "grid", gap: ".85rem", width: "100%", marginTop: "1rem" }}>
               {availableTurns.map((turn) => {
                 const request = requests.find((item) =>
