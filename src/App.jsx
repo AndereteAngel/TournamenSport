@@ -2648,6 +2648,9 @@ export function TournamenSportApp() {
   const [processingAccessId, setProcessingAccessId] = useState(null);
   const [activeClubs, setActiveClubs] = useState([]);
   const [loadingActiveClubs, setLoadingActiveClubs] = useState(false);
+  const [managedClubs, setManagedClubs] = useState([]);
+  const [loadingManagedClubs, setLoadingManagedClubs] = useState(false);
+  const [updatingClubStatusId, setUpdatingClubStatusId] = useState(null);
   const [activeInstitutionalUsers, setActiveInstitutionalUsers] = useState([]);
   const [loadingInstitutionalUsers, setLoadingInstitutionalUsers] = useState(false);
   const [deactivatingInstitutionalUserId, setDeactivatingInstitutionalUserId] = useState(null);
@@ -2999,10 +3002,12 @@ export function TournamenSportApp() {
     if (canManageAccess) {
       loadActiveReferees();
       loadActiveClubs();
+      loadManagedClubs();
       loadActiveInstitutionalUsers();
     } else {
       setActiveReferees([]);
       setActiveClubs([]);
+      setManagedClubs([]);
       setActiveInstitutionalUsers([]);
     }
   }, [canManageAccess, currentUser?.id]);
@@ -3041,6 +3046,42 @@ export function TournamenSportApp() {
       setAccessActionError(error.message || "No se pudieron cargar los clubes habilitados.");
     } else setActiveClubs(data || []);
     setLoadingActiveClubs(false);
+  };
+
+  const loadManagedClubs = async () => {
+    if (!canManageAccess) return;
+    setLoadingManagedClubs(true);
+    const { data, error } = await supabase.rpc("get_fefutin_club_management_list");
+    if (error) {
+      console.error("Error al cargar el registro de clubes:", error);
+      setAccessActionError(error.message || "No se pudo cargar el registro de clubes.");
+    } else {
+      setManagedClubs(data || []);
+    }
+    setLoadingManagedClubs(false);
+  };
+
+  const handleToggleClubActive = async (club) => {
+    if (!canManageAccess || !club?.club_id || updatingClubStatusId) return;
+    const nextStatus = !club.is_active;
+    const prompt = nextStatus
+      ? `¿Reactivar el club ${club.club_name}? Se conservarán sus datos y su historial.`
+      : `¿Dar de baja el club ${club.club_name}? No se borrará ningún dato. Primero deben retirarse sus participaciones activas desde Torneos.`;
+    if (!window.confirm(prompt)) return;
+    setUpdatingClubStatusId(club.club_id);
+    const { error } = await supabase.rpc("set_fefutin_club_active", {
+      p_club_id: club.club_id,
+      p_is_active: nextStatus,
+    });
+    if (error) {
+      setAccessActionError(error.message || "No se pudo actualizar el estado del club.");
+    } else {
+      await Promise.all([loadManagedClubs(), loadActiveClubs()]);
+      showNotice(nextStatus
+        ? `${club.club_name} volvió a estar activo.`
+        : `${club.club_name} fue dado de baja. Su historial quedó conservado.`);
+    }
+    setUpdatingClubStatusId(null);
   };
 
   const loadActiveInstitutionalUsers = async () => {
@@ -5575,7 +5616,7 @@ export function TournamenSportApp() {
                 { id: "torneos", title: "TORNEOS", subtitle: "Inscripciones y participaciones", count: pendingClubTournamentRequestsCount, icon: "🏆" },
                 { id: "jugadores", title: "JUGADORES", subtitle: "Llamados, altas y carnets", count: "GESTIÓN", icon: "⚽" },
                 { id: "arbitros", title: "ÁRBITROS", subtitle: "Solicitudes, carnets y estadísticas", count: activeReferees.length + pendingAccessRequests.filter((r) => r.requested_role === "arbitro").length, icon: "🟨" },
-                { id: "funciones", title: "FUNCIONES Y CLUBES", subtitle: "Clubes, referentes y directivos", count: activeClubs.length + activeInstitutionalUsers.length + pendingAccessRequests.filter((r) => ["referente", "directivo"].includes(r.requested_role)).length, icon: "🏢" },
+                { id: "funciones", title: "FUNCIONES Y CLUBES", subtitle: "Clubes, referentes y directivos", count: managedClubs.length + activeInstitutionalUsers.length + pendingAccessRequests.filter((r) => ["referente", "directivo"].includes(r.requested_role)).length, icon: "🏢" },
               ].map((item) => {
                 const selected = managementInboxTab === item.id;
                 return <button key={item.id} type="button" onClick={() => setManagementInboxTab(item.id)} aria-pressed={selected}
@@ -5687,15 +5728,15 @@ export function TournamenSportApp() {
                   <h3 style={{ color: "#fff", margin: 0 }}>CLUBES ACTIVOS</h3>
                   <p style={{ color: "#aaa", fontSize: "0.82rem", margin: "0.3rem 0 0" }}>Administrá las instituciones y sus datos. Las inscripciones se gestionan exclusivamente en Torneos.</p>
                 </div>
-                <button type="button" className="tc-form-back" onClick={loadActiveClubs} disabled={loadingActiveClubs}>↻ Actualizar clubes</button>
+                <button type="button" className="tc-form-back" onClick={loadManagedClubs} disabled={loadingManagedClubs}>↻ Actualizar clubes</button>
               </div>
-              {loadingActiveClubs ? (
-                <p style={{ color: "#ddd", textAlign: "center", padding: "1rem" }}>Cargando clubes habilitados...</p>
-              ) : activeClubs.length === 0 ? (
-                <p style={{ color: "#aaa", padding: "0.5rem 0" }}>Todavía no hay clubes habilitados.</p>
+              {loadingManagedClubs ? (
+                <p style={{ color: "#ddd", textAlign: "center", padding: "1rem" }}>Cargando registro de clubes...</p>
+              ) : managedClubs.length === 0 ? (
+                <p style={{ color: "#aaa", padding: "0.5rem 0" }}>Todavía no hay clubes registrados.</p>
               ) : (
                 <div style={{ display: "grid", gap: "0.8rem" }}>
-                  {activeClubs.map((club) => (
+                  {managedClubs.map((club) => (
                     <article key={club.club_id} style={{ border: "1px solid #ff0000", borderRadius: "10px", background: "#111", padding: "0.9rem" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "0.8rem", flexWrap: "wrap" }}>
                         {club.logo_path && <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(club.logo_path).data.publicUrl} alt={`Escudo de ${club.club_name}`} style={{ width: "58px", height: "58px", objectFit: "contain", borderRadius: "8px", background: "#fff" }} />}
@@ -5705,11 +5746,13 @@ export function TournamenSportApp() {
                           <span style={{ color: "#aaa", fontSize: "0.78rem" }}>Referente: {club.referente_name || "Sin nombre"} · {club.referente_email || "Sin email"}</span>
                         </div>
                       </div>
-                      <div style={{ display: "flex", justifyContent: "flex-end", marginTop: ".65rem" }}>
-                        <button type="button" className="tc-form-back" onClick={() => handleDeleteClub(club)} disabled={deletingClubId === club.club_id} style={{ borderColor: "#dc2626", color: "#fff", background: "#991b1b", opacity: deletingClubId === club.club_id ? .6 : 1 }}>
-                          {deletingClubId === club.club_id ? "Eliminando..." : "Eliminar club y sus datos"}
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".7rem", flexWrap: "wrap", marginTop: ".7rem" }}>
+                        <span style={{ display: "inline-block", color: "#fff", background: club.is_active ? "#166534" : "#555", borderRadius: "20px", padding: ".22rem .65rem", fontSize: ".7rem", fontWeight: 800 }}>{club.is_active ? "ACTIVO" : "BAJA"}</span>
+                        <button type="button" className="tc-form-back" onClick={() => handleToggleClubActive(club)} disabled={updatingClubStatusId === club.club_id || (!club.is_active && false) || (club.is_active && club.has_active_participations)} style={{ borderColor: club.is_active ? "#ff0000" : "#16a34a", color: "#fff", background: club.is_active ? "#991b1b" : "#166534", opacity: updatingClubStatusId === club.club_id || (club.is_active && club.has_active_participations) ? .6 : 1 }}>
+                          {updatingClubStatusId === club.club_id ? "Procesando..." : club.is_active ? "Dar de baja" : "Reactivar club"}
                         </button>
                       </div>
+                      {club.is_active && club.has_active_participations && <small style={{ display: "block", color: "#fbbf24", marginTop: ".45rem" }}>Para darlo de baja, primero quitá sus participaciones activas desde Torneos.</small>}
                     </article>
                   ))}
                 </div>
