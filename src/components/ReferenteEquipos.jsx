@@ -329,8 +329,8 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
   };
 
   const isManager = currentUser?.role === "admin" || currentUser?.role === "directivo";
-  const isRegistrationScreen = mode === "equipos" && selectedSection === "listas" && currentUser?.role === "referente" && rosterView === "inscripcion";
-  const isRosterMenuScreen = mode === "equipos" && selectedSection === "listas" && currentUser?.role === "referente" && rosterView === "menu";
+  const isRegistrationScreen = mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && rosterView === "inscripcion";
+  const isRosterMenuScreen = mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && rosterView === "menu";
   const clubs = [...new Map(participations.map((item) => [item.club_id, item])).values()];
   const activeClubId = currentUser?.role === "referente"
     ? (selectedClubId || currentUser?.clubId || clubs[0]?.club_id || null)
@@ -427,7 +427,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
   const filterLabelStyle = { display: "grid", gap: ".35rem", color: "#eee", fontSize: ".76rem", fontWeight: 800 };
 
   // La inscripción y el padrón del referente se renderizan en una pantalla nueva e independiente.
-  if (mode === "equipos" && selectedSection === "listas" && currentUser?.role === "referente") {
+  if (mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role)) {
     return (
       <FefutinPlayerRegistry
         currentUser={currentUser}
@@ -494,7 +494,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
 
         {loading ? (
           <p style={{ color: "#ddd", textAlign: "center", padding: "2rem" }}>Cargando clubes y categorías...</p>
-        ) : mode !== "torneos" && participations.length === 0 && !(mode === "equipos" && selectedSection === "torneos") && !(mode === "equipos" && selectedSection === "listas" && currentUser?.role === "referente" && ["menu", "inscripcion", "registrados"].includes(rosterView)) ? (
+        ) : mode !== "torneos" && participations.length === 0 && !(mode === "equipos" && selectedSection === "torneos") && !(mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && ["menu", "inscripcion", "registrados"].includes(rosterView)) ? (
           <div style={{ border: "1px dashed #555", borderRadius: "10px", padding: "1.5rem", textAlign: "center", color: "#ddd", marginTop: "1rem" }}>
             <strong>No hay categorías registradas todavía.</strong>
             <p style={{ color: "#aaa", marginBottom: 0 }}>Podés crear las categorías permanentes desde LISTAS DE BUENA FE. No necesitás estar inscripto en un torneo.</p>
@@ -709,7 +709,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                   </div>
                 )}
 
-                {mode === "equipos" && selectedSection === "listas" && currentUser?.role === "referente" && rosterView === "inscripcion" && (
+                {mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && rosterView === "inscripcion" && (
                   <section style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".6rem", alignItems: "end", padding: ".9rem", marginTop: "1rem", border: "1px solid #ff0000", borderRadius: "10px", background: "#171717" }}>
                     <label style={{ display: "grid", gap: ".35rem", color: "#fff", fontSize: ".78rem", fontWeight: 800 }}>
                       AGREGAR CATEGORÍA PERMANENTE
@@ -719,7 +719,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                   </section>
                 )}
 
-                {mode === "equipos" && selectedSection === "listas" && currentUser?.role === "referente" && rosterView === "menu" && (
+                {mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && rosterView === "menu" && (
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: ".75rem", marginTop: "1rem" }}>
                     <button type="button" onClick={() => { setRosterView("registrados"); setEditingPlayer(null); }} style={{ ...buttonStyle, minHeight: "76px", background: rosterView === "registrados" ? "#ff0000" : "#171c27" }}>👥 JUGADORES REGISTRADOS</button>
                     <button type="button" onClick={() => { setRosterView("inscripcion"); setEditingPlayer(null); }} style={{ ...buttonStyle, minHeight: "76px", background: rosterView === "inscripcion" ? "#ff0000" : "#171c27" }}>📝 INSCRIPCIÓN</button>
@@ -790,11 +790,11 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
                     WebkitOverflowScrolling: "touch", scrollbarWidth: "thin", perspective: "900px"
                   } : { display: "grid", width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", alignSelf: "stretch", gap: "1rem", marginTop: "1rem" }}
                 >
-              {mode === "equipos" && selectedSection === "listas" && currentUser?.role === "referente" && rosterView === "registrados" ? (
+              {mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && rosterView === "registrados" ? (
                 <div style={{ width: "100%", marginTop: "1rem" }}>
                   <PlayerCarnets currentUser={currentUser} clubId={activeClubId} embedded />
                 </div>
-              ) : mode === "equipos" && selectedSection === "listas" && currentUser?.role === "referente" && rosterView === "inscripcion" ? (
+              ) : mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && rosterView === "inscripcion" ? (
                 <div style={{ display: "grid", gap: "1rem", width: "100%", marginTop: "1rem" }}>
                   <label style={{ display: "grid", gap: ".35rem", color: "#fff", fontSize: ".8rem", fontWeight: 800 }}>
                     CATEGORÍA A INSCRIBIR
