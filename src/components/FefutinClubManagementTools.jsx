@@ -155,7 +155,7 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
         <button type="button" onClick={() => setShowActivity((value) => !value)} style={buttonStyle}>
           {showActivity ? "OCULTAR HISTORIAL" : "VER HISTORIAL DE ACTIVIDAD"}
         </button>
-        {inviteUrl && <button type="button" onClick={revokeInvite} disabled={busy} style={{ ...buttonStyle, borderColor: "#777", color: "#fecaca" }}>REVOCAR ENLACE</button>}
+        <button type="button" onClick={revokeInvite} disabled={busy} style={{ ...buttonStyle, borderColor: "#777", color: "#fecaca" }}>REVOCAR ENLACE VIGENTE</button>
       </div>
       {inviteUrl && (
         <div style={{ display: "grid", gap: ".45rem" }}>
