@@ -2761,12 +2761,23 @@ export function TournamenSportApp() {
   // También cubre al visitante público sin sesión: una URL de retorno de pago
   // no debe dejarlo en una pantalla privada ni caer por defecto en Playoffs.
   useEffect(() => {
+    // El visitante puede recorrer únicamente las pantallas públicas de torneos.
+    // No se lo debe devolver al inicio al abrir una división sin tener aún
+    // un torneo seleccionado; las vistas privadas siguen protegidas abajo.
+    const publicTournamentViews = [
+      "division-tournaments",
+      "fefutin-turns",
+      "fefutin-turn-competition",
+      "groups",
+      "playoffs",
+    ];
     if (
       !authReady ||
       !isPublicVisitor ||
       activeTournament ||
       activeView === "home" ||
-      activeView === "admin-login"
+      activeView === "admin-login" ||
+      publicTournamentViews.includes(activeView)
     ) return;
     setActiveView("home");
   }, [authReady, isPublicVisitor, activeTournament, activeView]);
@@ -7227,13 +7238,12 @@ export function TournamenSportApp() {
         </p>
         <div className="fefutin-footer-details">
           <span>Baby fútbol · Femenino · Futsal · Séniors</span>
-          <span>La Plata · Buenos Aires <em>— dato ilustrativo</em></span>
-          <span>Contacto institucional: próximamente</span>
+          <span>San Telmo · Ciudad Autónoma de Buenos Aires · Argentina</span>
         </div>
         <div className="fefutin-footer-bottom">
           <span>© 2026 FEFUTIN</span>
           <span>DEPORTE · RESPETO · FORMACIÓN</span>
-          <span>Datos institucionales provisionales</span>
+          <span>San Telmo · Buenos Aires, Argentina</span>
         </div>
       </footer>
     </div>
