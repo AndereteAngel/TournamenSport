@@ -616,6 +616,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "1rem", marginTop: "1.25rem" }}>
                 {[
                   { id: "torneos", title: "TORNEOS", description: "Torneos y categorías participantes", symbol: "🏆" },
+                  { id: "listas", title: "LISTA DE BUENA FE", description: "Ingresar y gestionar jugadores de este club", symbol: "📋" },
                   { id: "datos", title: "DATOS DEL CLUB", description: "Información institucional y escudo", symbol: "🏟️" },
                   { id: "carnets", title: "CARNETS", description: "Credenciales digitales de los jugadores", symbol: "🪪" },
                 ].map((section) => (
