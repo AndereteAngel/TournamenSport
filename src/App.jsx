@@ -15,6 +15,7 @@ import { PlayoffBracket } from "./components/PlayoffBracket";
 import { ChampionCelebration } from "./components/ChampionCelebration";
 import { ReferenteInscripcion } from "./components/ReferenteInscripcion";
 import { ReferenteEquipos } from "./components/ReferenteEquipos";
+import { FefutinClubInviteGate } from "./components/FefutinClubInviteGate";
 import { FefutinClubTournamentRequests, ReferenteTorneoSolicitudes } from "./components/FefutinClubTournamentRequests";
 import { FefutinPlayerApprovals } from "./components/FefutinPlayerApprovals";
 import { FefutinPayments, FefutinPaymentsHomeCard } from "./components/FefutinPayments";
@@ -5323,6 +5324,7 @@ export function TournamenSportApp() {
           onClose={() => setShowChampionCard(false)}
         />
       )}
+      <FefutinClubInviteGate currentUser={currentUser} />
       <Navbar
           onGoHome={handleGoHome}
           currentTitle={activeTournament?.title}
