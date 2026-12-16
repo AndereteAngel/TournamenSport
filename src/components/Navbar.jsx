@@ -290,7 +290,7 @@ export function Navbar({
 
         {canManageAccess && (
           <button type="button" onClick={onGoAccessRequests} style={{ ...medalButtonStyle, position: "relative" }}>
-            <TCIcon name="user" size={16} /> <span>Solicitudes</span>
+            <TCIcon name="user" size={16} /> <span>Notificaciones</span>
             {pendingAccessCount > 0 && <span aria-label={`${pendingAccessCount} solicitudes pendientes`} style={{ position: "absolute", top: "-6px", right: "-6px", minWidth: "17px", height: "17px", padding: "0 4px", borderRadius: "20px", background: "#ff0000", color: "#fff", border: "2px solid #080808", fontSize: "10px", fontWeight: 900, display: "grid", placeItems: "center" }}>{pendingAccessCount > 9 ? "9+" : pendingAccessCount}</span>}
           </button>
         )}
