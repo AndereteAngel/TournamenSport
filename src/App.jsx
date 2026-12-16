@@ -5292,7 +5292,6 @@ export function TournamenSportApp() {
       <button
         type="button"
         className={`tc-home-division-card ${division === "Futsal" || division === "Séniors" ? "tc-home-division-card--detail" : ""}`}
-        style={division === "Futsal" || division === "Séniors" ? { "--division-card-image": `url("${image}")` } : undefined}
         onClick={() => {
           setTournamentDivisionFilter(division);
           setTournamentCategoryFilter("Todas");
