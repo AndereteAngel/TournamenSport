@@ -23,8 +23,8 @@ export function FefutinClubInviteGate({ currentUser }) {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const pathMatch = window.location.pathname.match(/^\/i\/([^/]+)\/?$/i);
-    setToken(pathMatch?.[1] || params.get("club_invite") || "");
+    const pathMatch = window.location.pathname.match(/^\/i\/([^/]+)(?:\/([^/]+))?\/?$/i);
+    setToken(pathMatch?.[2] || pathMatch?.[1] || params.get("club_invite") || "");
   }, []);
 
   useEffect(() => {
