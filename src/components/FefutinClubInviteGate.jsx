@@ -13,8 +13,6 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
     const segments = window.location.pathname.split("/").filter(Boolean);
     return (segments[0]?.toLowerCase() === "i" ? (segments.length > 2 ? segments[2] : segments[1]) : "") || params.get("club_invite") || "";
   });
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
   const [pin, setPin] = useState("");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
@@ -45,38 +43,19 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
   const submit = async (event) => {
     event.preventDefault();
     if (!currentUser?.id) { setError("Iniciá sesión en FEFUTIN para continuar."); return; }
-    if (!/^\d{4,6}$/.test(pin)) { setError("El PIN debe tener entre 4 y 6 números."); return; }
-    if (!club?.is_registered && (!firstName.trim() || !lastName.trim())) {
-      setError("Completá tu nombre y apellido."); return;
-    }
+    if (!/^\\d{4,6}$/.test(pin)) { setError("El PIN debe tener entre 4 y 6 números."); return; }
     setLoading(true);
     setError("");
-    let result;
-    if (club.is_registered) {
-      const response = await supabase.rpc("fefutin_login_invited_club_referente", { p_token: token, p_pin: pin });
-      result = response.data;
-      if (response.error) {
-        setError(response.error.message || "No se pudo validar el PIN.");
-        setLoading(false);
-        return;
-      }
-    } else {
-      const response = await supabase.rpc("fefutin_register_invited_club_referente", {
-        p_token: token, p_full_name: (firstName.trim() + " " + lastName.trim()).trim(), p_pin: pin,
-      });
-      if (response.error) {
-        setError(response.error.message || "No se pudo registrar el referente.");
-        setLoading(false);
-        return;
-      }
-      const login = await supabase.rpc("fefutin_login_invited_club_referente", { p_token: token, p_pin: pin });
-      result = login.data;
-      if (login.error) {
-        setError(login.error.message || "El registro se guardó, pero no se pudo iniciar la sesión. Volvé a ingresar con tu PIN.");
-        setLoading(false);
-        return;
-      }
+    const response = await supabase.rpc("fefutin_enter_invited_club_referente", {
+      p_token: token,
+      p_pin: pin,
+    });
+    if (response.error) {
+      setError(response.error.message || "No se pudo validar el PIN.");
+      setLoading(false);
+      return;
     }
+    const result = response.data;
     if (!result?.session_token || !result?.club_id) {
       setError("No se recibió una sesión válida del referente.");
       setLoading(false);
@@ -121,22 +100,17 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
           !club ? <p role="alert" style={{ color: "#fecaca" }}>{error || "Invitación no disponible."}</p> :
           !currentUser?.id ? <p style={{ textAlign: "center", color: "#cbd5e1" }}>Iniciá sesión en FEFUTIN para validar tu identidad y continuar.</p> :
           <form onSubmit={submit} style={{ display: "grid", gap: ".8rem" }}>
-            {!club.is_registered && <>
-              <label style={{ display: "grid", gap: ".4rem", color: "#e5e7eb", fontSize: ".82rem", fontWeight: 800 }}>NOMBRE
-                <input value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" maxLength={80} style={fieldStyle} required />
-              </label>
-              <label style={{ display: "grid", gap: ".4rem", color: "#e5e7eb", fontSize: ".82rem", fontWeight: 800 }}>APELLIDO
-                <input value={lastName} onChange={(e) => setLastName(e.target.value)} autoComplete="family-name" maxLength={80} style={fieldStyle} required />
-              </label>
-              <p style={{ margin: 0, color: "#cbd5e1", fontSize: ".78rem" }}>Es tu primer ingreso: registrá tu nombre y apellido y creá un PIN personal.</p>
-            </>}
-            {club.is_registered && <p style={{ margin: 0, color: "#cbd5e1", fontSize: ".82rem", textAlign: "center" }}>Tu referente ya está registrado. Ingresá tu PIN personal.</p>}
+            <p style={{ margin: 0, color: "#cbd5e1", fontSize: ".82rem", textAlign: "center" }}>
+              {club.is_registered
+                ? "Este referente ya está registrado. Ingresá tu PIN personal."
+                : "Es tu primer ingreso. Creá un PIN personal de 4 a 6 números para activar el acceso."}
+            </p>
             <label style={{ display: "grid", gap: ".4rem", color: "#e5e7eb", fontSize: ".82rem", fontWeight: 800 }}>PIN PERSONAL (4 A 6 NÚMEROS)
-              <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} style={fieldStyle} required />
+              <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\\D/g, "").slice(0, 6))} type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} style={fieldStyle} required />
             </label>
             {error && <p role="alert" style={{ margin: 0, padding: ".7rem", borderRadius: "8px", background: "#450a0a", color: "#fecaca", fontSize: ".82rem" }}>{error}</p>}
             <button type="submit" disabled={loading} style={{ border: "1px solid #ff0000", borderRadius: "9px", padding: ".9rem", background: "#ff0000", color: "#fff", fontWeight: 900, cursor: loading ? "wait" : "pointer" }}>
-              {loading ? "VALIDANDO..." : club.is_registered ? "INGRESAR AL CLUB" : "REGISTRARME Y ENTRAR"}
+              {loading ? "VALIDANDO..." : club.is_registered ? "INGRESAR AL CLUB" : "CREAR PIN Y ENTRAR"}
             </button>
           </form>}
       </section>
