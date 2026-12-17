@@ -54,6 +54,7 @@ const buttonStyle = {
 
 export function FefutinClubManagementTools({ clubId, clubName }) {
   const [inviteUrl, setInviteUrl] = useState("");
+  const [inviteAlias, setInviteAlias] = useState("");
   const [inviteError, setInviteError] = useState("");
   const [busy, setBusy] = useState(false);
   const [showActivity, setShowActivity] = useState(false);
@@ -103,8 +104,14 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
     if (!clubId) return;
     setBusy(true);
     setInviteError("");
-    const { data: token, error } = await supabase.rpc("fefutin_create_club_invite", {
+    if (!inviteAlias.trim()) {
+      setInviteError("Ingresá el alias que tendrá este referente.");
+      setBusy(false);
+      return;
+    }
+    const { data: token, error } = await supabase.rpc("fefutin_create_club_referente_invite", {
       p_club_id: clubId,
+      p_alias: inviteAlias.trim(),
     });
     if (error) {
       setInviteError(error.message || "No se pudo generar el enlace.");
@@ -148,14 +155,21 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
           </div>
         )) : <span style={{ color: "#aaa", fontSize: ".75rem" }}>Todavía no hay referentes vinculados.</span>}
       </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: ".55rem" }}>
-        <button type="button" onClick={generateInvite} disabled={busy} style={buttonStyle}>
-          {busy ? "PROCESANDO..." : "GENERAR / RENOVAR INVITACIÓN"}
+      <div style={{ display: "grid", gap: ".5rem", padding: ".75rem", borderRadius: "9px", background: "#1b1b1b", border: "1px solid #333" }}>
+        <strong style={{ color: "#fff", fontSize: ".78rem" }}>NUEVA INVITACIÓN DE REFERENTE</strong>
+        <label style={{ display: "grid", gap: ".35rem", color: "#ddd", fontSize: ".75rem", fontWeight: 800 }}>
+          ALIAS QUE IDENTIFICARÁ AL REFERENTE
+          <input value={inviteAlias} onChange={(event) => setInviteAlias(event.target.value)} maxLength={24} placeholder="Ej.: juan82" autoComplete="off" style={{ width: "100%", boxSizing: "border-box", padding: ".7rem", borderRadius: "8px", border: "1px solid #555", background: "#fff", color: "#171c27" }} />
+        </label>
+        <button type="button" onClick={generateInvite} disabled={busy || !inviteAlias.trim()} style={buttonStyle}>
+          {busy ? "PROCESANDO..." : "GENERAR LINK PERSONAL"}
         </button>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: ".55rem" }}>
         <button type="button" onClick={() => setShowActivity((value) => !value)} style={buttonStyle}>
           {showActivity ? "OCULTAR HISTORIAL" : "VER HISTORIAL DE ACTIVIDAD"}
         </button>
-        <button type="button" onClick={revokeInvite} disabled={busy} style={{ ...buttonStyle, borderColor: "#777", color: "#fecaca" }}>REVOCAR ENLACE VIGENTE</button>
+
       </div>
       {inviteUrl && (
         <div style={{ display: "grid", gap: ".45rem" }}>
