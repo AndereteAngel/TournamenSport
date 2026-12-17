@@ -2985,7 +2985,7 @@ export function TournamenSportApp() {
     const access = Array.isArray(accessRows) ? accessRows[0] : null;
     const operator = Array.isArray(operatorRows) ? operatorRows[0] : null;
     if (operatorToken && !operator) {
-      try { sessionStorage.removeItem("fefutin_referente_session"); sessionStorage.removeItem("fefutin_referente_person"); } catch {}
+      try { sessionStorage.removeItem("fefutin_referente_session"); sessionStorage.removeItem("fefutin_referente_person"); setFefutinOperatorSession(null); } catch {}
     }
     if (!profile || !access || access.approval_status === "baja" || access.deactivated_at) {
       return null;
