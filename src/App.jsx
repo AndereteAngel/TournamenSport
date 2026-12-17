@@ -2750,7 +2750,7 @@ export function TournamenSportApp() {
   }, [isArbitro, refereeCarnetComplete, activeView]);
 
 
-  const isReferente = currentUser?.role === "referente";
+  const isReferente = currentUser?.role === "referente" || (currentUser?.referenteClubIds || []).length > 0;
   const isPublicVisitor = !currentUser || currentUser?.role === "visitante";
 
   // También cubre al visitante público sin sesión: una URL de retorno de pago
@@ -2958,17 +2958,21 @@ export function TournamenSportApp() {
   const buildCurrentUser = async (authUser) => {
     if (!authUser) return null;
 
-    const [{ data: profile, error: profileError }, { data: accessRows, error: accessError }] = await Promise.all([
+    const [{ data: profile, error: profileError }, { data: accessRows, error: accessError }, { data: referenteRows, error: referenteError }] = await Promise.all([
       supabase
         .from("profiles")
         .select("id, username, email, club_id")
         .eq("id", authUser.id)
         .maybeSingle(),
       supabase.rpc("get_my_fefutin_access"),
+      supabase.from("fefutin_club_referentes")
+        .select("club_id")
+        .eq("user_id", authUser.id)
+        .eq("status", "activo"),
     ]);
 
-    if (profileError || accessError) {
-      console.error("Error al obtener perfil o permisos:", { profileError, accessError });
+    if (profileError || accessError || referenteError) {
+      console.error("Error al obtener perfil o permisos:", { profileError, accessError, referenteError });
       return null;
     }
 
@@ -2981,7 +2985,8 @@ export function TournamenSportApp() {
       id: authUser.id,
       username: profile.username || authUser.user_metadata?.username || "Jugador",
       email: authUser.email || profile.email || "",
-      clubId: profile.club_id || null,
+      clubId: profile.club_id || referenteRows?.[0]?.club_id || null,
+      referenteClubIds: (referenteRows || []).map((row) => row.club_id),
       role: access.role || "visitante",
       requestedRole: access.requested_role || null,
       approvalStatus: access.approval_status || "aprobado",
@@ -5324,7 +5329,7 @@ export function TournamenSportApp() {
           onClose={() => setShowChampionCard(false)}
         />
       )}
-      <FefutinClubInviteGate currentUser={currentUser} onAccepted={async () => { const { data: { user: authUser } } = await supabase.auth.getUser(); const refreshedUser = await buildCurrentUser(authUser); if (!refreshedUser || refreshedUser.role !== "referente") return false; setCurrentUser(refreshedUser); setActiveView("home"); setActiveTournament(null); return true; }} />
+      <FefutinClubInviteGate currentUser={currentUser} onAccepted={async (clubId) => { const { data: { user: authUser } } = await supabase.auth.getUser(); const refreshedUser = await buildCurrentUser(authUser); if (!refreshedUser || !(refreshedUser.referenteClubIds || []).includes(clubId)) return false; setCurrentUser({ ...refreshedUser, clubId, activeReferenteClubId: clubId }); setActiveView("home"); setActiveTournament(null); return true; }} />
       <Navbar
           onGoHome={handleGoHome}
           currentTitle={activeTournament?.title}
