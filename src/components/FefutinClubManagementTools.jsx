@@ -167,7 +167,7 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
             } catch {
               setInviteError("Seleccioná el enlace y copialo manualmente.");
             }
-          }} style={{ ...buttonStyle, background: "#ff0000" }}>COPIAR ENLACE</button>
+          }} style={{ ...buttonStyle, background: "#ff0000", minHeight: "46px", fontSize: ".82rem" }}>📋 COPIAR LINK</button>
         </div>
       )}
       {inviteError && <p role="status" style={{ margin: 0, color: "#fecaca", fontSize: ".8rem" }}>{inviteError}</p>}
