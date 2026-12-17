@@ -29,7 +29,7 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
   const [club, setClub] = useState(null);
 
   useEffect(() => {
-    if (!token || !currentUser?.id) return;
+    if (!token) return;
     let cancelled = false;
     const loadProfile = async () => {
       setChecking(true);
@@ -43,6 +43,7 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
         return;
       }
       const logoUrl = preview.logo_path ? supabase.storage.from("fefutin-clubs").getPublicUrl(preview.logo_path).data.publicUrl : ""; setClub({ ...preview, logoUrl });
+      if (!currentUser?.id) { setChecking(false); return; }
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("first_name,last_name,role")
