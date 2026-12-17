@@ -194,7 +194,7 @@ export function Navbar({
             {currentUser?.role === "admin"
               ? "Administrador"
               : currentUser?.role === "directivo"
-                ? "Dirigente"
+                ? "Directivo"
                 : currentUser?.role === "arbitro"
                   ? "Árbitro"
                   : currentUser?.role === "referente"
