@@ -60,9 +60,6 @@ export function FefutinClubInviteGate({ currentUser }) {
       }
       setFirstName(profile.first_name || "");
       setLastName(profile.last_name || "");
-      if (profile.first_name?.trim() && profile.last_name?.trim()) {
-        await acceptInvite(token);
-      }
       setChecking(false);
     };
     loadProfile();
