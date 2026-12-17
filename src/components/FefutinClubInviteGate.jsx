@@ -19,10 +19,12 @@ export function FefutinClubInviteGate({ currentUser }) {
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
+  const [club, setClub] = useState(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    setToken(params.get("club_invite") || "");
+    const pathMatch = window.location.pathname.match(/^\\/i\\/([^/]+)\\/?$/i);
+    setToken(pathMatch?.[1] || params.get("club_invite") || "");
   }, []);
 
   useEffect(() => {
@@ -31,6 +33,15 @@ export function FefutinClubInviteGate({ currentUser }) {
     const loadProfile = async () => {
       setChecking(true);
       setError("");
+      const { data: clubPreview, error: previewError } = await supabase.rpc("fefutin_get_club_invite_preview", { p_token: token });
+      if (cancelled) return;
+      const preview = Array.isArray(clubPreview) ? clubPreview[0] : clubPreview;
+      if (previewError || !preview) {
+        setError(previewError?.message || "La invitación no existe, fue revocada o el club todavía no está habilitado.");
+        setChecking(false);
+        return;
+      }
+      setClub(preview);
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("first_name,last_name,role")
@@ -69,7 +80,7 @@ export function FefutinClubInviteGate({ currentUser }) {
       setLoading(false);
       return;
     }
-    window.history.replaceState({}, "", window.location.pathname);
+    window.history.replaceState({}, "", "/");
     window.location.reload();
   };
 
