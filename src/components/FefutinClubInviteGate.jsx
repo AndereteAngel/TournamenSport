@@ -26,6 +26,25 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
     let cancelled = false;
     const load = async () => {
       setChecking(true);
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (cancelled) return;
+      if (sessionError) {
+        setError("No se pudo preparar el acceso directo. Volvé a abrir el enlace.");
+        setChecking(false);
+        return;
+      }
+      if (!sessionData.session?.user?.is_anonymous) {
+        if (sessionData.session?.user) await supabase.auth.signOut();
+        if (cancelled) return;
+        const { error: anonymousError } = await supabase.auth.signInAnonymously();
+        if (anonymousError) {
+          setError(anonymousError.message?.toLowerCase().includes("anonymous")
+            ? "El acceso directo todavía no está habilitado en FEFUTIN. Hay que activar los ingresos anónimos en Supabase Auth."
+            : anonymousError.message || "No se pudo preparar el acceso directo.");
+          setChecking(false);
+          return;
+        }
+      }
       const { data, error: previewError } = await supabase.rpc("fefutin_get_club_referente_invite_preview", { p_token: token });
       if (cancelled) return;
       const preview = Array.isArray(data) ? data[0] : data;
@@ -44,7 +63,6 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
 
   const submit = async (event) => {
     event.preventDefault();
-    if (!currentUser?.id) { setError("Iniciá sesión en FEFUTIN para continuar."); return; }
     if (!club?.is_registered && (!firstName.trim() || !lastName.trim())) { setError("Completá tu nombre y apellido para registrarte."); return; }
     if (!/^\d{4,6}$/.test(pin)) { setError("El PIN debe tener entre 4 y 6 números."); return; }
     setLoading(true);
@@ -89,7 +107,7 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
     window.location.reload();
   };
 
-  if (!token || !currentUser?.id) return null;
+  if (!token) return null;
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 10000, display: "grid", placeItems: "center", padding: "12px", overflowY: "auto", background: "rgba(5,7,11,.97)" }}>
       <section style={{ width: "min(100%, 480px)", maxHeight: "calc(100dvh - 24px)", overflowY: "auto", boxSizing: "border-box", padding: "clamp(1rem, 4vw, 2rem)", borderRadius: "18px", border: "1px solid #ff0000", background: "linear-gradient(145deg,#20242d,#101319)", color: "#fff" }}>
@@ -99,11 +117,11 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
           {club?.locality && <p style={{ margin: 0, color: "#aaa", fontSize: ".8rem" }}>{club.locality}</p>}
           <div style={{ color: "#ff5555", fontSize: ".72rem", fontWeight: 900, letterSpacing: "2px", marginTop: ".5rem" }}>INVITACIÓN PERSONAL DE CLUB</div>
           <h1 style={{ margin: ".45rem 0", fontSize: "1.4rem" }}>Ingreso de referente</h1>
+          <p style={{ margin: ".3rem 0 0", color: "#cbd5e1", fontSize: ".78rem" }}>Acceso directo · Sin correo ni contraseña</p>
           {club?.referente_alias && <div style={{ margin: ".6rem auto", padding: ".7rem", borderRadius: "9px", background: "#171c27", border: "1px solid #475569" }}><span style={{ display: "block", color: "#aaa", fontSize: ".7rem" }}>ALIAS ASIGNADO</span><strong style={{ fontSize: "1.1rem" }}>{club.referente_alias}</strong></div>}
         </div>
         {checking ? <p style={{ textAlign: "center", color: "#cbd5e1" }}>Verificando invitación...</p> :
           !club ? <p role="alert" style={{ color: "#fecaca" }}>{error || "Invitación no disponible."}</p> :
-          !currentUser?.id ? <p style={{ textAlign: "center", color: "#cbd5e1" }}>Iniciá sesión en FEFUTIN para validar tu identidad y continuar.</p> :
           <form onSubmit={submit} style={{ display: "grid", gap: ".8rem" }}>
             <p style={{ margin: 0, color: "#cbd5e1", fontSize: ".82rem", textAlign: "center" }}>
               {club.is_registered
