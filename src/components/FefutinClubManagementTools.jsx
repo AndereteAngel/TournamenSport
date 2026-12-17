@@ -161,7 +161,7 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
           <strong style={{ color: "#fff", fontSize: ".78rem" }}>REFERENTES VINCULADOS</strong>
           <button type="button" onClick={loadMembers} disabled={membersLoading} style={{ ...buttonStyle, padding: ".3rem .55rem" }}>↻</button>
         </div>
-        {membersLoading ? <span style={{ color: "#aaa", fontSize: ".75rem" }}>Cargando referentes...</span> : members.length ? members.map((member) => (
+        {membersLoading ? <span style={{ color: "#aaa", fontSize: ".75rem" }}>Cargando referentes...</span> : people.length ? people.map((person) => (
           <div key={person.person_id} style={{ display: "flex", justifyContent: "space-between", gap: ".6rem", alignItems: "center", borderTop: "1px solid #333", paddingTop: ".45rem" }}>
             <div style={{ minWidth: 0 }}>
               <strong style={{ color: "#fff", fontSize: ".78rem", display: "block" }}>{person.alias}</strong>
