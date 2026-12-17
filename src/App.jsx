@@ -25,7 +25,7 @@ import { FefutinSheetArchive } from "./components/FefutinSheetArchive";
 import { FefutinRefereeJornadaSheets } from "./components/FefutinRefereeJornadaSheets";
 import { FefutinMatchSheet } from "./components/FefutinMatchSheet";
 import { FefutinTurnCompetition } from "./components/FefutinTurnCompetition";
-import { supabase } from "./supabaseClient";
+import { supabase, setFefutinOperatorSession } from "./supabaseClient";
 import { obtenerJornadasDeArbitro, normalizarJornadasDeTurno } from "./utils/refereeJornadas";
 
 const FEFUTIN_DAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo", "entre semana", "fin de semana"];
@@ -5345,6 +5345,18 @@ export function TournamenSportApp() {
         />
       )}
       <FefutinClubInviteGate currentUser={currentUser} onAccepted={async (clubId) => { const { data: { user: authUser } } = await supabase.auth.getUser(); const refreshedUser = await buildCurrentUser(authUser); if (!refreshedUser || refreshedUser.operationalMode !== "referente" || refreshedUser.clubId !== clubId) return false; setCurrentUser({ ...refreshedUser, clubId, activeReferenteClubId: clubId, operationalMode: "referente" }); setActiveView("home"); setActiveTournament(null); return true; }} />
+      {isOperationalReferente && (
+        <div style={{ width: "100%", maxWidth: "1100px", margin: "0 auto .5rem", padding: "0 .75rem", boxSizing: "border-box", display: "flex", justifyContent: "flex-end" }}>
+          <button type="button" onClick={() => {
+            sessionStorage.removeItem("fefutin_referente_session");
+            sessionStorage.removeItem("fefutin_referente_person");
+            setFefutinOperatorSession(null);
+            window.location.reload();
+          }} style={{ border: "1px solid #ff0000", borderRadius: "8px", padding: ".5rem .75rem", background: "#171c27", color: "#fff", fontWeight: 800, cursor: "pointer" }}>
+            SALIR DEL MODO REFERENTE
+          </button>
+        </div>
+      )}
       <Navbar
           onGoHome={handleGoHome}
           currentTitle={activeTournament?.title}
