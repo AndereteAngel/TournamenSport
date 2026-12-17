@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "../supabaseClient";
+import { supabase, setFefutinOperatorSession } from "../supabaseClient";
 
 const fieldStyle = {
   width: "100%", boxSizing: "border-box", padding: ".85rem",
@@ -83,6 +83,7 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
       return;
     }
     sessionStorage.setItem("fefutin_referente_session", result.session_token);
+    setFefutinOperatorSession(result.session_token);
     sessionStorage.setItem("fefutin_referente_person", JSON.stringify({
       personId: result.person_id, clubId: result.club_id, alias: result.alias, fullName: result.full_name,
     }));
