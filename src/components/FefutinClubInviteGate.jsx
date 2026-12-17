@@ -13,7 +13,11 @@ const fieldStyle = {
 };
 
 export function FefutinClubInviteGate({ currentUser, onAccepted }) {
-  const [token, setToken] = useState("");
+  const [token, setToken] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const pathMatch = window.location.pathname.match(/^\\/i\\/([^/]+)(?:\\/([^/]+))?\\/?$/i);
+    return pathMatch?.[2] || pathMatch?.[1] || params.get("club_invite") || "";
+  });
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [loading, setLoading] = useState(false);
@@ -104,7 +108,7 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
     await acceptInvite(token);
   };
 
-  if (!token || !currentUser?.id) return null;
+  if (!token) return null;
 
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 10000, display: "grid", placeItems: "center", padding: "1rem", background: "rgba(5,7,11,.97)" }}>
@@ -115,7 +119,9 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
           <h1 style={{ margin: ".45rem 0", fontSize: "1.45rem" }}>Bienvenido a FEFUTIN</h1>
           <p style={{ margin: 0, color: "#cbd5e1", lineHeight: 1.5 }}>Antes de ingresar, necesitamos identificarte para que cada cambio que realices quede registrado a tu nombre.</p>
         </div>
-        {checking ? (
+        {!currentUser?.id ? (
+          <p style={{ textAlign: "center", color: "#cbd5e1" }}>Para aceptar esta invitación, iniciá sesión con tu cuenta FEFUTIN. La invitación se mantiene abierta y, al ingresar, vas a poder completar tus datos.</p>
+        ) : checking ? (
           <p style={{ textAlign: "center", color: "#cbd5e1" }}>Verificando invitación...</p>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: "grid", gap: ".85rem" }}>
