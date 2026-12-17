@@ -14,10 +14,18 @@ export const supabase = SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY
   : null;
 
 export function setFefutinOperatorSession(token) {
-  const headers = supabase?.rest?.headers;
-  if (!headers || typeof headers.set !== "function") return;
-  if (token) headers.set("x-fefutin-operator-session", token);
-  else if (typeof headers.delete === "function") headers.delete("x-fefutin-operator-session");
+  const headerName = "x-fefutin-operator-session";
+  const targets = [supabase?.headers, supabase?.rest?.headers, supabase?.storage?.headers];
+  for (const headers of targets) {
+    if (!headers) continue;
+    if (typeof headers.set === "function") {
+      if (token) headers.set(headerName, token);
+      else if (typeof headers.delete === "function") headers.delete(headerName);
+    } else if (typeof headers === "object") {
+      if (token) headers[headerName] = token;
+      else delete headers[headerName];
+    }
+  }
 }
 
 if (typeof window !== "undefined") {
