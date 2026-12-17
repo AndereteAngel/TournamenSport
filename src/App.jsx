@@ -5324,7 +5324,7 @@ export function TournamenSportApp() {
           onClose={() => setShowChampionCard(false)}
         />
       )}
-      <FefutinClubInviteGate currentUser={currentUser} />
+      <FefutinClubInviteGate currentUser={currentUser} onAccepted={async () => { const { data: { user: authUser } } = await supabase.auth.getUser(); const refreshedUser = await buildCurrentUser(authUser); if (!refreshedUser || refreshedUser.role !== "referente") return false; setCurrentUser(refreshedUser); setActiveView("home"); setActiveTournament(null); return true; }} />
       <Navbar
           onGoHome={handleGoHome}
           currentTitle={activeTournament?.title}
