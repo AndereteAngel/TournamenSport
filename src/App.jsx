@@ -2752,7 +2752,7 @@ export function TournamenSportApp() {
 
 
   const isReferente = isOperationalReferente || currentUser?.role === "referente";
-  const isPublicVisitor = !currentUser || currentUser?.role === "visitante";
+  const isPublicVisitor = !currentUser || (currentUser?.role === "visitante" && !isOperationalReferente);
 
   // También cubre al visitante público sin sesión: una URL de retorno de pago
   // no debe dejarlo en una pantalla privada ni caer por defecto en Playoffs.
