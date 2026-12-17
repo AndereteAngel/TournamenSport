@@ -55,11 +55,6 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
         setChecking(false);
         return;
       }
-      if (["admin", "directivo"].includes(profile.role)) {
-        setError("Tu cuenta ya tiene permisos de directivo. No necesitás ingresar como referente.");
-        setChecking(false);
-        return;
-      }
       setFirstName(profile.first_name || "");
       setLastName(profile.last_name || "");
       setChecking(false);
@@ -79,10 +74,20 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
       setLoading(false);
       return;
     }
-    const { data: profile, error: profileError } = await supabase.from("profiles").select("role,club_id").eq("id", currentUser.id).maybeSingle();
-    if (profileError || profile?.role !== "referente" || profile?.club_id !== clubId) { setError(profileError?.message || "La invitación no activó el rol de referente. La cuenta sigue sin cambiar."); setLoading(false); return; }
+    const { data: membership, error: membershipError } = await supabase
+      .from("fefutin_club_referentes")
+      .select("club_id,status")
+      .eq("user_id", currentUser.id)
+      .eq("club_id", clubId)
+      .eq("status", "activo")
+      .maybeSingle();
+    if (membershipError || !membership) {
+      setError(membershipError?.message || "La invitación no pudo habilitar tu acceso a este club.");
+      setLoading(false);
+      return;
+    }
     window.history.replaceState({}, "", "/");
-    if (onAccepted) { const refreshed = await onAccepted(); if (!refreshed) { setError("El club te vinculó, pero no pudimos actualizar tu sesión. Cerrá sesión y volvé a ingresar."); setLoading(false); } return; }
+    if (onAccepted) { const refreshed = await onAccepted(clubId); if (!refreshed) { setError("El club te vinculó, pero no pudimos actualizar tu sesión. Cerrá sesión y volvé a ingresar."); setLoading(false); } return; }
     window.location.reload();
   };
 
