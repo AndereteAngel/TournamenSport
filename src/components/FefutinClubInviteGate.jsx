@@ -24,7 +24,7 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [loading, setLoading] = useState(false);
-  const [checking, setChecking] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [error, setError] = useState("");
   const [club, setClub] = useState(null);
 
@@ -57,6 +57,7 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
       }
       setFirstName(profile.first_name || "");
       setLastName(profile.last_name || "");
+      setError("");
       setChecking(false);
     };
     loadProfile();
@@ -95,7 +96,7 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!firstName.trim() || !lastName.trim()) {
+    if (!hasSavedIdentity && (!firstName.trim() || !lastName.trim())) {
       setError("Completá tu nombre y apellido para continuar.");
       return;
     }
