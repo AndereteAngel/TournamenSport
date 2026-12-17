@@ -107,7 +107,7 @@ export function FefutinClubInviteGate({ currentUser }) {
     <div style={{ position: "fixed", inset: 0, zIndex: 10000, display: "grid", placeItems: "center", padding: "1rem", background: "rgba(5,7,11,.97)" }}>
       <section style={{ width: "min(100%, 480px)", padding: "clamp(1.2rem, 5vw, 2rem)", borderRadius: "18px", border: "1px solid #ff0000", background: "linear-gradient(145deg,#20242d,#101319)", boxShadow: "0 20px 70px rgba(0,0,0,.55)", color: "#fff" }}>
         <div style={{ textAlign: "center", marginBottom: "1.3rem" }}>
-          <img src="/fefutin-logo-2026.png" alt="FEFUTIN" style={{ width: "84px", height: "84px", objectFit: "contain" }} />
+          {club?.logoUrl ? <img src={club.logoUrl} alt={"Escudo de " + club.club_name} style={{ width: "104px", height: "104px", objectFit: "contain", borderRadius: "16px", background: "#fff", padding: "6px" }} /> : <img src="/fefutin-logo-2026.png" alt="FEFUTIN" style={{ width: "84px", height: "84px", objectFit: "contain" }} />} {club?.club_name && <h2 style={{ margin: ".55rem 0 .2rem", color: "#fff", fontSize: "1.2rem" }}>{club.club_name}</h2>} {club?.locality && <p style={{ margin: 0, color: "#aaa", fontSize: ".8rem" }}>{club.locality}</p>}
           <div style={{ color: "#ff5555", fontSize: ".72rem", fontWeight: 900, letterSpacing: "2px", marginTop: ".5rem" }}>INVITACIÓN DE CLUB</div>
           <h1 style={{ margin: ".45rem 0", fontSize: "1.45rem" }}>Bienvenido a FEFUTIN</h1>
           <p style={{ margin: 0, color: "#cbd5e1", lineHeight: 1.5 }}>Antes de ingresar, necesitamos identificarte para que cada cambio que realices quede registrado a tu nombre.</p>
