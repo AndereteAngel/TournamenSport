@@ -217,7 +217,7 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
               {activity.map((item) => (
                 <article key={item.id} style={{ padding: ".65rem", borderRadius: "8px", background: "#1b1b1b", border: "1px solid #333" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: ".5rem", flexWrap: "wrap" }}>
-                    <strong style={{ color: "#fff", fontSize: ".78rem" }}>{item.actor_name || "Usuario del sistema"}</strong>
+                    <strong style={{ color: "#fff", fontSize: ".78rem" }}>{item.actor_alias ? `${item.actor_name || "Referente"} · @${item.actor_alias}` : item.actor_name || "Usuario del sistema"}</strong>
                     <time style={{ color: "#aaa", fontSize: ".68rem" }}>{new Date(item.created_at).toLocaleString("es-AR")}</time>
                   </div>
                   <div style={{ color: "#fca5a5", fontSize: ".72rem", fontWeight: 900, marginTop: ".2rem" }}>
