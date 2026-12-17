@@ -12,7 +12,7 @@ const fieldStyle = {
   fontSize: "1rem",
 };
 
-export function FefutinClubInviteGate({ currentUser }) {
+export function FefutinClubInviteGate({ currentUser, onAccepted }) {
   const [token, setToken] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -77,7 +77,10 @@ export function FefutinClubInviteGate({ currentUser }) {
       setLoading(false);
       return;
     }
+    const { data: profile, error: profileError } = await supabase.from("profiles").select("role,club_id").eq("id", currentUser.id).maybeSingle();
+    if (profileError || profile?.role !== "referente" || profile?.club_id !== clubId) { setError(profileError?.message || "La invitación no activó el rol de referente. La cuenta sigue sin cambiar."); setLoading(false); return; }
     window.history.replaceState({}, "", "/");
+    if (onAccepted) { const refreshed = await onAccepted(); if (!refreshed) { setError("El club te vinculó, pero no pudimos actualizar tu sesión. Cerrá sesión y volvé a ingresar."); setLoading(false); } return; }
     window.location.reload();
   };
 
