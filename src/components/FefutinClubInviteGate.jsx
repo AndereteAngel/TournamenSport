@@ -45,7 +45,8 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
   const submit = async (event) => {
     event.preventDefault();
     if (!currentUser?.id) { setError("Iniciá sesión en FEFUTIN para continuar."); return; }
-    if (!/^\\d{4,6}$/.test(pin)) { setError("El PIN debe tener entre 4 y 6 números."); return; }
+    if (!club?.is_registered && (!firstName.trim() || !lastName.trim())) { setError("Completá tu nombre y apellido para registrarte."); return; }
+    if (!/^\d{4,6}$/.test(pin)) { setError("El PIN debe tener entre 4 y 6 números."); return; }
     setLoading(true);
     setError("");
     const response = await supabase.rpc("fefutin_enter_invited_club_referente", {
@@ -118,7 +119,7 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
               </label>
             </>}
             <label style={{ display: "grid", gap: ".4rem", color: "#e5e7eb", fontSize: ".82rem", fontWeight: 800 }}>{club.is_registered ? "PIN PERSONAL (4 A 6 NÚMEROS)" : "CREÁ TU PIN (4 A 6 NÚMEROS)"}
-              <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\\D/g, "").slice(0, 6))} type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} style={fieldStyle} required />
+              <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} type="password" inputMode="numeric" autoComplete="new-password" maxLength={6} style={fieldStyle} required />
             </label>
             {error && <p role="alert" style={{ margin: 0, padding: ".7rem", borderRadius: "8px", background: "#450a0a", color: "#fecaca", fontSize: ".82rem" }}>{error}</p>}
             <button type="submit" disabled={loading} style={{ border: "1px solid #ff0000", borderRadius: "9px", padding: ".9rem", background: "#ff0000", color: "#fff", fontWeight: 900, cursor: loading ? "wait" : "pointer" }}>
