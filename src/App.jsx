@@ -2968,7 +2968,8 @@ export function TournamenSportApp() {
       supabase.from("fefutin_club_referentes")
         .select("club_id")
         .eq("user_id", authUser.id)
-        .eq("status", "activo"),
+        .eq("status", "activo")
+        .order("linked_at", { ascending: false }),
     ]);
 
     if (profileError || accessError || referenteError) {
@@ -2985,7 +2986,7 @@ export function TournamenSportApp() {
       id: authUser.id,
       username: profile.username || authUser.user_metadata?.username || "Jugador",
       email: authUser.email || profile.email || "",
-      clubId: profile.club_id || referenteRows?.[0]?.club_id || null,
+      clubId: referenteRows?.[0]?.club_id || profile.club_id || null,
       referenteClubIds: (referenteRows || []).map((row) => row.club_id),
       role: access.role || "visitante",
       requestedRole: access.requested_role || null,
