@@ -22,4 +22,13 @@ export function setFefutinOperatorSession(token) {
 
 if (typeof window !== "undefined") {
   try { setFefutinOperatorSession(window.sessionStorage.getItem("fefutin_referente_session")); } catch {}
+  supabase?.auth?.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") {
+      setFefutinOperatorSession(null);
+      try {
+        window.sessionStorage.removeItem("fefutin_referente_session");
+        window.sessionStorage.removeItem("fefutin_referente_person");
+      } catch {}
+    }
+  });
 }
