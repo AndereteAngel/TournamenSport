@@ -86,18 +86,6 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
     if (showActivity) loadActivity();
   }, [showActivity, loadActivity]);
 
-  const revokePerson = async (personId) => {
-    setBusy(true);
-    setInviteError("");
-    const { error } = await supabase.rpc("fefutin_revoke_club_referente_person", { p_person_id: personId });
-    if (error) setInviteError(error.message || "No se pudo revocar el acceso.");
-    else {
-      setInviteError("Acceso del referente revocado.");
-      await loadMembers();
-    }
-    setBusy(false);
-  };
-
   const loadMembers = useCallback(async () => {
     if (!clubId) return;
     setMembersLoading(true);
@@ -110,6 +98,18 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
     }
     setMembersLoading(false);
   }, [clubId]);
+
+  const revokePerson = async (personId) => {
+    setBusy(true);
+    setInviteError("");
+    const { error } = await supabase.rpc("fefutin_revoke_club_referente_person", { p_person_id: personId });
+    if (error) setInviteError(error.message || "No se pudo revocar el acceso.");
+    else {
+      setInviteError("Acceso del referente revocado.");
+      await loadMembers();
+    }
+    setBusy(false);
+  };
 
   useEffect(() => {
     loadMembers();
