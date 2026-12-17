@@ -61,7 +61,6 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
   const [showActivity, setShowActivity] = useState(false);
   const [activity, setActivity] = useState([]);
   const [activityLoading, setActivityLoading] = useState(false);
-  const [members, setMembers] = useState([]);
   const [membersLoading, setMembersLoading] = useState(false);
 
   const loadActivity = useCallback(async () => {
@@ -102,10 +101,9 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
     const { data, error } = await supabase.rpc("fefutin_list_club_referente_people", { p_club_id: clubId });
     if (error) {
       setInviteError(error.message || "No se pudieron consultar los referentes.");
-      setMembers([]);
+      setPeople([]);
     } else {
       setPeople(data || []);
-      setMembers(data || []);
     }
     setMembersLoading(false);
   }, [clubId]);
@@ -136,18 +134,6 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
     setInviteAlias("");
     setBusy(false);
     loadMembers();
-  };
-
-  const revokeInvite = async () => {
-    if (!clubId) return;
-    setBusy(true);
-    setInviteError("");
-    const { error } = await supabase.rpc("fefutin_revoke_club_invite", {
-      p_club_id: clubId,
-    });
-    if (error) setInviteError(error.message || "No se pudo revocar el enlace.");
-    else setInviteUrl("");
-    setBusy(false);
   };
 
   return (
