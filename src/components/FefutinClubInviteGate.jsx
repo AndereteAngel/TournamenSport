@@ -15,8 +15,11 @@ const fieldStyle = {
 export function FefutinClubInviteGate({ currentUser, onAccepted }) {
   const [token, setToken] = useState(() => {
     const params = new URLSearchParams(window.location.search);
-    const pathMatch = window.location.pathname.match(/^\\/i\\/([^/]+)(?:\\/([^/]+))?\\/?$/i);
-    return pathMatch?.[2] || pathMatch?.[1] || params.get("club_invite") || "";
+    const segments = window.location.pathname.split("/").filter(Boolean);
+    const routeToken = segments[0]?.toLowerCase() === "i"
+      ? (segments.length > 2 ? segments[2] : segments[1])
+      : "";
+    return routeToken || params.get("club_invite") || "";
   });
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -24,12 +27,6 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
   const [club, setClub] = useState(null);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const pathMatch = window.location.pathname.match(/^\/i\/([^/]+)(?:\/([^/]+))?\/?$/i);
-    setToken(pathMatch?.[2] || pathMatch?.[1] || params.get("club_invite") || "");
-  }, []);
 
   useEffect(() => {
     if (!token || !currentUser?.id) return;
