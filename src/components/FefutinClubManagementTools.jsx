@@ -8,6 +8,7 @@ const entityLabels = {
   fefutin_club_documents: "documentación del club",
   fefutin_tournament_category_clubs: "participación en torneo",
   fefutin_club_referentes: "vínculo de referente",
+  fefutin_club_referente_people: "referente del club",
 };
 
 const actionLabels = { insert: "CREÓ", update: "MODIFICÓ", delete: "ELIMINÓ" };
@@ -27,6 +28,8 @@ const fieldLabels = {
   status: "estado",
   jersey_number: "número de camiseta",
   invite_token_hash: "enlace de invitación",
+  alias: "alias del referente",
+  full_name: "identidad del referente",
 };
 
 function changedFieldNames(item) {
