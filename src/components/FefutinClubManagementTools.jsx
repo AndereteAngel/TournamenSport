@@ -111,7 +111,7 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
       setBusy(false);
       return;
     }
-    setInviteUrl(`${window.location.origin}/i/${encodeURIComponent(token)}`);
+    const slug = String(clubName || "club").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "club"; setInviteUrl(`${window.location.origin}/i/${slug}/${encodeURIComponent(token)}`);
     setBusy(false);
   };
 
