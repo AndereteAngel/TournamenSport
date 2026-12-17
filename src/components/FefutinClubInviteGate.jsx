@@ -105,7 +105,7 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
     window.location.reload();
   };
 
-  if (!token) return null;
+  if (!token || !currentUser?.id) return null;
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 10000, display: "grid", placeItems: "center", padding: "12px", overflowY: "auto", background: "rgba(5,7,11,.97)" }}>
       <section style={{ width: "min(100%, 480px)", maxHeight: "calc(100dvh - 24px)", overflowY: "auto", boxSizing: "border-box", padding: "clamp(1rem, 4vw, 2rem)", borderRadius: "18px", border: "1px solid #ff0000", background: "linear-gradient(145deg,#20242d,#101319)", color: "#fff" }}>
