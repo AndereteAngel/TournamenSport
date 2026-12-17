@@ -124,7 +124,7 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
           {club?.logoUrl ? <img src={club.logoUrl} alt={"Escudo de " + club.club_name} style={{ width: "104px", height: "104px", objectFit: "contain", borderRadius: "16px", background: "#fff", padding: "6px" }} /> : <img src="/fefutin-logo-2026.png" alt="FEFUTIN" style={{ width: "84px", height: "84px", objectFit: "contain" }} />} {club?.club_name && <h2 style={{ margin: ".55rem 0 .2rem", color: "#fff", fontSize: "1.2rem" }}>{club.club_name}</h2>} {club?.locality && <p style={{ margin: 0, color: "#aaa", fontSize: ".8rem" }}>{club.locality}</p>}
           <div style={{ color: "#ff5555", fontSize: ".72rem", fontWeight: 900, letterSpacing: "2px", marginTop: ".5rem" }}>INVITACIÓN DE CLUB</div>
           <h1 style={{ margin: ".45rem 0", fontSize: "1.45rem" }}>Bienvenido a FEFUTIN</h1>
-          <p style={{ margin: 0, color: "#cbd5e1", lineHeight: 1.5 }}>Antes de ingresar, necesitamos identificarte para que cada cambio que realices quede registrado a tu nombre.</p>
+          <p style={{ margin: 0, color: "#cbd5e1", lineHeight: 1.5 }}>{hasSavedIdentity ? "Tu identidad ya está registrada. Podés ingresar al club con esta cuenta." : "Antes de ingresar, necesitamos identificarte para que cada cambio que realices quede registrado a tu nombre."}</p>
         </div>
         {!currentUser?.id ? (
           <p style={{ textAlign: "center", color: "#cbd5e1" }}>Para aceptar esta invitación, iniciá sesión con tu cuenta FEFUTIN. La invitación se mantiene abierta y, al ingresar, vas a poder completar tus datos.</p>
