@@ -54,6 +54,8 @@ const buttonStyle = {
 
 export function FefutinClubManagementTools({ clubId, clubName }) {
   const [inviteUrl, setInviteUrl] = useState("");
+  const [inviteAlias, setInviteAlias] = useState("");
+  const [people, setPeople] = useState([]);
   const [inviteError, setInviteError] = useState("");
   const [busy, setBusy] = useState(false);
   const [showActivity, setShowActivity] = useState(false);
@@ -85,11 +87,12 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
   const loadMembers = useCallback(async () => {
     if (!clubId) return;
     setMembersLoading(true);
-    const { data, error } = await supabase.rpc("fefutin_get_club_referentes", { p_club_id: clubId });
+    const { data, error } = await supabase.rpc("fefutin_list_club_referente_people", { p_club_id: clubId });
     if (error) {
       setInviteError(error.message || "No se pudieron consultar los referentes.");
       setMembers([]);
     } else {
+      setPeople(data || []);
       setMembers(data || []);
     }
     setMembersLoading(false);
@@ -103,8 +106,14 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
     if (!clubId) return;
     setBusy(true);
     setInviteError("");
-    const { data: token, error } = await supabase.rpc("fefutin_create_club_invite", {
+    if (!inviteAlias.trim()) {
+      setInviteError("Ingresá un alias para identificar a este referente.");
+      setBusy(false);
+      return;
+    }
+    const { data: token, error } = await supabase.rpc("fefutin_create_club_referente_invite", {
       p_club_id: clubId,
+      p_alias: inviteAlias.trim(),
     });
     if (error) {
       setInviteError(error.message || "No se pudo generar el enlace.");
@@ -112,7 +121,9 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
       return;
     }
     const slug = String(clubName || "club").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "club"; setInviteUrl(`${window.location.origin}/i/${slug}/${encodeURIComponent(token)}`);
+    setInviteAlias("");
     setBusy(false);
+    loadMembers();
   };
 
   const revokeInvite = async () => {
@@ -131,7 +142,7 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
     <section style={{ display: "grid", gap: ".8rem", margin: "1rem 0", padding: "1rem", border: "1px solid #ff0000", borderRadius: "12px", background: "#111" }}>
       <div>
         <strong style={{ color: "#fff" }}>REFERENTES Y ACTIVIDAD DEL CLUB</strong>
-        <p style={{ color: "#aaa", fontSize: ".8rem", margin: ".3rem 0 0" }}>{clubName || "Club seleccionado"} · Podés compartir un único enlace vigente con varios referentes.</p>
+        <p style={{ color: "#aaa", fontSize: ".8rem", margin: ".3rem 0 0" }}>{clubName || "Club seleccionado"} · Cada referente tendrá su propio alias, enlace y PIN.</p>
       </div>
       <div style={{ display: "grid", gap: ".45rem", padding: ".75rem", borderRadius: "9px", background: "#1b1b1b", border: "1px solid #333" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: ".5rem", alignItems: "center" }}>
@@ -139,19 +150,26 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
           <button type="button" onClick={loadMembers} disabled={membersLoading} style={{ ...buttonStyle, padding: ".3rem .55rem" }}>↻</button>
         </div>
         {membersLoading ? <span style={{ color: "#aaa", fontSize: ".75rem" }}>Cargando referentes...</span> : members.length ? members.map((member) => (
-          <div key={member.membership_id} style={{ display: "flex", justifyContent: "space-between", gap: ".6rem", alignItems: "center", borderTop: "1px solid #333", paddingTop: ".45rem" }}>
+          <div key={person.person_id} style={{ display: "flex", justifyContent: "space-between", gap: ".6rem", alignItems: "center", borderTop: "1px solid #333", paddingTop: ".45rem" }}>
             <div style={{ minWidth: 0 }}>
-              <strong style={{ color: "#fff", fontSize: ".78rem", display: "block" }}>{[member.first_name, member.last_name].filter(Boolean).join(" ") || member.username || "Referente"}</strong>
-              <span style={{ color: "#999", fontSize: ".68rem" }}>{member.email || member.username || ""}</span>
+              <strong style={{ color: "#fff", fontSize: ".78rem", display: "block" }}>{person.alias}</strong>
+              <span style={{ color: "#999", fontSize: ".68rem" }}>{person.is_registered ? person.full_name : "Pendiente de registro"}</span>
             </div>
-            <span style={{ color: member.status === "activo" ? "#86efac" : member.status === "pendiente" ? "#facc15" : "#fca5a5", fontSize: ".66rem", fontWeight: 900, whiteSpace: "nowrap" }}>{String(member.status).toUpperCase()}</span>
+            <span style={{ color: person.status === "activo" ? "#86efac" : "#fca5a5", fontSize: ".66rem", fontWeight: 900, whiteSpace: "nowrap" }}>{String(person.status).toUpperCase()}</span>
           </div>
         )) : <span style={{ color: "#aaa", fontSize: ".75rem" }}>Todavía no hay referentes vinculados.</span>}
       </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: ".55rem" }}>
-        <button type="button" onClick={generateInvite} disabled={busy} style={buttonStyle}>
-          {busy ? "PROCESANDO..." : "GENERAR / RENOVAR INVITACIÓN"}
+      <div style={{ display: "grid", gap: ".5rem", padding: ".75rem", borderRadius: "9px", background: "#1b1b1b", border: "1px solid #333" }}>
+        <strong style={{ color: "#fff", fontSize: ".78rem" }}>CREAR INVITACIÓN INDIVIDUAL</strong>
+        <label style={{ display: "grid", gap: ".35rem", color: "#ddd", fontSize: ".72rem", fontWeight: 800 }}>
+          ALIAS DEL REFERENTE
+          <input value={inviteAlias} onChange={(event) => setInviteAlias(event.target.value)} maxLength={24} placeholder="Ej.: juan82" autoComplete="off" style={{ width: "100%", boxSizing: "border-box", padding: ".7rem", borderRadius: "8px", border: "1px solid #555", background: "#fff", color: "#171c27" }} />
+        </label>
+        <button type="button" onClick={generateInvite} disabled={busy || !inviteAlias.trim()} style={{ ...buttonStyle, background: "#ff0000" }}>
+          {busy ? "PROCESANDO..." : "GENERAR LINK PERSONAL"}
         </button>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: ".55rem" }}>
         <button type="button" onClick={() => setShowActivity((value) => !value)} style={buttonStyle}>
           {showActivity ? "OCULTAR HISTORIAL" : "VER HISTORIAL DE ACTIVIDAD"}
         </button>
