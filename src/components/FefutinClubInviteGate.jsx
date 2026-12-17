@@ -86,6 +86,8 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
     window.location.reload();
   };
 
+  const hasSavedIdentity = Boolean(firstName.trim() && lastName.trim());
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!firstName.trim() || !lastName.trim()) {
@@ -94,14 +96,16 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
     }
     setLoading(true);
     setError("");
-    const { error: identityError } = await supabase.rpc("fefutin_save_referente_identity", {
-      p_first_name: firstName.trim(),
-      p_last_name: lastName.trim(),
-    });
-    if (identityError) {
-      setError(identityError.message || "No se pudieron guardar tus datos.");
-      setLoading(false);
-      return;
+    if (!hasSavedIdentity) {
+      const { error: identityError } = await supabase.rpc("fefutin_save_referente_identity", {
+        p_first_name: firstName.trim(),
+        p_last_name: lastName.trim(),
+      });
+      if (identityError) {
+        setError(identityError.message || "No se pudieron guardar tus datos.");
+        setLoading(false);
+        return;
+      }
     }
     await acceptInvite(token);
   };
@@ -109,8 +113,8 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
   if (!token) return null;
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 10000, display: "grid", placeItems: "center", padding: "1rem", background: "rgba(5,7,11,.97)" }}>
-      <section style={{ width: "min(100%, 480px)", padding: "clamp(1.2rem, 5vw, 2rem)", borderRadius: "18px", border: "1px solid #ff0000", background: "linear-gradient(145deg,#20242d,#101319)", boxShadow: "0 20px 70px rgba(0,0,0,.55)", color: "#fff" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 10000, display: "grid", placeItems: "center", padding: "max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom))", overflowY: "auto", WebkitOverflowScrolling: "touch", background: "rgba(5,7,11,.97)" }}>
+      <section style={{ width: "min(100%, 480px)", maxHeight: "calc(100dvh - 24px)", overflowY: "auto", boxSizing: "border-box", padding: "clamp(1rem, 4vw, 2rem)", borderRadius: "18px", border: "1px solid #ff0000", background: "linear-gradient(145deg,#20242d,#101319)", boxShadow: "0 20px 70px rgba(0,0,0,.55)", color: "#fff" }}>
         <div style={{ textAlign: "center", marginBottom: "1.3rem" }}>
           {club?.logoUrl ? <img src={club.logoUrl} alt={"Escudo de " + club.club_name} style={{ width: "104px", height: "104px", objectFit: "contain", borderRadius: "16px", background: "#fff", padding: "6px" }} /> : <img src="/fefutin-logo-2026.png" alt="FEFUTIN" style={{ width: "84px", height: "84px", objectFit: "contain" }} />} {club?.club_name && <h2 style={{ margin: ".55rem 0 .2rem", color: "#fff", fontSize: "1.2rem" }}>{club.club_name}</h2>} {club?.locality && <p style={{ margin: 0, color: "#aaa", fontSize: ".8rem" }}>{club.locality}</p>}
           <div style={{ color: "#ff5555", fontSize: ".72rem", fontWeight: 900, letterSpacing: "2px", marginTop: ".5rem" }}>INVITACIÓN DE CLUB</div>
@@ -123,17 +127,27 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
           <p style={{ textAlign: "center", color: "#cbd5e1" }}>Verificando invitación...</p>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: "grid", gap: ".85rem" }}>
-            <label style={{ display: "grid", gap: ".35rem", color: "#e5e7eb", fontSize: ".8rem", fontWeight: 800 }}>
-              NOMBRE
-              <input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" maxLength={80} style={fieldStyle} required />
-            </label>
-            <label style={{ display: "grid", gap: ".35rem", color: "#e5e7eb", fontSize: ".8rem", fontWeight: 800 }}>
-              APELLIDO
-              <input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" maxLength={80} style={fieldStyle} required />
-            </label>
+            {hasSavedIdentity ? (
+              <div style={{ padding: ".85rem", borderRadius: "10px", background: "#171c27", border: "1px solid #475569", color: "#fff", textAlign: "center" }}>
+                <div style={{ color: "#94a3b8", fontSize: ".72rem", fontWeight: 800, marginBottom: ".25rem" }}>IDENTIDAD YA REGISTRADA</div>
+                <strong>{firstName} {lastName}</strong>
+                <div style={{ color: "#cbd5e1", fontSize: ".78rem", marginTop: ".25rem" }}>No necesitás completar tus datos nuevamente.</div>
+              </div>
+            ) : (
+              <>
+                <label style={{ display: "grid", gap: ".45rem", color: "#e5e7eb", fontSize: ".85rem", fontWeight: 800 }}>
+                  NOMBRE
+                  <input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" maxLength={80} style={{ ...fieldStyle, minHeight: "48px", display: "block" }} required />
+                </label>
+                <label style={{ display: "grid", gap: ".45rem", color: "#e5e7eb", fontSize: ".85rem", fontWeight: 800 }}>
+                  APELLIDO
+                  <input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" maxLength={80} style={{ ...fieldStyle, minHeight: "48px", display: "block" }} required />
+                </label>
+              </>
+            )}
             {error && <p role="alert" style={{ margin: 0, padding: ".7rem", borderRadius: "8px", background: "#450a0a", color: "#fecaca", fontSize: ".82rem" }}>{error}</p>}
             <button type="submit" disabled={loading} style={{ border: "1px solid #ff0000", borderRadius: "9px", padding: ".9rem", background: "#ff0000", color: "#fff", fontWeight: 900, cursor: loading ? "wait" : "pointer" }}>
-              {loading ? "Ingresando..." : "GUARDAR Y ENTRAR AL CLUB"}
+              {loading ? "Ingresando..." : hasSavedIdentity ? "ENTRAR AL CLUB" : "GUARDAR Y ENTRAR AL CLUB"}
             </button>
           </form>
         )}
