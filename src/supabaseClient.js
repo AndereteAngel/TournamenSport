@@ -12,3 +12,14 @@ export const supabase = SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY
       auth: { persistSession: true, autoRefreshToken: true },
     })
   : null;
+
+export function setFefutinOperatorSession(token) {
+  const headers = supabase?.rest?.headers;
+  if (!headers || typeof headers.set !== "function") return;
+  if (token) headers.set("x-fefutin-operator-session", token);
+  else if (typeof headers.delete === "function") headers.delete("x-fefutin-operator-session");
+}
+
+if (typeof window !== "undefined") {
+  try { setFefutinOperatorSession(window.sessionStorage.getItem("fefutin_referente_session")); } catch {}
+}
