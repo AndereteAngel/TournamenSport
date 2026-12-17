@@ -84,6 +84,18 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
     if (showActivity) loadActivity();
   }, [showActivity, loadActivity]);
 
+  const revokePerson = async (personId) => {
+    setBusy(true);
+    setInviteError("");
+    const { error } = await supabase.rpc("fefutin_revoke_club_referente_person", { p_person_id: personId });
+    if (error) setInviteError(error.message || "No se pudo revocar el acceso.");
+    else {
+      setInviteError("Acceso del referente revocado.");
+      await loadMembers();
+    }
+    setBusy(false);
+  };
+
   const loadMembers = useCallback(async () => {
     if (!clubId) return;
     setMembersLoading(true);
@@ -155,7 +167,10 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
               <strong style={{ color: "#fff", fontSize: ".78rem", display: "block" }}>{person.alias}</strong>
               <span style={{ color: "#999", fontSize: ".68rem" }}>{person.is_registered ? person.full_name : "Pendiente de registro"}</span>
             </div>
-            <span style={{ color: person.status === "activo" ? "#86efac" : "#fca5a5", fontSize: ".66rem", fontWeight: 900, whiteSpace: "nowrap" }}>{String(person.status).toUpperCase()}</span>
+            <div style={{ display: "flex", alignItems: "center", gap: ".4rem" }}>
+              <span style={{ color: person.status === "activo" ? "#86efac" : "#fca5a5", fontSize: ".66rem", fontWeight: 900, whiteSpace: "nowrap" }}>{String(person.status).toUpperCase()}</span>
+              {person.status === "activo" && <button type="button" disabled={busy} onClick={() => revokePerson(person.person_id)} style={{ ...buttonStyle, padding: ".3rem .45rem", fontSize: ".62rem" }}>REVOCAR</button>}
+            </div>
           </div>
         )) : <span style={{ color: "#aaa", fontSize: ".75rem" }}>Todavía no hay referentes vinculados.</span>}
       </div>
