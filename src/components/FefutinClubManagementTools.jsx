@@ -111,7 +111,7 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
       setBusy(false);
       return;
     }
-    setInviteUrl(`${window.location.origin}/?club_invite=${encodeURIComponent(token)}`);
+    setInviteUrl(`${window.location.origin}/i/${encodeURIComponent(token)}`);
     setBusy(false);
   };
 
