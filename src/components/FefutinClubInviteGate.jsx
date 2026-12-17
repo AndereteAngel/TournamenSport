@@ -41,7 +41,7 @@ export function FefutinClubInviteGate({ currentUser }) {
         setChecking(false);
         return;
       }
-      setClub(preview);
+      const logoUrl = preview.logo_path ? supabase.storage.from("fefutin-clubs").getPublicUrl(preview.logo_path).data.publicUrl : ""; setClub({ ...preview, logoUrl });
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("first_name,last_name,role")
