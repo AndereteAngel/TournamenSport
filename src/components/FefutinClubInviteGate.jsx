@@ -20,6 +20,7 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
   const [checking, setChecking] = useState(true);
   const [error, setError] = useState("");
   const [club, setClub] = useState(null);
+  const [accepted, setAccepted] = useState(false);
 
   useEffect(() => {
     if (!token) { setChecking(false); return; }
@@ -100,14 +101,19 @@ export function FefutinClubInviteGate({ currentUser, onAccepted }) {
       const ok = await onAccepted(result.club_id, {
         personId: result.person_id, alias: result.alias, fullName: result.full_name,
       });
-      if (!ok) setError("La identidad se validó, pero no pudimos actualizar la aplicación.");
+      if (!ok) {
+        setError("La identidad se validó, pero no pudimos actualizar la aplicación. Volvé a intentar ingresar.");
+        setLoading(false);
+        return;
+      }
+      setAccepted(true);
       setLoading(false);
       return;
     }
     window.location.reload();
   };
 
-  if (!token) return null;
+  if (!token || accepted) return null;
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 10000, display: "grid", placeItems: "center", padding: "12px", overflowY: "auto", background: "rgba(5,7,11,.97)" }}>
       <section style={{ width: "min(100%, 480px)", maxHeight: "calc(100dvh - 24px)", overflowY: "auto", boxSizing: "border-box", padding: "clamp(1rem, 4vw, 2rem)", borderRadius: "18px", border: "1px solid #ff0000", background: "linear-gradient(145deg,#20242d,#101319)", color: "#fff" }}>
