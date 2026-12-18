@@ -3004,7 +3004,7 @@ export function TournamenSportApp() {
       globalRole: access.role || "visitante",
       role: operator ? "referente" : (access.role || "visitante"),
       requestedRole: access.requested_role || null,
-      approvalStatus: access.approval_status || "aprobado",
+      approvalStatus: operator ? "aprobado" : (access.approval_status || "aprobado"),
       approvedAt: access.approved_at || null,
     };
   };
