@@ -190,13 +190,6 @@ export function Navbar({
               ...(currentUser?.role === "referente" ? { display: "inline-flex", alignItems: "center", gap: "6px" } : {}),
             }}
           >
-            {currentUser?.role === "referente" && referenteClub?.logo_path && (
-              <img
-                src={supabase.storage.from("fefutin-clubs").getPublicUrl(referenteClub.logo_path).data.publicUrl}
-                alt={referenteClub?.club_name ? `Escudo de ${referenteClub.club_name}` : "Escudo del club"}
-                style={{ width: "25px", height: "25px", objectFit: "contain", borderRadius: "50%", background: "#fff", border: "1px solid rgba(255,255,255,.35)", flex: "0 0 auto" }}
-              />
-            )}
             {currentUser?.role === "admin"
               ? "Administrador"
               : currentUser?.role === "directivo"
@@ -207,9 +200,16 @@ export function Navbar({
                     ? (referenteClub?.club_name || "Referente")
                     : "Registro"}
           </span>
-          <span className="mobile-navbar-alias">
-            {referenteClubLogoUrl && <img src={referenteClubLogoUrl} alt="" style={{ width: "19px", height: "19px", objectFit: "contain", borderRadius: "50%", background: "#fff", flex: "0 0 auto" }} />}
-            <TCIcon name="user" size={11} /> {navbarIdentityName}
+          <span className="mobile-navbar-alias" style={currentUser?.role === "referente" ? { display: "inline-flex", alignItems: "center", gap: "7px" } : {}}>
+            {currentUser?.role === "referente" ? (
+              <>
+                <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", lineHeight: 1.15 }}>
+                  <strong>{referenteClub?.club_name || "Club"}</strong>
+                  <small style={{ fontSize: "10px", fontWeight: 600, opacity: .85 }}>{navbarIdentityName}</small>
+                </span>
+                {referenteClubLogoUrl && <img src={referenteClubLogoUrl} alt={referenteClub?.club_name ? `Escudo de ${referenteClub.club_name}` : "Escudo del club"} style={{ width: "25px", height: "25px", objectFit: "contain", borderRadius: "50%", background: "#fff", flex: "0 0 auto" }} />}
+              </>
+            ) : <><TCIcon name="user" size={11} /> {navbarIdentityName}</>}
           </span>
         </div>
       </div>
@@ -282,8 +282,15 @@ export function Navbar({
           }}
           title="Usuario actual"
         >
-          {referenteClubLogoUrl && <img src={referenteClubLogoUrl} alt="" style={{ width: "22px", height: "22px", objectFit: "contain", borderRadius: "50%", background: "#fff", flex: "0 0 auto" }} />}
-          <TCIcon name="user" size={13} /> {navbarIdentityName}
+          {currentUser?.role === "referente" ? (
+            <>
+              <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", lineHeight: 1.15 }}>
+                <strong>{referenteClub?.club_name || "Club"}</strong>
+                <small style={{ fontSize: "10px", fontWeight: 600, opacity: .85 }}>{navbarIdentityName}</small>
+              </span>
+              {referenteClubLogoUrl && <img src={referenteClubLogoUrl} alt={referenteClub?.club_name ? `Escudo de ${referenteClub.club_name}` : "Escudo del club"} style={{ width: "26px", height: "26px", objectFit: "contain", borderRadius: "50%", background: "#fff", flex: "0 0 auto" }} />}
+            </>
+          ) : <><TCIcon name="user" size={13} /> {navbarIdentityName}</>}
         </div>
 
         {currentUser && (        <button
@@ -417,8 +424,15 @@ export function Navbar({
               fontWeight: "bold",
             }}
           >
-            {referenteClubLogoUrl && <img src={referenteClubLogoUrl} alt="" style={{ width: "22px", height: "22px", objectFit: "contain", borderRadius: "50%", background: "#fff", flex: "0 0 auto" }} />}
-            <TCIcon name="user" size={14} /> {navbarIdentityName}
+            {currentUser?.role === "referente" ? (
+              <>
+                <span style={{ display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1.2 }}>
+                  <strong>{referenteClub?.club_name || "Club"}</strong>
+                  <small style={{ fontSize: "10px", fontWeight: 600, opacity: .85 }}>{navbarIdentityName}</small>
+                </span>
+                {referenteClubLogoUrl && <img src={referenteClubLogoUrl} alt={referenteClub?.club_name ? `Escudo de ${referenteClub.club_name}` : "Escudo del club"} style={{ width: "26px", height: "26px", objectFit: "contain", borderRadius: "50%", background: "#fff", flex: "0 0 auto" }} />}
+              </>
+            ) : <><TCIcon name="user" size={14} /> {navbarIdentityName}</>}
           </div>
 
           {tournamentCode && (
