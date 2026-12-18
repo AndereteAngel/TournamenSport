@@ -73,6 +73,12 @@ export function Navbar({
   };
 
   const username = currentUser?.username || "Visitante";
+  const navbarIdentityName = currentUser?.operationalMode === "referente"
+    ? (currentUser?.operationalFullName || username)
+    : username;
+  const referenteClubLogoUrl = referenteClub?.logo_path
+    ? supabase.storage.from("fefutin-clubs").getPublicUrl(referenteClub.logo_path).data.publicUrl
+    : null;
   const medals = getPlayerMedals(tournaments, username);
   const medalButtonStyle = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "0.45rem", padding: "0.45rem 0.7rem", background: "#0b0b0f", border: "1px solid #ff0000", borderRadius: "9px", color: "#fff", fontSize: "0.72rem", fontWeight: 900, cursor: "pointer", whiteSpace: "nowrap", boxShadow: "inset 0 1px rgba(255,255,255,.08), 0 3px 10px rgba(0,0,0,.22)" };
 
@@ -202,7 +208,8 @@ export function Navbar({
                     : "Registro"}
           </span>
           <span className="mobile-navbar-alias">
-            <TCIcon name="user" size={11} /> {username}
+            {referenteClubLogoUrl && <img src={referenteClubLogoUrl} alt="" style={{ width: "19px", height: "19px", objectFit: "contain", borderRadius: "50%", background: "#fff", flex: "0 0 auto" }} />}
+            <TCIcon name="user" size={11} /> {navbarIdentityName}
           </span>
         </div>
       </div>
@@ -275,7 +282,8 @@ export function Navbar({
           }}
           title="Usuario actual"
         >
-          <TCIcon name="user" size={13} /> {username}
+          {referenteClubLogoUrl && <img src={referenteClubLogoUrl} alt="" style={{ width: "22px", height: "22px", objectFit: "contain", borderRadius: "50%", background: "#fff", flex: "0 0 auto" }} />}
+          <TCIcon name="user" size={13} /> {navbarIdentityName}
         </div>
 
         {currentUser && (        <button
@@ -409,7 +417,8 @@ export function Navbar({
               fontWeight: "bold",
             }}
           >
-            <TCIcon name="user" size={14} /> {username}
+            {referenteClubLogoUrl && <img src={referenteClubLogoUrl} alt="" style={{ width: "22px", height: "22px", objectFit: "contain", borderRadius: "50%", background: "#fff", flex: "0 0 auto" }} />}
+            <TCIcon name="user" size={14} /> {navbarIdentityName}
           </div>
 
           {tournamentCode && (
