@@ -187,7 +187,7 @@ export function Navbar({
             }}
             style={{
               ...(!currentUser || currentUser?.role === "visitante" ? { cursor: "pointer", textDecoration: "underline", textDecorationColor: "#ff0000", textUnderlineOffset: "3px" } : {}),
-              ...(currentUser?.role === "referente" ? { display: "inline-flex", alignItems: "center", gap: "6px" } : {}),
+              ...(currentUser?.role === "referente" ? { display: "none" } : {}),
             }}
           >
             {currentUser?.role === "admin"
