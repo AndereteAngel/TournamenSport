@@ -2681,6 +2681,7 @@ export function TournamenSportApp() {
   const [topScorersReturnView, setTopScorersReturnView] = useState("groups");
   const [fefutinTournamentClubs, setFefutinTournamentClubs] = useState([]);
   const [referenteParticipations, setReferenteParticipations] = useState([]);
+  const [operationalReferenteClub, setOperationalReferenteClub] = useState(null);
   const [referenteNormalizedNextJourneys, setReferenteNormalizedNextJourneys] = useState([]);
   const [loadingReferenteNextJourneys, setLoadingReferenteNextJourneys] = useState(false);
   const [referenteNextJourneysError, setReferenteNextJourneysError] = useState("");
@@ -2713,6 +2714,31 @@ export function TournamenSportApp() {
   }, [authReady, activeView, activeTournament]);
 
   const isOperationalReferente = currentUser?.operationalMode === "referente";
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadOperationalReferenteClub = async () => {
+      if (!isOperationalReferente || !currentUser?.clubId) {
+        setOperationalReferenteClub(null);
+        return;
+      }
+      const { data, error } = await supabase
+        .from("fefutin_clubs")
+        .select("id, name, logo_path")
+        .eq("id", currentUser.clubId)
+        .maybeSingle();
+      if (cancelled) return;
+      if (error) {
+        console.error("No se pudo cargar el club del referente invitado:", error);
+        setOperationalReferenteClub(null);
+        return;
+      }
+      setOperationalReferenteClub(data || null);
+    };
+    loadOperationalReferenteClub();
+    return () => { cancelled = true; };
+  }, [isOperationalReferente, currentUser?.clubId]);
+
   const isAdmin = currentUser?.role === "admin" && !isOperationalReferente;
   const isDirectivo = currentUser?.role === "directivo" && !isOperationalReferente;
   const isArbitro = currentUser?.role === "arbitro" && !isOperationalReferente;
@@ -6587,7 +6613,9 @@ export function TournamenSportApp() {
                   }}
                   className="tc-admin-label"
                 >
-                  {isAdmin ? "Administrador" : isDirectivo ? "Directivo" : isArbitro ? "Árbitro" : "Referente"}
+                  {isOperationalReferente
+                    ? (operationalReferenteClub?.name || "Club")
+                    : isAdmin ? "Administrador" : isDirectivo ? "Directivo" : isArbitro ? "Árbitro" : "Referente"}
                 </span>
 
                 <h2
@@ -6599,7 +6627,9 @@ export function TournamenSportApp() {
                   }}
                   className="tc-admin-username"
                 >
-                  {currentUser.username}
+                  {isOperationalReferente
+                    ? (currentUser.operationalFullName || currentUser.operationalAlias || "Referente")
+                    : currentUser.username}
                 </h2>
               </div>
             </div>
