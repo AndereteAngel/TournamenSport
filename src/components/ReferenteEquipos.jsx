@@ -149,7 +149,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
   }, [loadParticipations]);
 
   useEffect(() => {
-    if (mode !== "equipos" || currentUser?.role !== "directivo") {
+    if (mode !== "equipos" || !["admin", "directivo"].includes(currentUser?.role)) {
       setManagedClubs([]);
       return undefined;
     }
@@ -359,7 +359,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
   const isManager = currentUser?.role === "admin" || currentUser?.role === "directivo";
   const isRegistrationScreen = mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && rosterView === "inscripcion";
   const isRosterMenuScreen = mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && rosterView === "menu";
-  const clubs = currentUser?.role === "directivo"
+  const clubs = isManager
     ? managedClubs
     : [...new Map(participations.map((item) => [item.club_id, item])).values()];
   const activeClubId = currentUser?.role === "referente"
@@ -521,13 +521,13 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
 
         {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", borderRadius: "8px", padding: ".75rem" }}>{error}</p>}
         {notice && <p role="status" style={{ color: "#bbf7d0", background: "#052e16", border: "1px solid #166534", borderRadius: "8px", padding: ".75rem" }}>{notice}</p>}
-        {mode === "equipos" && currentUser?.role === "directivo" && activeClubId && !selectedSection && (
+        {mode === "equipos" && isManager && activeClubId && !selectedSection && (
           <FefutinClubManagementTools clubId={activeClubId} clubName={selectedClub?.club_name} />
         )}
 
         {loading ? (
           <p style={{ color: "#ddd", textAlign: "center", padding: "2rem" }}>Cargando clubes y categorías...</p>
-        ) : mode !== "torneos" && participations.length === 0 && !(mode === "equipos" && currentUser?.role === "directivo" && managedClubs.length > 0) && !(mode === "equipos" && selectedSection === "torneos") && !(mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && ["menu", "inscripcion", "registrados"].includes(rosterView)) ? (
+        ) : mode !== "torneos" && participations.length === 0 && !(mode === "equipos" && isManager && managedClubs.length > 0) && !(mode === "equipos" && selectedSection === "torneos") && !(mode === "equipos" && selectedSection === "listas" && ["referente", "directivo"].includes(currentUser?.role) && ["menu", "inscripcion", "registrados"].includes(rosterView)) ? (
           <div style={{ border: "1px dashed #555", borderRadius: "10px", padding: "1.5rem", textAlign: "center", color: "#ddd", marginTop: "1rem" }}>
             <strong>No hay categorías registradas todavía.</strong>
             <p style={{ color: "#aaa", marginBottom: 0 }}>Podés crear las categorías permanentes desde LISTAS DE BUENA FE. No necesitás estar inscripto en un torneo.</p>
