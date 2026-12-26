@@ -320,11 +320,13 @@ export function FefutinTurnCompetition({
     });
     if (addError) setError(addError.message || "No se pudo agregar la jornada.");
     else {
-      const { error: venueError } = await supabase.rpc("set_fefutin_draft_journey_venue", {
-        p_turn_journey_id: journeyId, p_venue_address: singleVenue ? venueAddress : (newJourneyVenue || venueAddress),
-      });
-      if (venueError) setError(venueError.message || "La jornada se creó, pero no se pudo guardar su sede.");
-      else setNotice("Jornada agregada con todas las categorías y su sede.");
+      if (!singleVenue) {
+        const { error: venueError } = await supabase.rpc("set_fefutin_draft_journey_venue", {
+          p_turn_journey_id: journeyId, p_venue_address: newJourneyVenue || venueAddress,
+        });
+        if (venueError) setError(venueError.message || "La jornada se creó, pero no se pudo guardar su sede.");
+        else setNotice("Jornada agregada con todas las categorías y su sede.");
+      } else setNotice("Jornada agregada con la sede única del día.");
       await loadCompetition();
     }
     setStarting(false);
