@@ -171,6 +171,10 @@ export function FefutinTurnCompetition({
   const [draftEdits, setDraftEdits] = useState({});
   const [draftDates, setDraftDates] = useState({});
   const [newJourneyDate, setNewJourneyDate] = useState(getLocalDateValue);
+  const [venueAddress, setVenueAddress] = useState("");
+  const [singleVenue, setSingleVenue] = useState(false);
+  const [newJourneyVenue, setNewJourneyVenue] = useState("");
+  const [draftVenues, setDraftVenues] = useState({});
 
   const canManage = isAdmin || isDirectivo;
   const loadCompetition = useCallback(async () => {
@@ -190,6 +194,9 @@ export function FefutinTurnCompetition({
       setCompetition(data || null);
       setStartDate(data?.fixture_start_date || getLocalDateValue());
       setDaysBetween(data?.fixture_days_between || 7);
+      setVenueAddress(data?.venue_address || "");
+      setSingleVenue(Boolean(data?.single_venue));
+      setNewJourneyVenue(data?.venue_address || "");
       const nextEdits = {};
       const nextDates = {};
       (data?.categories || []).forEach((category) => {
@@ -207,6 +214,11 @@ export function FefutinTurnCompetition({
       });
       setDraftEdits(nextEdits);
       setDraftDates(nextDates);
+      const nextVenues = {};
+      (data?.categories || []).forEach((category) => (category.rounds || []).forEach((round) => {
+        if (round.turn_journey_id && nextVenues[round.turn_journey_id] === undefined) nextVenues[round.turn_journey_id] = round.venue_address || "";
+      }));
+      setDraftVenues(nextVenues);
       const firstCategory = data?.categories?.[0]?.tournament_category_id;
       setSelectedCategoryId((current) =>
         current && data?.categories?.some((item) => item.tournament_category_id === current)
@@ -265,6 +277,7 @@ export function FefutinTurnCompetition({
         id: round.turn_journey_id,
         number: round.round_number,
         scheduled_date: round.scheduled_date || "",
+        venue_address: round.venue_address || "",
         roundId: null,
         matches: [],
       });
@@ -302,12 +315,18 @@ export function FefutinTurnCompetition({
   const addDraftJourney = async () => {
     if (!newJourneyDate) { setError("Elegí la fecha de la jornada."); return; }
     setStarting(true); setError(""); setNotice("");
-    const { error: addError } = await supabase.rpc("add_fefutin_draft_journey", {
-      p_turn_id: turn.turn_id,
-      p_scheduled_date: newJourneyDate,
+    const { data: journeyId, error: addError } = await supabase.rpc("add_fefutin_draft_journey", {
+      p_turn_id: turn.turn_id, p_scheduled_date: newJourneyDate,
     });
     if (addError) setError(addError.message || "No se pudo agregar la jornada.");
-    else { setNotice("Jornada agregada con todas las categorías. Ahora podés cargar sus cruces."); await loadCompetition(); }
+    else {
+      const { error: venueError } = await supabase.rpc("set_fefutin_draft_journey_venue", {
+        p_turn_journey_id: journeyId, p_venue_address: singleVenue ? venueAddress : (newJourneyVenue || venueAddress),
+      });
+      if (venueError) setError(venueError.message || "La jornada se creó, pero no se pudo guardar su sede.");
+      else setNotice("Jornada agregada con todas las categorías y su sede.");
+      await loadCompetition();
+    }
     setStarting(false);
   };
 
@@ -355,7 +374,12 @@ export function FefutinTurnCompetition({
       setError("El generador automático admite por ahora categorías todos-contra-todos. Podés elegir el modo manual.");
       return;
     }
+    if (!venueAddress.trim()) { setError("Ingresá la sede de juego para este día de competencia."); return; }
     setStarting(true); setError(""); setNotice("");
+    const { error: venueConfigError } = await supabase.rpc("configure_fefutin_turn_venues", {
+      p_turn_id: turn.turn_id, p_single_venue: singleVenue, p_venue_address: venueAddress.trim(),
+    });
+    if (venueConfigError) { setError(venueConfigError.message || "No se pudo guardar la configuración de sedes."); setStarting(false); return; }
     const { data, error: startError } = await supabase.rpc("prepare_fefutin_turn_fixture", {
       p_turn_id: turn.turn_id,
       p_mode: fixtureMode,
@@ -408,6 +432,14 @@ export function FefutinTurnCompetition({
               <option value="manual">Manual · armar desde cero</option>
             </select>
           </label>
+          <label style={{ display: "grid", gap: ".3rem", fontSize: ".78rem" }}>Sede de juego
+            <input type="text" value={venueAddress} onChange={(event) => setVenueAddress(event.target.value)} placeholder="Ej.: Club Luzuriaga, dirección" maxLength={240} style={{ padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }} />
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: ".55rem", color: "#fff", fontSize: ".8rem", fontWeight: 800 }}>
+            <input type="checkbox" checked={singleVenue} onChange={(event) => setSingleVenue(event.target.checked)} style={{ width: "18px", height: "18px", accentColor: "#ff0000" }} />
+            SEDE ÚNICA PARA TODAS LAS JORNADAS
+          </label>
+          <p style={{ color: "#aaa", fontSize: ".72rem", margin: 0 }}>{singleVenue ? "Esta dirección quedará fijada en todas las jornadas y partidos del día." : "La dirección se propone para las jornadas, pero podrás modificarla individualmente en el fixture."}</p>
           {fixtureMode !== "manual" && <>
             <label style={{ display: "grid", gap: ".3rem", fontSize: ".78rem" }}>Fecha de inicio
               <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} style={{ padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }} />
@@ -440,6 +472,9 @@ export function FefutinTurnCompetition({
             <div style={{ display: "flex", gap: ".5rem", alignItems: "end", flexWrap: "wrap" }}>
               <label style={{ display: "grid", gap: ".25rem", fontSize: ".76rem", flex: "1 1 160px" }}>Fecha de la nueva jornada
                 <input type="date" value={newJourneyDate} onChange={(event) => setNewJourneyDate(event.target.value)} style={{ padding: ".6rem", borderRadius: "7px", background: "#fff", color: "#171c27", width: "100%", boxSizing: "border-box" }} />
+              </label>
+              <label style={{ display: "grid", gap: ".25rem", fontSize: ".76rem", flex: "1 1 220px" }}>Sede de la nueva jornada
+                <input type="text" value={singleVenue ? venueAddress : newJourneyVenue} onChange={(event) => setNewJourneyVenue(event.target.value)} disabled={singleVenue} placeholder="Dirección de juego" style={{ padding: ".6rem", borderRadius: "7px", background: singleVenue ? "#303744" : "#fff", color: singleVenue ? "#aaa" : "#171c27", width: "100%", boxSizing: "border-box" }} />
               </label>
               <button type="button" onClick={addDraftJourney} disabled={starting} style={{ padding: ".65rem .8rem", border: 0, borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>+ AGREGAR JORNADA</button>
             </div>
