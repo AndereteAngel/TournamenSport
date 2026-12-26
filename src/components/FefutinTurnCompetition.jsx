@@ -335,11 +335,17 @@ export function FefutinTurnCompetition({
     if (!date) { setError("Elegí una fecha para la jornada."); return; }
     setStarting(true); setError(""); setNotice("");
     const { error: dateError } = await supabase.rpc("set_fefutin_draft_journey_date", {
-      p_turn_journey_id: journeyId,
-      p_scheduled_date: date,
+      p_turn_journey_id: journeyId, p_scheduled_date: date,
     });
-    if (dateError) setError(dateError.message || "No se pudo actualizar la fecha.");
-    else { setNotice("Fecha de jornada actualizada."); await loadCompetition(); }
+    if (dateError) { setError(dateError.message || "No se pudo actualizar la fecha."); setStarting(false); return; }
+    if (!singleVenue) {
+      const { error: venueError } = await supabase.rpc("set_fefutin_draft_journey_venue", {
+        p_turn_journey_id: journeyId, p_venue_address: draftVenues[journeyId] || "",
+      });
+      if (venueError) { setError(venueError.message || "No se pudo actualizar la sede."); setStarting(false); return; }
+    }
+    setNotice("Fecha y sede de jornada actualizadas.");
+    await loadCompetition();
     setStarting(false);
   };
 
@@ -481,9 +487,14 @@ export function FefutinTurnCompetition({
             {draftJourneys.map((journey) => (
               <div key={journey.id} style={{ display: "grid", gridTemplateColumns: "minmax(76px,.65fr) minmax(0,1.35fr) auto", gap: ".55rem", alignItems: "center", padding: ".7rem", background: "#171c27", border: "1px solid #303744", borderRadius: "10px", minWidth: 0, boxSizing: "border-box" }}>
                 <strong style={{ color: "#fff", fontSize: ".82rem", lineHeight: 1.2 }}>Jornada {journey.number}</strong>
-                <label style={{ display: "grid", gap: ".3rem", minWidth: 0, fontSize: ".68rem", color: "#cbd5e1", fontWeight: 700 }}>FECHA
-                  <input type="date" value={draftDates[journey.id] ?? journey.scheduled_date} onChange={(event) => setDraftDates((current) => ({ ...current, [journey.id]: event.target.value }))} style={{ minWidth: 0, width: "100%", maxWidth: "100%", padding: ".58rem .45rem", border: "1px solid #687080", borderRadius: "8px", background: "#101010", color: "#fff", boxSizing: "border-box", fontSize: ".82rem" }} />
-                </label>
+                <div style={{ display: "grid", gap: ".4rem", minWidth: 0 }}>
+                  <label style={{ display: "grid", gap: ".3rem", minWidth: 0, fontSize: ".68rem", color: "#cbd5e1", fontWeight: 700 }}>FECHA
+                    <input type="date" value={draftDates[journey.id] ?? journey.scheduled_date} onChange={(event) => setDraftDates((current) => ({ ...current, [journey.id]: event.target.value }))} style={{ minWidth: 0, width: "100%", maxWidth: "100%", padding: ".58rem .45rem", border: "1px solid #687080", borderRadius: "8px", background: "#101010", color: "#fff", boxSizing: "border-box", fontSize: ".82rem" }} />
+                  </label>
+                  {!singleVenue ? <label style={{ display: "grid", gap: ".3rem", minWidth: 0, fontSize: ".68rem", color: "#cbd5e1", fontWeight: 700 }}>SEDE DE JUEGO
+                    <input type="text" value={draftVenues[journey.id] ?? journey.venue_address ?? ""} onChange={(event) => setDraftVenues((current) => ({ ...current, [journey.id]: event.target.value }))} placeholder="Dirección de juego" style={{ minWidth: 0, width: "100%", padding: ".58rem .45rem", border: "1px solid #687080", borderRadius: "8px", background: "#101010", color: "#fff", boxSizing: "border-box", fontSize: ".82rem" }} />
+                  </label> : <small style={{ color: "#aaa" }}>Sede única: {venueAddress}</small>}
+                </div>
                 <button type="button" onClick={() => saveDraftJourneyDate(journey.id)} disabled={starting} style={{ alignSelf: "end", padding: ".62rem .7rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, fontSize: ".68rem", whiteSpace: "nowrap" }}>GUARDAR</button>
               </div>
             ))}
