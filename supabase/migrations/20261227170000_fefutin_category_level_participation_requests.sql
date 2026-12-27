@@ -156,7 +156,7 @@ begin
       reviewed_by, reviewed_at, participation_request_id
     )
     select distinct tc.id, v_club.id, 'pendiente', v_user_id, now(),
-      null, null, v_request_id
+      null::uuid, null::timestamptz, v_request_id
     from public.fefutin_tournament_categories tc
     where tc.id = any(p_category_ids)
       and tc.tournament_id = p_tournament_id
