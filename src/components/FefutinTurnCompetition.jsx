@@ -426,6 +426,34 @@ export function FefutinTurnCompetition({
         )}
       </header>
 
+      <section aria-label="Clubes inscriptos" style={{ display: "grid", gap: ".75rem", margin: "0 0 .9rem", padding: ".9rem", background: "linear-gradient(145deg, #202938 0%, #171c27 100%)", border: "1px solid #3b4657", borderLeft: "3px solid #ff0000", borderRadius: "12px" }}>
+        <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".6rem", flexWrap: "wrap" }}>
+          <strong style={{ color: "#fff", fontSize: ".86rem", letterSpacing: ".04em" }}>CLUBES INSCRIPTOS</strong>
+          <small style={{ color: "#aeb8c7", fontSize: ".7rem" }}>{categories.reduce((total, category) => total + (category.clubs || []).length, 0)} inscripciones por categoría</small>
+        </header>
+        {categories.length ? categories.map((category) => {
+          const registeredClubs = [...new Map((category.clubs || []).map((club) => [String(club.club_id || club.club_name), club])).values()];
+          return (
+            <div key={category.tournament_category_id} style={{ display: "grid", gap: ".5rem" }}>
+              <strong style={{ color: "#ff0000", fontSize: ".72rem", letterSpacing: ".06em" }}>{category.name}</strong>
+              {registeredClubs.length ? (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(105px, 1fr))", gap: ".5rem" }}>
+                  {registeredClubs.map((club) => {
+                    const logoUrl = club.logo_path ? supabase.storage.from("fefutin-clubs").getPublicUrl(club.logo_path).data.publicUrl : null;
+                    return (
+                      <div key={club.club_id || club.club_name} title={club.club_name} style={{ display: "grid", justifyItems: "center", alignContent: "start", gap: ".4rem", minWidth: 0, padding: ".65rem .45rem", border: "1px solid rgba(174,184,199,.18)", borderRadius: "9px", background: "rgba(10,14,21,.58)", textAlign: "center" }}>
+                        {logoUrl ? <img src={logoUrl} alt={`Escudo de ${club.club_name}`} loading="lazy" style={{ width: "54px", height: "54px", objectFit: "contain" }} /> : <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: "54px", height: "54px", fontSize: "1.8rem" }}>⚽</span>}
+                        <strong style={{ color: "#fff", fontSize: ".7rem", lineHeight: 1.2, overflowWrap: "anywhere" }}>{club.club_name}</strong>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : <small style={{ color: "#9ca3af", fontSize: ".72rem" }}>Todavía no hay clubes inscriptos en esta categoría.</small>}
+            </div>
+          );
+        }) : <small style={{ color: "#9ca3af", fontSize: ".72rem" }}>Todavía no hay categorías configuradas.</small>}
+      </section>
+
       {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", borderRadius: "8px", padding: ".75rem" }}>{error}</p>}
       {notice && <p role="status" style={{ color: "#bbf7d0", background: "#052e16", border: "1px solid #166534", borderRadius: "8px", padding: ".75rem" }}>{notice}</p>}
 
