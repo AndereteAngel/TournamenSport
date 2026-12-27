@@ -27,6 +27,8 @@ export function ReferenteTorneoSolicitudes({ currentUser, onBack, onSubmitted })
   const [notice, setNotice] = useState("");
   const [clubs, setClubs] = useState([]);
   const [selectedClubId, setSelectedClubId] = useState("");
+  const [categoryStatuses, setCategoryStatuses] = useState({});
+  const [selectedCategoriesByTurn, setSelectedCategoriesByTurn] = useState({});
   const isDirectivo = currentUser?.role === "directivo";
 
   const loadData = useCallback(async () => {
@@ -37,12 +39,14 @@ export function ReferenteTorneoSolicitudes({ currentUser, onBack, onSubmitted })
       if (turnsResult.error) throw turnsResult.error;
 
       let requestsResult;
+      let targetClubForStatuses = null;
       if (isDirectivo) {
         const clubsResult = await supabase.rpc("get_fefutin_active_clubs");
         if (clubsResult.error) throw clubsResult.error;
         const availableClubs = clubsResult.data || [];
         setClubs(availableClubs);
         const targetClubId = selectedClubId || availableClubs[0]?.club_id || "";
+        targetClubForStatuses = targetClubId || null;
         if (!selectedClubId && targetClubId) setSelectedClubId(targetClubId);
         requestsResult = targetClubId
           ? await supabase.rpc("get_fefutin_my_tournament_requests", { p_club_id: targetClubId })
@@ -52,6 +56,13 @@ export function ReferenteTorneoSolicitudes({ currentUser, onBack, onSubmitted })
       }
 
       if (requestsResult.error) throw requestsResult.error;
+
+      const statusesResult = await supabase.rpc("get_fefutin_my_tournament_category_statuses",
+        isDirectivo ? { p_club_id: targetClubForStatuses } : {}
+      );
+      if (statusesResult.error) throw statusesResult.error;
+      setCategoryStatuses(Object.fromEntries((statusesResult.data || []).map((item) => [item.tournament_category_id, String(item.status || "").toLowerCase()])));
+      setSelectedCategoriesByTurn({});
 
       const allTurns = (turnsResult.data || []).map((turn) => ({
         tournamentId: turn.tournament_id,
@@ -77,8 +88,8 @@ export function ReferenteTorneoSolicitudes({ currentUser, onBack, onSubmitted })
 
   useEffect(() => { loadData(); }, [loadData]);
 
-  const requestTournament = async (turn) => {
-    if (sendingId || !turn?.tournamentId || !turn?.id) return;
+  const requestTournament = async (turn, categoryIds) => {
+    if (sendingId || !turn?.tournamentId || !turn?.id || !Array.isArray(categoryIds) || !categoryIds.length) return;
     const requestKey = `${turn.tournamentId}-${turn.id}`;
     setSendingId(requestKey);
     setError("");
@@ -88,12 +99,13 @@ export function ReferenteTorneoSolicitudes({ currentUser, onBack, onSubmitted })
       const requestArgs = {
         p_tournament_id: turn.tournamentId,
         p_turn_id: turn.id,
-        ...(isDirectivo ? { p_club_id: selectedClubId } : {}),
+        p_category_ids: categoryIds,
+        p_club_id: isDirectivo ? selectedClubId : null,
       };
-      const { error: requestError } = await supabase.rpc("submit_fefutin_club_tournament_request", requestArgs);
+      const { error: requestError } = await supabase.rpc("submit_fefutin_club_category_participation_request", requestArgs);
       if (requestError) throw requestError;
 
-      setNotice(`Solicitud enviada para ${turn.tournamentTitle} · ${turn.turno}. Incluye las categorías abiertas de ese día y quedó pendiente de aprobación.`);
+      setNotice(`Solicitud enviada para ${turn.tournamentTitle} · ${turn.turno}. ${categoryIds.length} categoría(s) quedaron pendientes de aprobación.`);
       await loadData();
       onSubmitted?.();
     } catch (requestError) {
@@ -102,6 +114,16 @@ export function ReferenteTorneoSolicitudes({ currentUser, onBack, onSubmitted })
     } finally {
       setSendingId(null);
     }
+  };
+
+  const toggleCategory = (turnKey, categoryId) => {
+    setSelectedCategoriesByTurn((current) => {
+      const selected = current[turnKey] || [];
+      const next = selected.includes(categoryId)
+        ? selected.filter((id) => id !== categoryId)
+        : [...selected, categoryId];
+      return { ...current, [turnKey]: next };
+    });
   };
 
   return (
@@ -137,48 +159,87 @@ export function ReferenteTorneoSolicitudes({ currentUser, onBack, onSubmitted })
                   String(item.tournament_id) === String(turn.tournamentId) &&
                   String(item.turn_id) === String(turn.id)
                 );
-                const isApproved = request?.status === "aprobado";
                 const isPending = request?.status === "pendiente";
                 const isOpen = turn.status === "inscripcion" && turn.categories.some((category) => String(category.status || "").toLowerCase() === "inscripcion");
                 const categories = turn.categories.map((category) => category.name);
                 const requestKey = `${turn.tournamentId}-${turn.id}`;
+                const selectableCategories = turn.categories.filter((category) =>
+                  String(category.status || "").toLowerCase() === "inscripcion" &&
+                  !["pendiente", "aprobado"].includes(categoryStatuses[category.tournament_category_id])
+                );
+                const pendingCategories = turn.categories.filter((category) =>
+                  categoryStatuses[category.tournament_category_id] === "pendiente"
+                );
+                const enrolledCategories = turn.categories.filter((category) =>
+                  categoryStatuses[category.tournament_category_id] === "aprobado"
+                );
+                const selectedIds = (selectedCategoriesByTurn[requestKey] || []).filter((id) =>
+                  selectableCategories.some((category) => category.tournament_category_id === id)
+                );
+                const allSelectableIds = selectableCategories.map((category) => category.tournament_category_id);
 
                 return (
                   <article key={requestKey} style={{ display: "grid", gap: ".65rem", padding: ".9rem", border: "1px solid #444", borderRadius: "9px", background: "#111", minWidth: 0 }}>
                     <strong style={{ color: "#fff", display: "block", overflowWrap: "anywhere" }}>{turn.tournamentTitle}</strong>
                     <span style={{ color: "#ffb3bf", fontSize: ".82rem" }}>{turn.branchName} · {turn.turno}</span>
                     <span style={{ color: "#ddd", fontSize: ".82rem" }}>{categories.join(" · ")}</span>
-                    {isApproved ? (
-                      <span style={{ display: "inline-flex", width: "100%", boxSizing: "border-box", justifyContent: "center", color: "#86efac", background: "#052e16", border: "1px solid #166534", borderRadius: "7px", padding: ".7rem", fontWeight: 900, fontSize: ".8rem" }}>
-                        ✓ CLUB HABILITADO · {categories.length} CATEGORÍA(S)
+                    {enrolledCategories.length > 0 && (
+                      <span style={{ color: "#86efac", fontSize: ".8rem" }}>
+                        ✓ YA INSCRIPTO: {enrolledCategories.map((category) => category.name).join(" · ")}
                       </span>
-                    ) : isPending ? (
-                      <span style={{ display: "inline-flex", width: "100%", boxSizing: "border-box", justifyContent: "center", color: "#fde68a", background: "#422006", border: "1px solid #a16207", borderRadius: "7px", padding: ".7rem", fontWeight: 900, fontSize: ".8rem", textAlign: "center" }}>
-                        SOLICITUD PENDIENTE DE APROBACIÓN
+                    )}
+                    {pendingCategories.length > 0 && (
+                      <span style={{ color: "#fde68a", fontSize: ".8rem" }}>
+                        SOLICITUD PENDIENTE: {pendingCategories.map((category) => category.name).join(" · ")}
                       </span>
-                    ) : request?.status === "desestimado" && isOpen ? (
-                      <div style={{ display: "grid", gap: ".5rem" }}>
-                        <span style={{ color: "#fca5a5", fontSize: ".82rem" }}>SOLICITUD ANTERIOR DESESTIMADA · Podés volver a solicitar la inscripción mientras siga abierta.</span>
+                    )}
+                    {request?.status === "desestimado" && (
+                      <span style={{ color: "#fca5a5", fontSize: ".8rem" }}>
+                        SOLICITUD ANTERIOR DESESTIMADA · Podés volver a pedir las categorías que sigan abiertas.
+                      </span>
+                    )}
+                    {isPending ? (
+                      <span style={{ color: "#fde68a", fontSize: ".82rem" }}>
+                        Esperá la resolución de las categorías pendientes antes de enviar otra solicitud para este día.
+                      </span>
+                    ) : isOpen && selectableCategories.length > 0 ? (
+                      <div style={{ display: "grid", gap: ".65rem" }}>
+                        <strong style={{ color: "#fff", fontSize: ".82rem" }}>ELEGÍ LAS CATEGORÍAS</strong>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(145px, 1fr))", gap: ".45rem" }}>
+                          {selectableCategories.map((category) => {
+                            const categoryId = category.tournament_category_id;
+                            return (
+                              <label key={categoryId} style={{ display: "flex", alignItems: "center", gap: ".5rem", padding: ".6rem", border: "1px solid #555", borderRadius: "7px", color: "#fff", background: "#1b1b1b", fontSize: ".84rem" }}>
+                                <input
+                                  type="checkbox"
+                                  checked={selectedIds.includes(categoryId)}
+                                  onChange={() => toggleCategory(requestKey, categoryId)}
+                                  style={{ width: "18px", height: "18px", accentColor: "#ff0000" }}
+                                />
+                                {category.name}
+                              </label>
+                            );
+                          })}
+                        </div>
                         <button
                           type="button"
                           style={{ ...buttonStyle, display: "block", width: "100%", minHeight: "44px", boxSizing: "border-box", fontSize: ".86rem" }}
                           disabled={Boolean(sendingId)}
-                          onClick={() => requestTournament(turn)}
+                          onClick={() => requestTournament(turn, allSelectableIds)}
                         >
-                          {sendingId === requestKey ? "ENVIANDO..." : "VOLVER A SOLICITAR INSCRIPCIÓN"}
+                          {sendingId === requestKey ? "ENVIANDO..." : "SOLICITAR INSCRIPCIÓN · TODA LA TIRA"}
+                        </button>
+                        <button
+                          type="button"
+                          style={{ ...buttonStyle, background: "#171c27", borderColor: "#ff0000", display: "block", width: "100%", minHeight: "44px", boxSizing: "border-box", fontSize: ".86rem" }}
+                          disabled={Boolean(sendingId) || selectedIds.length === 0}
+                          onClick={() => requestTournament(turn, selectedIds)}
+                        >
+                          {sendingId === requestKey ? "ENVIANDO..." : `SOLICITAR CATEGORÍAS SELECCIONADAS (${selectedIds.length})`}
                         </button>
                       </div>
-                    ) : request?.status === "desestimado" ? (
-                      <span style={{ color: "#ff0000", fontSize: ".82rem" }}>SOLICITUD DESESTIMADA · La inscripción de este día ya está cerrada.</span>
                     ) : isOpen ? (
-                      <button
-                        type="button"
-                        style={{ ...buttonStyle, display: "block", width: "100%", minHeight: "44px", boxSizing: "border-box", fontSize: ".86rem" }}
-                        disabled={Boolean(sendingId)}
-                        onClick={() => requestTournament(turn)}
-                      >
-                        {sendingId === requestKey ? "ENVIANDO..." : "SOLICITAR INSCRIPCIÓN · TODA LA TIRA"}
-                      </button>
+                      <span style={{ color: "#aaa", fontSize: ".82rem" }}>No quedan categorías abiertas para solicitar en este día.</span>
                     ) : (
                       <span style={{ color: "#aaa", fontSize: ".82rem" }}>INSCRIPCIÓN CERRADA</span>
                     )}
@@ -227,7 +288,7 @@ export function FefutinClubTournamentRequests({ onChanged }) {
     if (processingId) return;
     const confirmed = window.confirm(
       approve
-        ? `¿Aprobar la participación de ${request.club_name} en "${request.tournament_title}"? Se habilitará en todas las categorías activas de ese día.`
+        ? `¿Aprobar la participación de ${request.club_name} en "${request.tournament_title}"? Se habilitarán únicamente las categorías solicitadas.`
         : `¿Desestimar la solicitud de ${request.club_name} para "${request.tournament_title}"?`
     );
     if (!confirmed) return;
