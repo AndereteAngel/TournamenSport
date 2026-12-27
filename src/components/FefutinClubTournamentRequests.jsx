@@ -156,8 +156,20 @@ export function ReferenteTorneoSolicitudes({ currentUser, onBack, onSubmitted })
                       <span style={{ display: "inline-flex", width: "100%", boxSizing: "border-box", justifyContent: "center", color: "#fde68a", background: "#422006", border: "1px solid #a16207", borderRadius: "7px", padding: ".7rem", fontWeight: 900, fontSize: ".8rem", textAlign: "center" }}>
                         SOLICITUD PENDIENTE DE APROBACIÓN
                       </span>
+                    ) : request?.status === "desestimado" && isOpen ? (
+                      <div style={{ display: "grid", gap: ".5rem" }}>
+                        <span style={{ color: "#fca5a5", fontSize: ".82rem" }}>SOLICITUD ANTERIOR DESESTIMADA · Podés volver a solicitar la inscripción mientras siga abierta.</span>
+                        <button
+                          type="button"
+                          style={{ ...buttonStyle, display: "block", width: "100%", minHeight: "44px", boxSizing: "border-box", fontSize: ".86rem" }}
+                          disabled={Boolean(sendingId)}
+                          onClick={() => requestTournament(turn)}
+                        >
+                          {sendingId === requestKey ? "ENVIANDO..." : "VOLVER A SOLICITAR INSCRIPCIÓN"}
+                        </button>
+                      </div>
                     ) : request?.status === "desestimado" ? (
-                      <span style={{ color: "#ff0000", fontSize: ".82rem" }}>SOLICITUD DESESTIMADA · Contactá a FEFUTIN si necesitás revisar la decisión.</span>
+                      <span style={{ color: "#ff0000", fontSize: ".82rem" }}>SOLICITUD DESESTIMADA · La inscripción de este día ya está cerrada.</span>
                     ) : isOpen ? (
                       <button
                         type="button"
