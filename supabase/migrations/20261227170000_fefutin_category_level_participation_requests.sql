@@ -280,7 +280,7 @@ end;
 $function$
 
 
-revoke all on function public.submit_fefutin_club_category_participation_request(uuid, uuid, uuid[], uuid) from public;
+revoke all on function public.submit_fefutin_club_category_participation_request(uuid, uuid, uuid[], uuid) from public, anon;
 grant execute on function public.submit_fefutin_club_category_participation_request(uuid, uuid, uuid[], uuid) to authenticated;
-revoke all on function public.get_fefutin_my_tournament_category_statuses(uuid) from public;
+revoke all on function public.get_fefutin_my_tournament_category_statuses(uuid) from public, anon;
 grant execute on function public.get_fefutin_my_tournament_category_statuses(uuid) to authenticated;
