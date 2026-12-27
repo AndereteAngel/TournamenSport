@@ -26,7 +26,6 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack, o
   const [selectedMasterCategoryId, setSelectedMasterCategoryId] = useState("");
   const [photoUrls, setPhotoUrls] = useState({});
   const [form, setForm] = useState(emptyForm);
-  const [newCategory, setNewCategory] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState({ photo: false, front: false, back: false });
@@ -98,30 +97,34 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack, o
     return categoryMatch && searchMatch;
   }), [allPlayers, registryCategory, registrySearch]);
 
-  const createCategory = async () => {
-    const categoryName = masterCategories.find((item) => item.id === selectedMasterCategoryId)?.name || newCategory.trim();
+  const selectMasterCategory = async (categoryId) => {
+    setSelectedMasterCategoryId(categoryId);
+    setForm((previous) => ({ ...previous, categoryId: "" }));
+    setError("");
+    setNotice("");
+    if (!categoryId || !selectedBranchId) return;
     const branchName = branches.find((item) => item.id === selectedBranchId)?.name || "";
-    if (!branchName) { setError("Seleccioná una rama."); return; }
-    if (!categoryName) { setError("Seleccioná una categoría o escribí una nueva."); return; }
+    const categoryName = masterCategories.find((item) => item.id === categoryId)?.name || "";
+    if (!branchName || !categoryName) return;
     const label = branchName + " · " + categoryName;
     const existingRoster = categories.find((item) => labelFor(item).toLocaleLowerCase("es") === label.toLocaleLowerCase("es"));
     if (existingRoster) {
       setForm((previous) => ({ ...previous, categoryId: existingRoster.rosterId }));
-      setNotice("Categoría del plantel seleccionada.");
-      setNewCategory("");
       return;
     }
-    setError("");
-    setNotice("");
+    setSaving(true);
     const createArgs = currentUser?.role === "directivo" || currentUser?.role === "admin"
       ? { p_category_label: label, p_club_id: clubId }
       : { p_category_label: label };
     const { data, error: createError } = await supabase.rpc("create_fefutin_permanent_roster", createArgs);
-    if (createError) { setError(createError.message || "No se pudo crear la categoría."); return; }
-    setNewCategory("");
+    setSaving(false);
+    if (createError || !data) {
+      setError(createError?.message || "No se pudo preparar el plantel para esa categoría.");
+      return;
+    }
+    setForm((previous) => ({ ...previous, categoryId: data }));
     await loadRegistry();
-    if (data) setForm((previous) => ({ ...previous, categoryId: data }));
-    setNotice("Categoría creada. Ya podés inscribir jugadores.");
+    setForm((previous) => ({ ...previous, categoryId: data }));
   };
 
   const cleanupPendingFiles = async (files) => {
@@ -341,27 +344,18 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack, o
           <div style={{ display: "grid", gap: ".5rem", padding: ".7rem", border: "1px solid #444", borderRadius: "9px", background: "#121212" }}>
             <h2 style={{ margin: 0, fontSize: ".86rem" }}>RAMA Y CATEGORÍA DEL JUGADOR</h2>
             <label style={{ display: "grid", gap: ".3rem", color: "#eee", fontSize: ".7rem", fontWeight: 800 }}>RAMA
-              <select value={selectedBranchId} onChange={(event) => { setSelectedBranchId(event.target.value); setSelectedMasterCategoryId(""); setNewCategory(""); setForm((p) => ({ ...p, categoryId: "" })); }} style={{ ...inputStyle, fontSize: ".82rem", padding: ".62rem" }}>
+              <select value={selectedBranchId} onChange={(event) => { setSelectedBranchId(event.target.value); setSelectedMasterCategoryId(""); setForm((p) => ({ ...p, categoryId: "" })); }} style={{ ...inputStyle, fontSize: ".82rem", padding: ".62rem" }}>
                 <option value="">Seleccionar rama</option>
                 {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
               </select>
             </label>
             <label style={{ display: "grid", gap: ".3rem", color: "#eee", fontSize: ".7rem", fontWeight: 800 }}>CATEGORÍA
-              <select value={selectedMasterCategoryId} onChange={(event) => { setSelectedMasterCategoryId(event.target.value); setNewCategory(""); setForm((p) => ({ ...p, categoryId: "" })); }} disabled={!selectedBranchId} style={{ ...inputStyle, fontSize: ".82rem", padding: ".62rem" }}>
+              <select value={selectedMasterCategoryId} onChange={(event) => selectMasterCategory(event.target.value)} disabled={!selectedBranchId} style={{ ...inputStyle, fontSize: ".82rem", padding: ".62rem" }}>
                 <option value="">Seleccionar categoría</option>
                 {masterCategories.filter((item) => item.branch_id === selectedBranchId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
               </select>
             </label>
-            <label style={{ display: "grid", gap: ".25rem", color: "#aaa", fontSize: ".68rem" }}>¿No existe la categoría? Crear dentro de esta rama
-              <input value={newCategory} onChange={(event) => { setNewCategory(event.target.value); setSelectedMasterCategoryId(""); }} placeholder="Nombre de la nueva categoría" maxLength={80} style={{ ...inputStyle, fontSize: ".8rem", padding: ".6rem" }} />
-            </label>
-            <button type="button" onClick={createCategory} disabled={!selectedBranchId || (!selectedMasterCategoryId && !newCategory.trim())} style={{ ...secondaryButton, padding: ".55rem .65rem", fontSize: ".72rem", opacity: !selectedBranchId || (!selectedMasterCategoryId && !newCategory.trim()) ? .5 : 1 }}>＋ CREAR / SELECCIONAR CATEGORÍA DEL PLANTEL</button>
-            <label style={{ display: "grid", gap: ".3rem", color: "#eee", fontSize: ".7rem", fontWeight: 800 }}>CATEGORÍA DEL PLANTEL
-              <select required value={form.categoryId} onChange={(event) => setForm((p) => ({ ...p, categoryId: event.target.value }))} style={{ ...inputStyle, fontSize: ".82rem", padding: ".62rem" }}>
-                <option value="">Seleccionar categoría del plantel</option>
-                {categories.map((category) => <option key={category.rosterId} value={category.rosterId}>{labelFor(category)}</option>)}
-              </select>
-            </label>
+            <p style={{ margin: 0, color: "#aaa", fontSize: ".7rem" }}>Al elegir la categoría, queda vinculada automáticamente al plantel del club.</p>
           </div>
           <form onSubmit={submitPlayer} style={{ display: "grid", gap: ".65rem", padding: ".7rem", border: "1px solid #ff0000", borderRadius: "9px", background: "#121212", minWidth: 0 }}>
             <h2 style={{ margin: 0, fontSize: ".86rem" }}>DATOS DEL JUGADOR</h2>
@@ -392,7 +386,7 @@ export function FefutinPlayerRegistry({ currentUser, clubId, clubName, onBack, o
               ))}
             </div>
             <button type="submit" disabled={saving || loading || categories.length === 0 || Object.values(uploading).some(Boolean)} style={{ ...primaryButton, minHeight: "43px", padding: ".6rem", fontSize: ".78rem", opacity: saving || loading || categories.length === 0 || Object.values(uploading).some(Boolean) ? .55 : 1 }}>{saving ? "GUARDANDO…" : "INSCRIBIR JUGADOR"}</button>
-            {categories.length === 0 && !loading && <p style={{ margin: 0, color: "#facc15", fontSize: ".74rem" }}>Creá una categoría para habilitar la inscripción.</p>}
+            {!form.categoryId && !loading && <p style={{ margin: 0, color: "#facc15", fontSize: ".74rem" }}>Seleccioná una rama y una categoría para continuar.</p>}
           </form>
         </section>
       ) : (
