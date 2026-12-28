@@ -345,26 +345,17 @@ export function FefutinPlayerApprovals() {
                             </>}
                           </div>
 
-                          {canActivate ? (
-                            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: ".55rem" }}>
-                              <button type="button" className="cr-btn-gold" disabled={busy} onClick={() => decide(player)} style={{ minWidth: 0, minHeight: "42px", padding: ".55rem .45rem", fontSize: ".74rem", whiteSpace: "normal" }}>
-                                {busy ? "Procesando..." : "ACTIVAR"}
-                              </button>
-                              <button type="button" className="cr-btn-gold" disabled={busy} onClick={() => decide(player, true)} style={{ minWidth: 0, minHeight: "42px", padding: ".55rem .45rem", fontSize: ".7rem", whiteSpace: "normal", border: "1px solid #22c55e", borderRadius: "7px", background: "linear-gradient(135deg, #123321, #14532d)", color: "#dcfce7", fontWeight: 900, cursor: busy ? "wait" : "pointer" }}>
-                                {busy ? "Procesando..." : "LIBERAR SIN CARGO"}
-                              </button>
-                            </div>
-                          ) : status === "habilitado" ? (
-                            <button type="button" disabled={busy} onClick={() => markNoHabilitado(player)} style={{ width: "100%", minHeight: "40px", padding: ".5rem .7rem", border: "1px solid #b91c1c", borderRadius: "7px", background: "#351015", color: "#fecaca", fontSize: ".72rem", fontWeight: 800, cursor: busy ? "wait" : "pointer" }}>
-                              {busy ? "Procesando..." : "NO HABILITAR"}
+                          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: ".45rem", width: "100%" }}>
+                            <button type="button" className="cr-btn-gold" disabled={busy || !canActivate} onClick={() => decide(player)} style={{ minWidth: 0, minHeight: "44px", padding: ".45rem .25rem", border: "1px solid #ff0000", borderRadius: "7px", background: "#ff0000", color: "#ffffff", fontSize: ".68rem", lineHeight: 1.15, fontWeight: 900, whiteSpace: "normal", cursor: busy || !canActivate ? "not-allowed" : "pointer", opacity: canActivate ? 1 : .45 }}>
+                              {busy ? "Procesando..." : "ACTIVAR"}
                             </button>
-                          ) : (
-                            <span style={{ color: "#888", fontSize: ".68rem" }}>En buzón</span>
-                          )}
-
-                          <button type="button" className="cr-btn-gold" disabled={busy} onClick={() => deletePlayer(player)} style={{ width: "100%", minHeight: "42px", padding: ".5rem .7rem", border: "1px solid #ef4444", borderRadius: "7px", background: "linear-gradient(135deg, #3b0b12, #7f1d1d)", color: "#fee2e2", fontSize: ".72rem", fontWeight: 900, cursor: busy ? "wait" : "pointer" }}>
-                            {busy ? "Procesando..." : "ELIMINAR JUGADOR"}
-                          </button>
+                            <button type="button" className="cr-btn-gold" disabled={busy || !canActivate} onClick={() => decide(player, true)} style={{ minWidth: 0, minHeight: "44px", padding: ".45rem .25rem", border: "1px solid #ff0000", borderRadius: "7px", background: "#111111", color: "#ffffff", fontSize: ".65rem", lineHeight: 1.15, fontWeight: 900, whiteSpace: "normal", cursor: busy || !canActivate ? "not-allowed" : "pointer", opacity: canActivate ? 1 : .45 }}>
+                              {busy ? "Procesando..." : "LIBERAR SIN CARGO"}
+                            </button>
+                            <button type="button" className="cr-btn-gold" disabled={busy} onClick={() => deletePlayer(player)} style={{ minWidth: 0, minHeight: "44px", padding: ".45rem .25rem", border: "1px solid #ff0000", borderRadius: "7px", background: "#ffffff", color: "#171717", fontSize: ".68rem", lineHeight: 1.15, fontWeight: 900, whiteSpace: "normal", cursor: busy ? "wait" : "pointer" }}>
+                              {busy ? "Procesando..." : "ELIMINAR"}
+                            </button>
+                          </div>
                         </div>                      );
                     })}
                   </div>
