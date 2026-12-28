@@ -62,6 +62,11 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
   const [rosterView, setRosterView] = useState("inscripcion");
   const [registrationPlayer, setRegistrationPlayer] = useState({ first_name: "", last_name: "", dni: "", birth_date: "", category_roster_id: "", photo_path: "", dni_front_path: "", dni_back_path: "" });
   const [registrationUploads, setRegistrationUploads] = useState({ photo: false, front: false, back: false });
+  const [editingClubData, setEditingClubData] = useState(false);
+  const [clubDataDraft, setClubDataDraft] = useState({ headquarters_address: "", court_type: "", referente_phone: "" });
+  const [clubDataLoading, setClubDataLoading] = useState(false);
+  const [clubDataSaving, setClubDataSaving] = useState(false);
+  const [clubInstitutionalData, setClubInstitutionalData] = useState(null);
 
   const loadParticipations = useCallback(async () => {
     setLoading(true);
@@ -431,6 +436,64 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
     return () => { cancelled = true; };
   }, [mode, selectedSection, activeClubId, clubTournamentRefreshKey]);
   const club = selectedClub || participations[0] || clubProfile;
+  useEffect(() => {
+    if (mode !== "equipos" || selectedSection !== "datos" || !activeClubId) return undefined;
+    let cancelled = false;
+    const loadInstitutionalData = async () => {
+      setClubDataLoading(true);
+      const { data, error: loadError } = await supabase
+        .from("fefutin_clubs")
+        .select("id, headquarters_address, court_type, referente_phone")
+        .eq("id", activeClubId)
+        .maybeSingle();
+      if (cancelled) return;
+      if (loadError) {
+        setError(loadError.message || "No se pudieron cargar los datos del club.");
+      } else if (data) {
+        setClubInstitutionalData(data);
+        setClubDataDraft({
+          headquarters_address: data.headquarters_address || "",
+          court_type: data.court_type || "",
+          referente_phone: data.referente_phone || "",
+        });
+      }
+      setClubDataLoading(false);
+    };
+    loadInstitutionalData();
+    return () => { cancelled = true; };
+  }, [mode, selectedSection, activeClubId]);
+
+  const saveClubInstitutionalData = async () => {
+    if (!activeClubId || !clubInstitutionalData) return;
+    setClubDataSaving(true);
+    setError("");
+    setNotice("");
+    const payload = {
+      headquarters_address: clubDataDraft.headquarters_address.trim() || null,
+      court_type: clubDataDraft.court_type.trim() || null,
+      referente_phone: clubDataDraft.referente_phone.trim() || null,
+    };
+    const { data, error: saveError } = await supabase
+      .from("fefutin_clubs")
+      .update(payload)
+      .eq("id", activeClubId)
+      .select("id, headquarters_address, court_type, referente_phone")
+      .maybeSingle();
+    setClubDataSaving(false);
+    if (saveError) {
+      setError(saveError.message || "No se pudieron guardar los datos del club.");
+      return;
+    }
+    if (!data) {
+      setError("No se guardaron los cambios. Verificá que tengas permisos para este club.");
+      return;
+    }
+    setClubInstitutionalData(data);
+    setEditingClubData(false);
+    setNotice("Datos institucionales del club actualizados correctamente.");
+  };
+
+
   const visibleParticipations = mode === "equipos" && activeClubId
     ? participations.filter((item) => item.club_id === activeClubId)
     : participations;
@@ -716,22 +779,39 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
             ) : mode === "equipos" && selectedSection === "datos" ? (
               <div style={{ display: "grid", width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", alignSelf: "stretch", gap: "1.1rem", marginTop: "1.25rem" }}>
                 <section style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", border: "1px solid #ff0000", borderRadius: "12px", background: "#111", padding: "1rem" }}>
-                  <p style={{ color: "#ff0000", fontSize: ".7rem", fontWeight: 900, letterSpacing: ".1em", margin: "0 0 .8rem" }}>DATOS INSTITUCIONALES Y DE CONTACTO</p>
-                  <h3 style={{ color: "#fff", margin: "0 0 1rem", overflowWrap: "anywhere" }}>{club?.club_name}</h3>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: ".9rem" }}>
-                    {[
-                      ["Domicilio de la sede", club?.headquarters_address],
-                      ["Tipo de cancha", club?.court_type],
-                      ["Referente del club", club?.referente_name],
-                      ["Teléfono del referente", club?.referente_phone],
-                      ["Correo del referente", club?.referente_email],
-                    ].map(([label, value]) => (
-                      <div key={label} style={{ padding: ".75rem", borderRadius: "8px", background: "#1b1b1b", minWidth: 0 }}>
-                        <p style={{ margin: "0 0 .25rem", color: "#aaa", fontSize: ".68rem", fontWeight: 800, letterSpacing: ".04em" }}>{label}</p>
-                        <p style={{ margin: 0, color: "#fff", overflowWrap: "anywhere", lineHeight: 1.45 }}>{value || "No registrado"}</p>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: ".75rem", marginBottom: ".8rem" }}>
+                    <p style={{ color: "#ff0000", fontSize: ".7rem", fontWeight: 900, letterSpacing: ".1em", margin: 0 }}>DATOS INSTITUCIONALES Y DE CONTACTO</p>
+                    {!editingClubData ? (
+                      <button type="button" style={buttonStyle} disabled={clubDataLoading || !activeClubId} onClick={() => { setClubDataDraft({ headquarters_address: clubInstitutionalData?.headquarters_address || "", court_type: clubInstitutionalData?.court_type || "", referente_phone: clubInstitutionalData?.referente_phone || "" }); setEditingClubData(true); }}>✎ EDITAR</button>
+                    ) : (
+                      <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
+                        <button type="button" style={buttonStyle} disabled={clubDataSaving} onClick={saveClubInstitutionalData}>{clubDataSaving ? "GUARDANDO..." : "GUARDAR"}</button>
+                        <button type="button" style={{ ...buttonStyle, background: "#333", borderColor: "#777" }} disabled={clubDataSaving} onClick={() => { setEditingClubData(false); setClubDataDraft({ headquarters_address: clubInstitutionalData?.headquarters_address || "", court_type: clubInstitutionalData?.court_type || "", referente_phone: clubInstitutionalData?.referente_phone || "" }); }}>CANCELAR</button>
                       </div>
-                    ))}
+                    )}
                   </div>
+                  <h3 style={{ color: "#fff", margin: "0 0 1rem", overflowWrap: "anywhere" }}>{club?.club_name}</h3>
+                  {clubDataLoading ? <p style={{ color: "#aaa" }}>Cargando datos...</p> : (
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: ".9rem" }}>
+                      {[
+                        ["Domicilio de la sede", "headquarters_address", clubInstitutionalData?.headquarters_address],
+                        ["Tipo de cancha", "court_type", clubInstitutionalData?.court_type],
+                        ["Referente del club", null, club?.referente_name],
+                        ["Teléfono del referente", "referente_phone", clubInstitutionalData?.referente_phone],
+                        ["Correo del referente", null, club?.referente_email],
+                      ].map(([label, field, value]) => (
+                        <div key={label} style={{ padding: ".75rem", borderRadius: "8px", background: "#1b1b1b", minWidth: 0 }}>
+                          <p style={{ margin: "0 0 .4rem", color: "#aaa", fontSize: ".68rem", fontWeight: 800, letterSpacing: ".04em" }}>{label}</p>
+                          {editingClubData && field ? (
+                            <input value={clubDataDraft[field]} onChange={(event) => setClubDataDraft((previous) => ({ ...previous, [field]: event.target.value }))} style={inputStyle} maxLength={field === "headquarters_address" ? 180 : field === "court_type" ? 80 : 40} />
+                          ) : (
+                            <p style={{ margin: 0, color: "#fff", overflowWrap: "anywhere", lineHeight: 1.45 }}>{value || "No registrado"}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {editingClubData && <p style={{ color: "#aaa", fontSize: ".72rem", margin: ".85rem 0 0" }}>El nombre y correo del referente se muestran desde su perfil; en esta ficha se editan domicilio, tipo de cancha y teléfono.</p>}
                 </section>
               </div>
             ) : (
