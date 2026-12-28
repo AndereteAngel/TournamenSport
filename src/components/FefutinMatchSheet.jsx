@@ -106,6 +106,14 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
         if (!rosterData?.local || !rosterData?.visitor) {
           throw new Error("No se encontraron las inscripciones exactas de ambos clubes para esta categoría y turno.");
         }
+        const { data: disciplinaryRows, error: disciplinaryError } = await supabase.rpc("get_fefutin_match_disciplinary_status", {
+          p_match_id: normalizedMatchId,
+        });
+        if (disciplinaryError) throw disciplinaryError;
+        const disciplinaryByPlayer = new Map((disciplinaryRows || []).map((item) => [
+          `${item.player_id}:${item.club_id}`,
+          Number(item.remaining_dates || 0),
+        ]));
         normalizedRoster = rosterData;
         const rosterClubIds = [rosterData.local.club_id, rosterData.visitor.club_id].filter(Boolean);
         const { data: rosterClubs, error: rosterClubsError } = rosterClubIds.length
@@ -124,26 +132,28 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
           headquarters_address: rosterData.visitor.headquarters_address || "",
           logo_path: (rosterClubs || []).find((club) => club.id === rosterData.visitor.club_id)?.logo_path || "",
         };
-        const toSheetPlayers = (players, clubName) => (players || []).map((player) => ({
-          ...player,
-          player_id: player.player_id,
-          club: clubName,
-          nombre: player.nombre || "",
-          apellido: player.apellido || "",
-          carnet_number: player.carnet_number || "",
-          dni: player.dni || "",
-          numero_camiseta: player.numero_camiseta === "" || player.numero_camiseta == null
-            ? ""
-            : Number(player.numero_camiseta),
-          goles: Number(player.goles || 0),
-          es_capitan: Boolean(player.es_capitan),
-          tarjetas_amarillas: Number(player.tarjetas_amarillas || 0) || "",
-          tarjetas_rojas: Number(player.tarjetas_rojas || 0) || "",
-          estado_habilitacion: getPlayerStatus(player),
-          observaciones: player.observaciones || "",
-        }));
-        local = toSheetPlayers(rosterData.local.players, localName);
-        visitor = toSheetPlayers(rosterData.visitor.players, visitorName);
+        const toSheetPlayers = (players, clubName, clubId) => (players || []).map((player) => {
+          const remainingDates = disciplinaryByPlayer.get(`${player.player_id}:${clubId}`) || 0;
+          return {
+            ...player,
+            player_id: player.player_id,
+            club: clubName,
+            nombre: player.nombre || "",
+            apellido: player.apellido || "",
+            carnet_number: player.carnet_number || "",
+            dni: player.dni || "",
+            numero_camiseta: player.numero_camiseta === "" || player.numero_camiseta == null ? "" : Number(player.numero_camiseta),
+            goles: 0,
+            es_capitan: false,
+            tarjetas_amarillas: "",
+            tarjetas_rojas: "",
+            disciplinary_remaining_dates: remainingDates,
+            estado_habilitacion: remainingDates > 0 ? "SUSPENDIDO" : getPlayerStatus(player),
+            observaciones: player.observaciones || "",
+          };
+        });
+        local = toSheetPlayers(rosterData.local.players, localName, rosterData.local.club_id);
+        visitor = toSheetPlayers(rosterData.visitor.players, visitorName, rosterData.visitor.club_id);
 
         const existingSheetsQuery = supabase
           .from("fefutin_match_sheets")
@@ -201,8 +211,12 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
                 ...saved,
                 carnet_number: player.carnet_number,
                 dni: player.dni,
-                tarjetas_amarillas: Number(saved.tarjetas_amarillas || 0) || "",
-                tarjetas_rojas: Number(saved.tarjetas_rojas || 0) || "",
+                disciplinary_remaining_dates: player.disciplinary_remaining_dates,
+                estado_habilitacion: player.estado_habilitacion,
+                goles: player.disciplinary_remaining_dates > 0 ? 0 : Number(saved.goles || 0),
+                es_capitan: player.disciplinary_remaining_dates > 0 ? false : Boolean(saved.es_capitan),
+                tarjetas_amarillas: player.disciplinary_remaining_dates > 0 ? "" : (Number(saved.tarjetas_amarillas || 0) || ""),
+                tarjetas_rojas: player.disciplinary_remaining_dates > 0 ? "" : (Number(saved.tarjetas_rojas || 0) || ""),
               } : player;
             });
           };
@@ -295,6 +309,7 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
           estado_habilitacion: (() => {
             const status = normalize(player.estado_habilitacion);
             if (status === "habilitado") return "habilitado";
+            if (status === "suspendido" || Number(player.disciplinary_remaining_dates || 0) > 0) return "suspendido";
             if (status === "no habilitado" || status === "no_habilitado") return "no_habilitado";
             return "pendiente";
           })(),
@@ -367,20 +382,21 @@ export function FefutinMatchSheet({ tournament, match, categoryLabel = "", initi
 
   const renderPlayerCell = (player, side) => {
     if (!player) return <><td></td><td></td><td></td><td></td><td></td></>;
-    const statusColor = player.estado_habilitacion === "HABILITADO" ? "#166534" : player.estado_habilitacion === "NO HABILITADO" ? "#ff0000" : "#92400e";
+    const isSuspended = Number(player.disciplinary_remaining_dates || 0) > 0;
+    const statusColor = isSuspended || player.estado_habilitacion === "NO HABILITADO" ? "#ff0000" : player.estado_habilitacion === "HABILITADO" ? "#166534" : "#92400e";
     return <>
       <td className="fefutin-shirt-number"><strong aria-label={"Número de camiseta " + player.nombre}>{player.numero_camiseta || "—"}</strong></td>
       <td className="fefutin-player-name">
         <strong>{player.apellido}, {player.nombre}</strong>
         <small>{player.carnet_number || "Sin carnet"}</small>
-        <label className="fefutin-captain"><input type="checkbox" checked={Boolean(player.es_capitan)} disabled={!isReferee || Boolean(match?.referee_closed)} onChange={(event) => updatePlayer(side, player.player_id, "es_capitan", event.target.checked)} /> Capitán</label>
+        <label className="fefutin-captain"><input type="checkbox" checked={Boolean(player.es_capitan)} disabled={!isReferee || Boolean(match?.referee_closed) || isSuspended} onChange={(event) => updatePlayer(side, player.player_id, "es_capitan", event.target.checked)} /> Capitán</label>
       </td>
-      <td className="fefutin-status" style={{ color:statusColor }}>{player.estado_habilitacion === "HABILITADO" ? "HABIL." : player.estado_habilitacion === "NO HABILITADO" ? "NO HABIL." : "PEND. VERIF."}</td>
+      <td className="fefutin-status" style={{ color:statusColor, fontWeight: isSuspended ? 900 : 700 }}>{isSuspended ? `SUSP. ${player.disciplinary_remaining_dates}J` : player.estado_habilitacion === "HABILITADO" ? "HABIL." : player.estado_habilitacion === "NO HABILITADO" ? "NO HABIL." : "PEND. VERIF."}</td>
       {isReferee ? <>
-        <td className="fefutin-goals"><input aria-label={"Goles " + player.nombre} type="text" inputMode="numeric" pattern="[0-9]*" value={player.goles ?? 0} disabled={Boolean(match?.referee_closed)} onChange={(event) => updatePlayer(side, player.player_id, "goles", event.target.value)} /></td>
+        <td className="fefutin-goals"><input aria-label={"Goles " + player.nombre} type="text" inputMode="numeric" pattern="[0-9]*" value={player.goles ?? 0} disabled={Boolean(match?.referee_closed) || isSuspended} onChange={(event) => updatePlayer(side, player.player_id, "goles", event.target.value)} /></td>
         <td className="fefutin-cards">
-          <label>A <input aria-label={"Tarjeta amarilla " + player.nombre} type="checkbox" checked={Number(player.tarjetas_amarillas || 0) > 0} disabled={Boolean(match?.referee_closed)} onChange={(event) => updatePlayer(side, player.player_id, "tarjetas_amarillas", event.target.checked ? "1" : "")} /></label>
-          <label>R <input aria-label={"Tarjeta roja " + player.nombre} type="checkbox" checked={Number(player.tarjetas_rojas || 0) > 0} disabled={Boolean(match?.referee_closed)} onChange={(event) => updatePlayer(side, player.player_id, "tarjetas_rojas", event.target.checked ? "1" : "")} /></label>
+          <label>A <input aria-label={"Tarjeta amarilla " + player.nombre} type="checkbox" checked={Number(player.tarjetas_amarillas || 0) > 0} disabled={Boolean(match?.referee_closed) || isSuspended} onChange={(event) => updatePlayer(side, player.player_id, "tarjetas_amarillas", event.target.checked ? "1" : "")} /></label>
+          <label>R <input aria-label={"Tarjeta roja " + player.nombre} type="checkbox" checked={Number(player.tarjetas_rojas || 0) > 0} disabled={Boolean(match?.referee_closed) || isSuspended} onChange={(event) => updatePlayer(side, player.player_id, "tarjetas_rojas", event.target.checked ? "1" : "")} /></label>
         </td>
       </> : <><td className="fefutin-goals"></td><td className="fefutin-cards"></td></>}
     </>;
