@@ -362,15 +362,15 @@ export function FefutinPaymentsHomeCard({ currentUser, onOpen }) {
   const loadSummary = useCallback(async () => {
     setLoading(true);
     setError("");
-    const { data, error: queryError } = await supabase
-      .from("fefutin_player_charges")
-      .select("id,amount,status");
+    const { data, error: queryError } = await supabase.rpc("get_fefutin_payment_charge_overview");
 
     if (queryError) {
       setError("No se pudo consultar el estado de los pagos.");
       setSummary({ count: 0, amount: 0 });
     } else {
-      const pending = (data || []).filter((charge) => charge.status === "pendiente");
+      const pending = (data || []).filter((charge) =>
+        charge.status === "pendiente" && charge.player_approval_status !== "rechazado"
+      );
       setSummary({
         count: pending.length,
         amount: pending.reduce((total, charge) => total + Number(charge.amount || 0), 0),
