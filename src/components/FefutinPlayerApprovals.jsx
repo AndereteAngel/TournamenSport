@@ -37,7 +37,7 @@ const statusColor = (status) => ({
   rechazado: "#fca5a5",
 }[status] || "#ddd");
 
-export function FefutinPlayerApprovals() {
+export function FefutinPlayerApprovals({ onChanged }) {
   const [players, setPlayers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [workingId, setWorkingId] = useState(null);
@@ -193,6 +193,7 @@ export function FefutinPlayerApprovals() {
       setMessage(exemptFee
         ? `${player.first_name} ${player.last_name} quedó LIBERADO, ACTIVADO y HABILITADO. No se generó deuda y su carnet FEFUTIN fue emitido.`
         : `${player.first_name} ${player.last_name} quedó ACTIVADO y HABILITADO. Se registró el fichaje como pagado y se generó su carnet FEFUTIN.`);
+      if (typeof onChanged === "function") await onChanged();
     }
     setWorkingId(null);
   };
