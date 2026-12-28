@@ -47,6 +47,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
   const [editingPlayer, setEditingPlayer] = useState(null);
   const [selectedClubId, setSelectedClubId] = useState(null);
   const [managedClubs, setManagedClubs] = useState([]);
+  const [managedClubsRefreshKey, setManagedClubsRefreshKey] = useState(0);
   const [clubProfile, setClubProfile] = useState(null);
   const [clubTournamentSummaries, setClubTournamentSummaries] = useState([]);
   const [loadingClubTournamentSummaries, setLoadingClubTournamentSummaries] = useState(false);
@@ -172,7 +173,7 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
     };
     loadDirectivoClubs();
     return () => { cancelled = true; };
-  }, [mode, currentUser?.role, currentUser?.id]);
+  }, [mode, currentUser?.role, currentUser?.id, managedClubsRefreshKey]);
 
   const updatePlayer = (participationId, playerId, field, value) => {
     setRowsByParticipation((previous) => ({
@@ -585,7 +586,14 @@ export function ReferenteEquipos({ currentUser, mode = "equipos", onBack, onOpen
         {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", borderRadius: "8px", padding: ".75rem" }}>{error}</p>}
         {notice && <p role="status" style={{ color: "#bbf7d0", background: "#052e16", border: "1px solid #166534", borderRadius: "8px", padding: ".75rem" }}>{notice}</p>}
         {mode === "equipos" && isManager && activeClubId && !selectedSection && (
-          <FefutinClubManagementTools clubId={activeClubId} clubName={selectedClub?.club_name} />
+          <FefutinClubManagementTools
+            clubId={activeClubId}
+            clubName={selectedClub?.club_name}
+            onClubDeactivated={async () => {
+              setSelectedClubId(null);
+              setManagedClubsRefreshKey((value) => value + 1);
+            }}
+          />
         )}
 
         {loading ? (
