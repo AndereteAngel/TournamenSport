@@ -350,7 +350,7 @@ export function FefutinPlayerApprovals() {
                               <button type="button" className="cr-btn-gold" disabled={busy} onClick={() => decide(player)} style={{ minWidth: 0, minHeight: "42px", padding: ".55rem .45rem", fontSize: ".74rem", whiteSpace: "normal" }}>
                                 {busy ? "Procesando..." : "ACTIVAR"}
                               </button>
-                              <button type="button" disabled={busy} onClick={() => decide(player, true)} style={{ minWidth: 0, minHeight: "42px", padding: ".55rem .45rem", fontSize: ".7rem", whiteSpace: "normal", border: "1px solid #86efac", borderRadius: "7px", background: "#123321", color: "#bbf7d0", fontWeight: 900, cursor: busy ? "wait" : "pointer" }}>
+                              <button type="button" className="cr-btn-gold" disabled={busy} onClick={() => decide(player, true)} style={{ minWidth: 0, minHeight: "42px", padding: ".55rem .45rem", fontSize: ".7rem", whiteSpace: "normal", border: "1px solid #22c55e", borderRadius: "7px", background: "linear-gradient(135deg, #123321, #14532d)", color: "#dcfce7", fontWeight: 900, cursor: busy ? "wait" : "pointer" }}>
                                 {busy ? "Procesando..." : "LIBERAR SIN CARGO"}
                               </button>
                             </div>
@@ -362,7 +362,7 @@ export function FefutinPlayerApprovals() {
                             <span style={{ color: "#888", fontSize: ".68rem" }}>En buzón</span>
                           )}
 
-                          <button type="button" disabled={busy} onClick={() => deletePlayer(player)} style={{ width: "100%", minHeight: "34px", padding: ".4rem .65rem", border: "1px solid #6b3035", borderRadius: "7px", background: "transparent", color: "#e6a3a8", fontSize: ".66rem", fontWeight: 800, cursor: busy ? "wait" : "pointer" }}>
+                          <button type="button" className="cr-btn-gold" disabled={busy} onClick={() => deletePlayer(player)} style={{ width: "100%", minHeight: "42px", padding: ".5rem .7rem", border: "1px solid #ef4444", borderRadius: "7px", background: "linear-gradient(135deg, #3b0b12, #7f1d1d)", color: "#fee2e2", fontSize: ".72rem", fontWeight: 900, cursor: busy ? "wait" : "pointer" }}>
                             {busy ? "Procesando..." : "ELIMINAR JUGADOR"}
                           </button>
                         </div>                      );
