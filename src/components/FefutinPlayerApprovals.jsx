@@ -345,7 +345,7 @@ export function FefutinPlayerApprovals() {
                             </>}
                           </div>
 
-                          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: ".45rem", width: "100%" }}>
+                          <div className="fefutin-player-actions" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: ".45rem", width: "100%" }}>
                             <button type="button" className="fefutin-player-action fefutin-player-action--activate" disabled={busy || !canActivate} onClick={() => decide(player)} style={{ minWidth: 0, minHeight: "44px", padding: ".45rem .25rem", border: "1px solid #ff0000", borderRadius: "7px", background: "#ff0000", color: "#ffffff", fontSize: ".68rem", lineHeight: 1.15, fontWeight: 900, whiteSpace: "normal", cursor: busy || !canActivate ? "not-allowed" : "pointer", opacity: canActivate ? 1 : .45 }}>
                               {busy ? "Procesando..." : "ACTIVAR"}
                             </button>
