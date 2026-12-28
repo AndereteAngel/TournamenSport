@@ -115,6 +115,10 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
     () => charges.filter((item) => item.status === "pendiente"),
     [charges]
   );
+  const exoneratedCharges = useMemo(
+    () => charges.filter((item) => item.status === "exonerado"),
+    [charges]
+  );
   const selectedAmount = useMemo(
     () => pendingCharges.filter((item) => selectedChargeIds.includes(item.id))
       .reduce((sum, item) => sum + Number(item.amount || 0), 0),
@@ -286,6 +290,26 @@ export function FefutinPayments({ currentUser, onBack, autoGenerateTransfer = fa
           </div>
         ))}
       </section>}
+
+      {exoneratedCharges.length > 0 && (
+        <section style={{ ...card, marginBottom: "1rem", border: "1px solid #8b7440" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".6rem", flexWrap: "wrap", marginBottom: ".65rem" }}>
+            <h2 style={{ margin: 0, fontSize: "1rem", color: "#f6d58b" }}>JUGADORES LIBERADOS · SIN CARGO</h2>
+            <strong style={{ color: "#f6d58b" }}>{exoneratedCharges.length}</strong>
+          </div>
+          <div style={{ display: "grid", gap: ".5rem" }}>
+            {exoneratedCharges.map((charge) => (
+              <div key={charge.id} style={{ display: "flex", justifyContent: "space-between", gap: ".7rem", flexWrap: "wrap", padding: ".6rem .7rem", borderRadius: 8, background: "#252f3e" }}>
+                <div>
+                  <strong style={{ color: "#fff", display: "block" }}>{charge.player_last_name || ""}, {charge.player_first_name || "Jugador"}</strong>
+                  <span style={{ color: "#bdc6d3", fontSize: ".74rem" }}>{charge.club_name || "Club"} · {charge.category_label || "Categoría sin dato"}</span>
+                </div>
+                <span style={{ color: "#f6d58b", fontSize: ".72rem", fontWeight: 900, alignSelf: "center" }}>EXONERADO · $0 A PAGAR</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section style={{ ...card, marginBottom: "1rem" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".7rem", flexWrap: "wrap", marginBottom: ".8rem" }}>
