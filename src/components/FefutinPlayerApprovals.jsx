@@ -326,49 +326,46 @@ export function FefutinPlayerApprovals() {
                       const canActivate = status === "pendiente_alta";
                       const busy = workingId === player.player_entry_id;
                       return (
-                        <div key={player.player_entry_id} style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: ".7rem", border: "1px solid #454545", borderRadius: "8px", background: "#151515", padding: ".7rem .8rem", boxSizing: "border-box" }}>
+                        <div key={player.player_entry_id} style={{ display: "flex", flexDirection: "column", gap: ".75rem", border: "1px solid #454545", borderRadius: "10px", background: "#151515", padding: ".8rem", boxSizing: "border-box" }}>
                           <div style={{ minWidth: 0, color: "#fff" }}>
-                            <strong style={{ display: "block", fontSize: ".9rem" }}>{player.last_name}, {player.first_name}</strong>
-                            <span style={{ display: "block", color: "#bbb", fontSize: ".74rem", marginTop: ".15rem" }}>
+                            <strong style={{ display: "block", fontSize: ".92rem" }}>{player.last_name}, {player.first_name}</strong>
+                            <span style={{ display: "block", color: "#bbb", fontSize: ".74rem", marginTop: ".18rem" }}>
                               DNI: {player.dni || "—"}{player.carnet_number ? ` · Carnet: ${player.carnet_number}` : ""}
                             </span>
-                            <span style={{ display: "inline-block", marginTop: ".35rem", color: statusColor(status), fontSize: ".68rem", fontWeight: 800 }}>
+                            <span style={{ display: "inline-block", marginTop: ".4rem", color: statusColor(status), fontSize: ".68rem", fontWeight: 800 }}>
                               {statusLabel(status)}
                             </span>
-                            <div style={{ display: "flex", flexWrap: "wrap", gap: ".55rem", marginTop: ".45rem" }}>
-                              <button type="button" onClick={() => viewDniDocuments(player)} style={{ border: "1px solid #777", borderRadius: "6px", background: "#252525", color: "#fff", padding: ".35rem .55rem", fontSize: ".66rem", fontWeight: 800, cursor: "pointer" }}>CONSULTAR DNI</button>
-                              {dniDocuments[player.player_entry_id] && <>
-                                <a href={dniDocuments[player.player_entry_id].front} target="_blank" rel="noreferrer" style={{ color: "#93c5fd", fontSize: ".7rem", alignSelf: "center" }}>Ver frente</a>
-                                <a href={dniDocuments[player.player_entry_id].back} target="_blank" rel="noreferrer" style={{ color: "#93c5fd", fontSize: ".7rem", alignSelf: "center" }}>Ver dorso</a>
-                              </>}
-                            </div>
                           </div>
-                          <button type="button" disabled={busy} onClick={() => deletePlayer(player)} style={{ whiteSpace: "nowrap", padding: ".5rem .65rem", fontSize: ".7rem", border: "1px solid #dc2626", borderRadius: "7px", background: "#351015", color: "#fecaca", fontWeight: 800, cursor: busy ? "wait" : "pointer" }}>
-                            {busy ? "Procesando..." : "ELIMINAR"}
-                          </button>
+
+                          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: ".55rem", borderTop: "1px solid #343434", paddingTop: ".65rem" }}>
+                            <button type="button" onClick={() => viewDniDocuments(player)} style={{ border: "1px solid #777", borderRadius: "7px", background: "#252525", color: "#fff", padding: ".48rem .7rem", fontSize: ".68rem", fontWeight: 800, cursor: "pointer" }}>CONSULTAR DNI</button>
+                            {dniDocuments[player.player_entry_id] && <>
+                              <a href={dniDocuments[player.player_entry_id].front} target="_blank" rel="noreferrer" style={{ color: "#93c5fd", fontSize: ".7rem", alignSelf: "center" }}>Ver frente</a>
+                              <a href={dniDocuments[player.player_entry_id].back} target="_blank" rel="noreferrer" style={{ color: "#93c5fd", fontSize: ".7rem", alignSelf: "center" }}>Ver dorso</a>
+                            </>}
+                          </div>
+
                           {canActivate ? (
-                            <div style={{ display: "flex", flexWrap: "wrap", gap: ".45rem", justifyContent: "flex-end" }}>
-                              <button type="button" className="cr-btn-gold" disabled={busy} onClick={() => decide(player)} style={{ whiteSpace: "nowrap", padding: ".55rem .75rem", fontSize: ".75rem" }}>
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: ".55rem" }}>
+                              <button type="button" className="cr-btn-gold" disabled={busy} onClick={() => decide(player)} style={{ minWidth: 0, minHeight: "42px", padding: ".55rem .45rem", fontSize: ".74rem", whiteSpace: "normal" }}>
                                 {busy ? "Procesando..." : "ACTIVAR"}
                               </button>
-                              <button type="button" disabled={busy} onClick={() => decide(player, true)} style={{ whiteSpace: "nowrap", padding: ".55rem .75rem", fontSize: ".7rem", border: "1px solid #86efac", borderRadius: "7px", background: "#123321", color: "#bbf7d0", fontWeight: 900, cursor: busy ? "wait" : "pointer" }}>
+                              <button type="button" disabled={busy} onClick={() => decide(player, true)} style={{ minWidth: 0, minHeight: "42px", padding: ".55rem .45rem", fontSize: ".7rem", whiteSpace: "normal", border: "1px solid #86efac", borderRadius: "7px", background: "#123321", color: "#bbf7d0", fontWeight: 900, cursor: busy ? "wait" : "pointer" }}>
                                 {busy ? "Procesando..." : "LIBERAR SIN CARGO"}
                               </button>
                             </div>
                           ) : status === "habilitado" ? (
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={() => markNoHabilitado(player)}
-                              style={{ whiteSpace: "nowrap", padding: ".5rem .65rem", fontSize: ".7rem", border: "1px solid #b91c1c", borderRadius: "7px", background: "#351015", color: "#fecaca", fontWeight: 800, cursor: busy ? "wait" : "pointer" }}
-                            >
+                            <button type="button" disabled={busy} onClick={() => markNoHabilitado(player)} style={{ width: "100%", minHeight: "40px", padding: ".5rem .7rem", border: "1px solid #b91c1c", borderRadius: "7px", background: "#351015", color: "#fecaca", fontSize: ".72rem", fontWeight: 800, cursor: busy ? "wait" : "pointer" }}>
                               {busy ? "Procesando..." : "NO HABILITAR"}
                             </button>
                           ) : (
-                            <span style={{ color: "#888", fontSize: ".68rem", textAlign: "right" }}>En buzón</span>
+                            <span style={{ color: "#888", fontSize: ".68rem" }}>En buzón</span>
                           )}
-                        </div>
-                      );
+
+                          <button type="button" disabled={busy} onClick={() => deletePlayer(player)} style={{ width: "100%", minHeight: "34px", padding: ".4rem .65rem", border: "1px solid #6b3035", borderRadius: "7px", background: "transparent", color: "#e6a3a8", fontSize: ".66rem", fontWeight: 800, cursor: busy ? "wait" : "pointer" }}>
+                            {busy ? "Procesando..." : "ELIMINAR JUGADOR"}
+                          </button>
+                        </div>                      );
                     })}
                   </div>
                 </article>
