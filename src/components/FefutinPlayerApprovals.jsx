@@ -5,11 +5,13 @@ const STATUS_OPTIONS = [
   { value: "todos", label: "Todos los estados" },
   { value: "pendiente_alta", label: "Pendientes de habilitación" },
   { value: "habilitado", label: "Activos · Habilitados" },
+  { value: "liberado", label: "Liberados · Sin cargo" },
   { value: "no_habilitado", label: "No habilitados" },
   { value: "rechazado", label: "Rechazados" },
 ];
 
 const getStatus = (player) => {
+  if (player.charge_status === "exonerado") return "liberado";
   if (player.approval_status === "pendiente") return "pendiente_alta";
   if (player.approval_status === "rechazado") return "rechazado";
   if (player.approval_status === "aprobado") {
@@ -22,6 +24,7 @@ const getStatus = (player) => {
 const statusLabel = (status) => ({
   pendiente_alta: "PENDIENTE DE HABILITACIÓN",
   habilitado: "ACTIVO · HABILITADO",
+  liberado: "LIBERADO · HABILITADO",
   no_habilitado: "NO HABILITADO",
   rechazado: "RECHAZADO",
 }[status] || "SIN ESTADO");
@@ -29,6 +32,7 @@ const statusLabel = (status) => ({
 const statusColor = (status) => ({
   pendiente_alta: "#fcd34d",
   habilitado: "#86efac",
+  liberado: "#86efac",
   no_habilitado: "#fca5a5",
   rechazado: "#fca5a5",
 }[status] || "#ddd");
@@ -158,12 +162,15 @@ export function FefutinPlayerApprovals() {
     }));
   };
 
-  const decide = async (player) => {
+  const decide = async (player, exemptFee = false) => {
     setWorkingId(player.player_entry_id);
     setError("");
     setMessage("");
 
-    if (!window.confirm(`¿Confirmás habilitar a ${player.first_name} ${player.last_name}? Al confirmar, se registra el fichaje como pagado y se genera su carnet FEFUTIN.`)) {
+    const confirmation = exemptFee
+      ? `¿Liberar y habilitar a ${player.first_name} ${player.last_name} sin cobrar el fichaje? El cargo quedará EXONERADO y se generará su carnet FEFUTIN.`
+      : `¿Confirmás habilitar a ${player.first_name} ${player.last_name}? Al confirmar, se registra el fichaje como pagado y se genera su carnet FEFUTIN.`;
+    if (!window.confirm(confirmation)) {
       setWorkingId(null);
       return;
     }
@@ -171,6 +178,7 @@ export function FefutinPlayerApprovals() {
     const { data, error: rpcError } = await supabase.rpc("decide_fefutin_player", {
       p_player_entry_id: player.player_entry_id,
       p_approve: true,
+      p_exempt_fee: exemptFee,
     });
 
     if (rpcError) {
@@ -179,10 +187,12 @@ export function FefutinPlayerApprovals() {
     } else {
       setPlayers((current) => current.map((item) =>
         item.player_entry_id === player.player_entry_id
-          ? { ...item, approval_status: "aprobado", carnet_number: data, carnet_status: "habilitado" }
+          ? { ...item, approval_status: "aprobado", carnet_number: data, carnet_status: "habilitado", charge_status: exemptFee ? "exonerado" : "pagado" }
           : item
       ));
-      setMessage(`${player.first_name} ${player.last_name} quedó ACTIVADO y HABILITADO. Se registró el fichaje como pagado y se generó su carnet FEFUTIN.`);
+      setMessage(exemptFee
+        ? `${player.first_name} ${player.last_name} quedó LIBERADO, ACTIVADO y HABILITADO. No se generó deuda y su carnet FEFUTIN fue emitido.`
+        : `${player.first_name} ${player.last_name} quedó ACTIVADO y HABILITADO. Se registró el fichaje como pagado y se generó su carnet FEFUTIN.`);
     }
     setWorkingId(null);
   };
@@ -304,7 +314,7 @@ export function FefutinPlayerApprovals() {
                       <span style={{ color: "#ddd", background: "#333", borderRadius: "20px", padding: ".3rem .55rem", fontSize: ".7rem" }}>{card.players.length} jugador{card.players.length === 1 ? "" : "es"}</span>
                       {Object.entries(counts).map(([status, count]) => (
                         <span key={status} style={{ color: statusColor(status), background: "#111", border: "1px solid #444", borderRadius: "20px", padding: ".3rem .55rem", fontSize: ".68rem" }}>
-                          {count} {status === "pendiente_alta" ? "por activar" : status === "habilitado" ? "habilitados" : status === "rechazado" ? "rechazados" : "no habilitados"}
+                          {count} {status === "pendiente_alta" ? "por activar" : status === "habilitado" ? "habilitados" : status === "liberado" ? "liberados" : status === "rechazado" ? "rechazados" : "no habilitados"}
                         </span>
                       ))}
                     </div>
@@ -337,9 +347,14 @@ export function FefutinPlayerApprovals() {
                             {busy ? "Procesando..." : "ELIMINAR"}
                           </button>
                           {canActivate ? (
-                            <button type="button" className="cr-btn-gold" disabled={busy} onClick={() => decide(player)} style={{ whiteSpace: "nowrap", padding: ".55rem .75rem", fontSize: ".75rem" }}>
-                              {busy ? "Procesando..." : "ACTIVAR"}
-                            </button>
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: ".45rem", justifyContent: "flex-end" }}>
+                              <button type="button" className="cr-btn-gold" disabled={busy} onClick={() => decide(player)} style={{ whiteSpace: "nowrap", padding: ".55rem .75rem", fontSize: ".75rem" }}>
+                                {busy ? "Procesando..." : "ACTIVAR"}
+                              </button>
+                              <button type="button" disabled={busy} onClick={() => decide(player, true)} style={{ whiteSpace: "nowrap", padding: ".55rem .75rem", fontSize: ".7rem", border: "1px solid #86efac", borderRadius: "7px", background: "#123321", color: "#bbf7d0", fontWeight: 900, cursor: busy ? "wait" : "pointer" }}>
+                                {busy ? "Procesando..." : "LIBERAR SIN CARGO"}
+                              </button>
+                            </div>
                           ) : status === "habilitado" ? (
                             <button
                               type="button"
