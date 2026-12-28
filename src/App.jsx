@@ -6430,7 +6430,7 @@ export function TournamenSportApp() {
                       <path d="M24 15v11M24 33h.01" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round"/>
                     </svg>
                   </span>
-                  <strong style={{ fontSize: ".78rem", lineHeight: 1.25 }}>JUGADORES EN REVISIÓN</strong>
+                  <strong style={{ fontSize: ".78rem", lineHeight: 1.25 }}>JUGADORES EN REVISIÓN DISCIPLINARIA</strong>
                   <small style={{ color: "#4b5563", fontSize: ".7rem", lineHeight: 1.3 }}>Rojas y tres amarillas acumuladas</small>
                 </button>
               </div>
