@@ -7,10 +7,12 @@ const STATUS_OPTIONS = [
   { value: "habilitado", label: "Activos · Habilitados" },
   { value: "liberado", label: "Liberados · Sin cargo" },
   { value: "no_habilitado", label: "No habilitados" },
+  { value: "suspendido", label: "Suspendidos por disciplina" },
   { value: "rechazado", label: "Rechazados" },
 ];
 
 const getStatus = (player) => {
+  if (player.disciplinary_suspensions?.length) return "suspendido";
   if (player.charge_status === "exonerado") return "liberado";
   if (player.approval_status === "pendiente") return "pendiente_alta";
   if (player.approval_status === "rechazado") return "rechazado";
@@ -26,6 +28,7 @@ const statusLabel = (status) => ({
   habilitado: "ACTIVO · HABILITADO",
   liberado: "LIBERADO · HABILITADO",
   no_habilitado: "NO HABILITADO",
+  suspendido: "SUSPENDIDO · SANCIÓN DISCIPLINARIA",
   rechazado: "RECHAZADO",
 }[status] || "SIN ESTADO");
 
@@ -34,6 +37,7 @@ const statusColor = (status) => ({
   habilitado: "#86efac",
   liberado: "#86efac",
   no_habilitado: "#fca5a5",
+  suspendido: "#fca5a5",
   rechazado: "#fca5a5",
 }[status] || "#ddd");
 
@@ -58,16 +62,30 @@ export function FefutinPlayerApprovals({ onChanged }) {
     setLoading(true);
     setError("");
     try {
-      const { data, error: rpcError } = await supabase.rpc("get_fefutin_player_registry_overview");
-    if (rpcError) {
-      console.error("Error al cargar jugadores FEFUTIN:", rpcError);
-      setError(rpcError.message || "No se pudo cargar el registro permanente de jugadores.");
+      const [
+        { data, error: rpcError },
+        { data: disciplineRows, error: disciplineError },
+      ] = await Promise.all([
+        supabase.rpc("get_fefutin_player_registry_overview"),
+        supabase.rpc("get_fefutin_player_registry_disciplinary_status"),
+      ]);
+    if (rpcError || disciplineError) {
+      const loadError = rpcError || disciplineError;
+      console.error("Error al cargar jugadores FEFUTIN:", loadError);
+      setError(loadError.message || "No se pudo cargar el registro permanente de jugadores.");
       setPlayers([]);
     } else {
+      const suspensionsByEntry = new Map();
+      (disciplineRows || []).forEach((item) => {
+        const current = suspensionsByEntry.get(item.player_entry_id) || [];
+        current.push({ branch_name: item.branch_name, remaining_dates: Number(item.remaining_dates || 0) });
+        suspensionsByEntry.set(item.player_entry_id, current);
+      });
       const rows = (data || []).map((player) => ({
         ...player,
         player_entry_id: player.player_entry_id,
         tournament_title: player.tournament_title || "PLANTEL PERMANENTE",
+        disciplinary_suspensions: suspensionsByEntry.get(player.player_entry_id) || [],
       }));
       setPlayers(rows);
     }
@@ -315,7 +333,7 @@ export function FefutinPlayerApprovals({ onChanged }) {
                       <span style={{ color: "#ddd", background: "#333", borderRadius: "20px", padding: ".3rem .55rem", fontSize: ".7rem" }}>{card.players.length} jugador{card.players.length === 1 ? "" : "es"}</span>
                       {Object.entries(counts).map(([status, count]) => (
                         <span key={status} style={{ color: statusColor(status), background: "#111", border: "1px solid #444", borderRadius: "20px", padding: ".3rem .55rem", fontSize: ".68rem" }}>
-                          {count} {status === "pendiente_alta" ? "por activar" : status === "habilitado" ? "habilitados" : status === "liberado" ? "liberados" : status === "rechazado" ? "rechazados" : "no habilitados"}
+                          {count} {status === "pendiente_alta" ? "por activar" : status === "habilitado" ? "habilitados" : status === "liberado" ? "liberados" : status === "rechazado" ? "rechazados" : status === "suspendido" ? "suspendidos" : "no habilitados"}
                         </span>
                       ))}
                     </div>
@@ -336,6 +354,11 @@ export function FefutinPlayerApprovals({ onChanged }) {
                             <span style={{ display: "inline-block", marginTop: ".4rem", color: statusColor(status), fontSize: ".68rem", fontWeight: 800 }}>
                               {statusLabel(status)}
                             </span>
+                            {player.disciplinary_suspensions?.map((suspension) => (
+                              <span key={suspension.branch_name} style={{ display: "block", marginTop: ".25rem", color: "#fca5a5", fontSize: ".72rem", fontWeight: 800 }}>
+                                {suspension.branch_name}: SUSPENDIDO · {suspension.remaining_dates} jornada(s) pendiente(s)
+                              </span>
+                            ))}
                           </div>
 
                           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: ".55rem", borderTop: "1px solid #343434", paddingTop: ".65rem" }}>
