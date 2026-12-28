@@ -18,6 +18,7 @@ import { ReferenteEquipos } from "./components/ReferenteEquipos";
 import { FefutinClubInviteGate } from "./components/FefutinClubInviteGate";
 import { FefutinClubTournamentRequests, ReferenteTorneoSolicitudes } from "./components/FefutinClubTournamentRequests";
 import { FefutinPlayerApprovals } from "./components/FefutinPlayerApprovals";
+import { FefutinDisciplinaryReview } from "./components/FefutinDisciplinaryReview";
 import { FefutinPayments, FefutinPaymentsHomeCard } from "./components/FefutinPayments";
 import { FefutinFinance } from "./components/FefutinFinance";
 import { FefutinTopScorers } from "./components/FefutinTopScorers";
@@ -5829,6 +5830,8 @@ export function TournamenSportApp() {
         <div className="tc-form-screen tc-stats-screen">
           <RefereeStats onBack={() => setActiveView("home")} canManageAccess={canManageAccess} onDeactivateReferee={handleDeactivateReferee} />
         </div>
+      ) : activeView === "disciplinary-review" && canManageAccess ? (
+        <FefutinDisciplinaryReview onBack={() => setActiveView("home")} />
       ) : activeView === "sheet-archive" && canManageAccess ? (
         <FefutinSheetArchive mode="archive" currentUser={currentUser} onBack={() => setActiveView("home")} />
       ) : activeView === "referee-normalized-match" && normalizedMatchToOpen && activeTournament ? (
@@ -6375,7 +6378,7 @@ export function TournamenSportApp() {
               aria-label="Organización de jornadas"
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
                 gap: ".85rem",
                 width: "100%",
                 margin: "1rem 0"
@@ -6416,6 +6419,19 @@ export function TournamenSportApp() {
                   </span>
                   <strong style={{ fontSize: ".78rem", lineHeight: 1.25 }}>ARCHIVO DE PLANILLAS</strong>
                   <small style={{ color: "#4b5563", fontSize: ".7rem", lineHeight: 1.3 }}>Planillas digitales y fotos firmadas</small>
+                </button>
+              </div>
+              <div style={{ minWidth: 0, padding: ".9rem", display: "flex", flexDirection: "column", gap: ".75rem", background: "#171c27", border: "1px solid #ff0000", borderRadius: "14px", color: "#fff" }}>
+                <strong style={{ color: "#fff", fontSize: ".95rem", letterSpacing: ".08em", textAlign: "center" }}>DISCIPLINA</strong>
+                <button type="button" onClick={() => setActiveView("disciplinary-review")} style={{ minWidth: 0, minHeight: "92px", padding: ".8rem .55rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: ".45rem", background: "#fff", border: "1px solid #ff0000", borderRadius: "10px", color: "#171c27", textAlign: "center", cursor: "pointer" }}>
+                  <span aria-hidden="true" style={{ width: "58px", height: "58px", minWidth: "58px", display: "flex", alignItems: "center", justifyContent: "center", background: "#ff0000", border: "2px solid #171c27", borderRadius: "15px", boxShadow: "0 4px 10px rgba(255,0,0,.28)" }}>
+                    <svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44" style={{ display: "block", width: "44px", height: "44px", maxWidth: "none" }} xmlns="http://www.w3.org/2000/svg">
+                      <path d="M24 5 39 11v11c0 10-6.5 16.5-15 21-8.5-4.5-15-11-15-21V11L24 5Z" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinejoin="round"/>
+                      <path d="M24 15v11M24 33h.01" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round"/>
+                    </svg>
+                  </span>
+                  <strong style={{ fontSize: ".78rem", lineHeight: 1.25 }}>JUGADORES EN REVISIÓN</strong>
+                  <small style={{ color: "#4b5563", fontSize: ".7rem", lineHeight: 1.3 }}>Rojas y tres amarillas acumuladas</small>
                 </button>
               </div>
             </section>
