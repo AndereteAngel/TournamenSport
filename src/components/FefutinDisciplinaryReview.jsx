@@ -83,6 +83,16 @@ export function FefutinDisciplinaryReview({ onBack }) {
                 <div><strong>Fecha:</strong> {item.match_date || "No informada"}</div>
                 {item.offense_type === "tres_amarillas" && <div><strong>Amarillas acumuladas:</strong> {item.yellow_count}</div>}
               </div>
+              <details style={{ color: "#fff", borderTop: "1px solid #444", paddingTop: ".55rem" }}>
+                <summary style={{ cursor: "pointer", fontSize: ".82rem", fontWeight: 800 }}>HISTORIAL DE TARJETAS ({Array.isArray(item.card_history) ? item.card_history.length : 0})</summary>
+                <div style={{ display: "grid", gap: ".3rem", marginTop: ".55rem", color: "#ddd", fontSize: ".78rem" }}>
+                  {(Array.isArray(item.card_history) ? item.card_history : []).map((event, index) => (
+                    <div key={event.match_id + "-" + index}>
+                      {event.card_type === "roja" ? "ROJA" : "AMARILLA"} · {event.category_name} · {event.match_date || "Fecha sin informar"}
+                    </div>
+                  ))}
+                </div>
+              </details>
               <div style={{ display: "grid", gridTemplateColumns: "minmax(110px,.6fr) minmax(0,1.4fr)", gap: ".6rem" }}>
                 <label style={{ display: "grid", gap: ".3rem", color: "#fff", fontSize: ".78rem", fontWeight: 800 }}>
                   JORNADAS
