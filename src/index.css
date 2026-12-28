@@ -7796,8 +7796,9 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 }
 
 
-/* FEFUTIN — acciones del buzón: colores explícitos y animación uniforme. */
-.fefutin-player-actions .fefutin-player-action {
+/* FEFUTIN — acciones del buzón: colores aislados de los estilos globales. */
+#root .fefutin-player-actions > button.fefutin-player-action {
+
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -7821,30 +7822,36 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   transition: transform .16s ease, filter .16s ease, box-shadow .16s ease !important;
   cursor: pointer !important;
 }
-.fefutin-player-actions .fefutin-player-action--activate {
+#root .fefutin-player-actions > button.fefutin-player-action--activate {
   background: #ff0000 !important;
+  background-color: #ff0000 !important;
   background-image: none !important;
   color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
-.fefutin-player-actions .fefutin-player-action--exempt {
+#root .fefutin-player-actions > button.fefutin-player-action--exempt {
   background: #111111 !important;
+  background-color: #111111 !important;
   background-image: none !important;
   color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
-.fefutin-player-actions .fefutin-player-action--delete {
+#root .fefutin-player-actions > button.fefutin-player-action--delete {
   background: #ffffff !important;
+  background-color: #ffffff !important;
   background-image: none !important;
   color: #171717 !important;
+  -webkit-text-fill-color: #171717 !important;
 }
-.fefutin-player-actions .fefutin-player-action:hover:not(:disabled) {
+#root .fefutin-player-actions > button.fefutin-player-action:hover:not(:disabled) {
   filter: brightness(1.12) !important;
   transform: translateY(-2px) !important;
   box-shadow: 0 4px 10px rgba(255,0,0,.18) !important;
 }
-.fefutin-player-actions .fefutin-player-action:active:not(:disabled) {
+#root .fefutin-player-actions > button.fefutin-player-action:active:not(:disabled) {
   transform: translateY(1px) scale(.99) !important;
 }
-.fefutin-player-actions .fefutin-player-action:disabled {
+#root .fefutin-player-actions > button.fefutin-player-action:disabled {
   opacity: .42 !important;
   cursor: not-allowed !important;
   filter: grayscale(.35) !important;
