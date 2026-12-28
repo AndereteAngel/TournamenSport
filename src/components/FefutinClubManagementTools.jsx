@@ -55,7 +55,7 @@ const buttonStyle = {
   cursor: "pointer",
 };
 
-export function FefutinClubManagementTools({ clubId, clubName }) {
+export function FefutinClubManagementTools({ clubId, clubName, onClubDeactivated }) {
   const [inviteUrl, setInviteUrl] = useState("");
   const [inviteAlias, setInviteAlias] = useState("");
   const [people, setPeople] = useState([]);
@@ -114,6 +114,27 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
   useEffect(() => {
     loadMembers();
   }, [loadMembers]);
+
+  const deactivateClub = async () => {
+    if (!clubId || busy) return;
+    const confirmed = window.confirm(
+      `¿Dar de baja a ${clubName || "este club"}? Dejará de aparecer entre los clubes activos, pero se conservarán sus jugadores, partidos, planillas e historial. Esta acción puede revertirse desde la gestión de clubes.`
+    );
+    if (!confirmed) return;
+    setBusy(true);
+    setInviteError("");
+    const { error } = await supabase.rpc("set_fefutin_club_active", {
+      p_club_id: clubId,
+      p_is_active: false,
+    });
+    if (error) {
+      setInviteError(error.message || "No se pudo dar de baja el club.");
+      setBusy(false);
+      return;
+    }
+    await onClubDeactivated?.();
+    setBusy(false);
+  };
 
   const generateInvite = async () => {
     if (!clubId) return;
@@ -192,6 +213,13 @@ export function FefutinClubManagementTools({ clubId, clubName }) {
           }} style={{ ...buttonStyle, background: "#ff0000", minHeight: "46px", fontSize: ".82rem" }}>📋 COPIAR LINK</button>
         </div>
       )}
+      <div style={{ display: "grid", gap: ".4rem", padding: ".75rem", border: "1px solid #7f1d1d", borderRadius: "9px", background: "#240b0b" }}>
+        <strong style={{ color: "#fecaca", fontSize: ".78rem" }}>BAJA DEL CLUB</strong>
+        <span style={{ color: "#d1d5db", fontSize: ".72rem", lineHeight: 1.45 }}>El club dejará de figurar como activo. Se conservarán sus jugadores, partidos, planillas e historial.</span>
+        <button type="button" onClick={deactivateClub} disabled={busy} style={{ ...buttonStyle, background: "#ff0000", borderColor: "#ff0000", minHeight: "44px" }}>
+          {busy ? "PROCESANDO..." : "DAR DE BAJA CLUB"}
+        </button>
+      </div>
       {inviteError && <p role="status" style={{ margin: 0, color: "#fecaca", fontSize: ".8rem" }}>{inviteError}</p>}
       {showActivity && (
         <div style={{ display: "grid", gap: ".5rem" }}>
