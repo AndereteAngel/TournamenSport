@@ -5658,7 +5658,7 @@ export function TournamenSportApp() {
               </div>
             ))}
 
-            {managementInboxTab === "jugadores" && <FefutinPlayerApprovals />}
+            {managementInboxTab === "jugadores" && <FefutinPlayerApprovals onChanged={refreshPendingRequests} />}
 
             {managementInboxTab === "torneos" && <FefutinClubTournamentRequests onChanged={async () => { await loadActiveClubs(); await refreshPendingRequests(); }} />}
 
