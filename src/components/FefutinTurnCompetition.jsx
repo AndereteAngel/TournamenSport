@@ -176,6 +176,7 @@ export function FefutinTurnCompetition({
   const [singleVenue, setSingleVenue] = useState(false);
   const [newJourneyVenue, setNewJourneyVenue] = useState("");
   const [draftVenues, setDraftVenues] = useState({});
+  const [groupAssignments, setGroupAssignments] = useState({});
 
   const canManage = isAdmin || isDirectivo;
   const loadCompetition = useCallback(async () => {
@@ -220,6 +221,11 @@ export function FefutinTurnCompetition({
         if (round.turn_journey_id && nextVenues[round.turn_journey_id] === undefined) nextVenues[round.turn_journey_id] = round.venue_address || "";
       }));
       setDraftVenues(nextVenues);
+      const nextGroupAssignments = {};
+      (data?.categories || []).forEach((category) => {
+        nextGroupAssignments[category.tournament_category_id] = { ...(category.settings?.groupAssignments || {}) };
+      });
+      setGroupAssignments(nextGroupAssignments);
       const firstCategory = data?.categories?.[0]?.tournament_category_id;
       setSelectedCategoryId((current) =>
         current && data?.categories?.some((item) => item.tournament_category_id === current)
@@ -355,6 +361,18 @@ export function FefutinTurnCompetition({
     setStarting(false);
   };
 
+
+  const saveCategoryGroups = async (category) => {
+    const assignments = groupAssignments[category.tournament_category_id] || {};
+    setStarting(true); setError(""); setNotice("");
+    const { error: saveError } = await supabase.rpc("set_fefutin_category_group_assignments", {
+      p_category_id: category.tournament_category_id,
+      p_assignments: assignments,
+    });
+    if (saveError) setError(saveError.message || "No se pudieron guardar los grupos.");
+    else { setNotice("Grupos guardados para " + category.name + "."); await loadCompetition(); }
+    setStarting(false);
+  };
 
   const addDraftJourney = async () => {
     if (!newJourneyDate) { setError("Elegí la fecha de la jornada."); return; }
@@ -493,6 +511,21 @@ export function FefutinTurnCompetition({
                   })}
                 </div>
               ) : <small style={{ color: "#9ca3af", fontSize: ".72rem" }}>Todavía no hay clubes inscriptos en esta categoría.</small>}
+              {category.format === "groups" && canManage && (competition?.fixture_state === "inscripcion") && (
+                <div style={{ display: "grid", gap: ".5rem", padding: ".7rem", border: "1px solid #465164", borderRadius: "8px", background: "#101010" }}>
+                  <strong style={{ color: "#fff", fontSize: ".76rem" }}>ASIGNAR CLUBES A GRUPOS · {Number(category.settings?.numGroups) || 0} GRUPOS</strong>
+                  {(category.clubs || []).map((club) => (
+                    <label key={club.club_id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".6rem", color: "#ddd", fontSize: ".76rem" }}>
+                      <span>{club.club_name}</span>
+                      <select value={groupAssignments[category.tournament_category_id]?.[club.club_id] || ""} onChange={(event) => setGroupAssignments((current) => ({ ...current, [category.tournament_category_id]: { ...(current[category.tournament_category_id] || {}), [club.club_id]: event.target.value } }))} style={{ minWidth: "105px", padding: ".45rem", borderRadius: "6px", background: "#fff", color: "#171c27" }}>
+                        <option value="">Sin asignar</option>
+                        {Array.from({ length: Math.max(0, Math.min(32, Number(category.settings?.numGroups) || 0)) }, (_, index) => <option key={index + 1} value={index + 1}>Grupo {index + 1}</option>)}
+                      </select>
+                    </label>
+                  ))}
+                  <button type="button" onClick={() => saveCategoryGroups(category)} disabled={starting} style={{ padding: ".6rem", border: 0, borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>GUARDAR GRUPOS DE {category.name.toLocaleUpperCase("es")}</button>
+                </div>
+              )}
             </div>
           );
         }) : <small style={{ color: "#9ca3af", fontSize: ".72rem" }}>Todavía no hay categorías configuradas.</small>}
