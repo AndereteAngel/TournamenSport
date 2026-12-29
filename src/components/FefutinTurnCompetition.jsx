@@ -517,7 +517,7 @@ export function FefutinTurnCompetition({
                   {(category.clubs || []).map((club) => (
                     <label key={club.club_id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".6rem", color: "#ddd", fontSize: ".76rem" }}>
                       <span>{club.club_name}</span>
-                      <select value={groupAssignments[category.tournament_category_id]?.[club.club_id] || ""} onChange={(event) => setGroupAssignments((current) => ({ ...current, [category.tournament_category_id]: { ...(current[category.tournament_category_id] || {}), [club.club_id]: event.target.value } }))} style={{ minWidth: "105px", padding: ".45rem", borderRadius: "6px", background: "#fff", color: "#171c27" }}>
+                      <select value={groupAssignments[category.tournament_category_id]?.[club.club_id] || ""} onChange={(event) => setGroupAssignments((current) => { const next = { ...(current[category.tournament_category_id] || {}) }; if (event.target.value) next[club.club_id] = Number(event.target.value); else delete next[club.club_id]; return { ...current, [category.tournament_category_id]: next }; })} style={{ minWidth: "105px", padding: ".45rem", borderRadius: "6px", background: "#fff", color: "#171c27" }}>
                         <option value="">Sin asignar</option>
                         {Array.from({ length: Math.max(0, Math.min(32, Number(category.settings?.numGroups) || 0)) }, (_, index) => <option key={index + 1} value={index + 1}>Grupo {index + 1}</option>)}
                       </select>
