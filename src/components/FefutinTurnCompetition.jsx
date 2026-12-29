@@ -271,7 +271,7 @@ export function FefutinTurnCompetition({
       return belongsToTeam && (teamMatchesView === "played" ? hasResult : !hasResult);
     }),
   })).filter((round) => !selectedTeamName || round.matches.length > 0);
-  const allFormatsSupported = categories.every((category) => category.format === "league");
+  const allFormatsSupported = categories.every((category) => ["league", "groups"].includes(category.format));
   const allMatches = categories.flatMap((category) => (category.rounds || []).flatMap((round) => round.matches || []));
   const allMatchesClosed = allMatches.length > 0 && allMatches.every((match) => match.referee_closed);
   const draftJourneys = useMemo(() => {
@@ -411,7 +411,7 @@ export function FefutinTurnCompetition({
   const startTurn = async () => {
     if (!canManage || starting || !turn?.turn_id || !categories.length) return;
     if (fixtureMode !== "manual" && !allFormatsSupported) {
-      setError("El generador automático admite por ahora categorías todos-contra-todos. Podés elegir el modo manual.");
+      setError("El generador automático todavía no admite formatos eliminatorios. Podés elegir el modo manual.");
       return;
     }
     if (!venueAddress.trim()) { setError("Ingresá la sede de juego para este día de competencia."); return; }
