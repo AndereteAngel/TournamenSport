@@ -481,21 +481,7 @@ export function FefutinTurnCompetition({
                   })}
                 </div>
               ) : <small style={{ color: "#9ca3af", fontSize: ".72rem" }}>Todavía no hay clubes inscriptos en esta categoría.</small>}
-              {category.format === "groups" && canManage && (competition?.fixture_state === "inscripcion") && (
-                <div style={{ display: "grid", gap: ".5rem", padding: ".7rem", border: "1px solid #465164", borderRadius: "8px", background: "#101010" }}>
-                  <strong style={{ color: "#fff", fontSize: ".76rem" }}>ASIGNAR CLUBES A GRUPOS · {Number(category.settings?.numGroups) || 0} GRUPOS</strong>
-                  {(category.clubs || []).map((club) => (
-                    <label key={club.club_id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".6rem", color: "#ddd", fontSize: ".76rem" }}>
-                      <span>{club.club_name}</span>
-                      <select value={groupAssignments[category.tournament_category_id]?.[club.club_id] || ""} onChange={(event) => setGroupAssignments((current) => { const next = { ...(current[category.tournament_category_id] || {}) }; if (event.target.value) next[club.club_id] = Number(event.target.value); else delete next[club.club_id]; return { ...current, [category.tournament_category_id]: next }; })} style={{ minWidth: "105px", padding: ".45rem", borderRadius: "6px", background: "#fff", color: "#171c27" }}>
-                        <option value="">Sin asignar</option>
-                        {Array.from({ length: Math.max(0, Math.min(32, Number(category.settings?.numGroups) || 0)) }, (_, index) => <option key={index + 1} value={index + 1}>Grupo {index + 1}</option>)}
-                      </select>
-                    </label>
-                  ))}
-                  <button type="button" onClick={() => saveCategoryGroups(category)} disabled={starting} style={{ padding: ".6rem", border: 0, borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>GUARDAR GRUPOS DE {category.name.toLocaleUpperCase("es")}</button>
-                </div>
-              )}
+
             </div>
           );
         }) : <small style={{ color: "#9ca3af", fontSize: ".72rem" }}>Todavía no hay categorías configuradas.</small>}
@@ -534,6 +520,47 @@ export function FefutinTurnCompetition({
           {fixtureMode === "automatico" && <p style={{ color: "#ddd", fontSize: ".76rem", margin: 0 }}>La aplicación genera y publica el fixture automáticamente con la frecuencia indicada.</p>}
           {fixtureMode === "semiautomatico" && <p style={{ color: "#ddd", fontSize: ".76rem", margin: 0 }}>La aplicación genera una propuesta completa. Antes de publicarla vas a poder cambiar equipos, cruces, orden de partidos y fechas, además de agregar o quitar encuentros.</p>}
           {fixtureMode === "manual" && <p style={{ color: "#ddd", fontSize: ".76rem", margin: 0 }}>No se generan partidos ni fechas automáticamente. Vas a crear cada jornada, elegir su fecha y cargar los cruces de cada categoría.</p>}
+          {fixtureMode === "manual" && categories.some((category) => category.format === "groups") && (
+            <section style={{ display: "grid", gap: ".8rem", padding: ".85rem", border: "1px solid #465164", borderRadius: "9px", background: "#101010" }}>
+              <div>
+                <strong style={{ color: "#fff", fontSize: ".82rem" }}>DISTRIBUCIÓN DE EQUIPOS POR GRUPOS</strong>
+                <p style={{ color: "#aaa", fontSize: ".72rem", margin: ".3rem 0 0" }}>Los grupos ya definidos para cada categoría aparecen vacíos. Elegí los clubes disponibles para completar cada grupo y guardá la distribución antes de cerrar la inscripción.</p>
+              </div>
+              {categories.filter((category) => category.format === "groups").map((category) => {
+                const assignments = groupAssignments[category.tournament_category_id] || {};
+                const groupCount = Math.max(0, Math.min(32, Number(category.settings?.numGroups) || 0));
+                const assignedIds = new Set(Object.keys(assignments).filter((clubId) => Number(assignments[clubId]) >= 1 && Number(assignments[clubId]) <= groupCount));
+                const availableClubs = (category.clubs || []).filter((club) => !assignedIds.has(String(club.club_id)));
+                return (
+                  <div key={category.tournament_category_id} style={{ display: "grid", gap: ".6rem", padding: ".75rem", border: "1px solid #394354", borderRadius: "8px" }}>
+                    <strong style={{ color: "#ff0000", fontSize: ".76rem" }}>{category.name.toLocaleUpperCase("es")}</strong>
+                    {Array.from({ length: groupCount }, (_, index) => {
+                      const groupNumber = index + 1;
+                      const groupClubs = (category.clubs || []).filter((club) => Number(assignments[club.club_id]) === groupNumber);
+                      const groupLabel = index < 26 ? String.fromCharCode(65 + index) : String(groupNumber);
+                      return (
+                        <div key={groupNumber} style={{ display: "grid", gap: ".45rem", padding: ".65rem", border: "1px solid #465164", borderRadius: "8px", background: "#171c27" }}>
+                          <strong style={{ color: "#fff", fontSize: ".78rem" }}>GRUPO {groupLabel}</strong>
+                          {groupClubs.length ? groupClubs.map((club) => (
+                            <div key={club.club_id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem", padding: ".4rem .5rem", borderRadius: "6px", background: "#252d3a" }}>
+                              <span style={{ color: "#fff", fontSize: ".76rem" }}>{club.club_name}</span>
+                              <button type="button" onClick={() => setGroupAssignments((current) => { const next = { ...(current[category.tournament_category_id] || {}) }; delete next[club.club_id]; return { ...current, [category.tournament_category_id]: next }; })} disabled={starting} style={{ padding: ".3rem .5rem", border: "1px solid #ff0000", borderRadius: "6px", background: "transparent", color: "#fff", fontSize: ".66rem", fontWeight: 800 }}>QUITAR</button>
+                            </div>
+                          )) : <small style={{ color: "#9ca3af", fontSize: ".7rem" }}>Grupo vacío · agregá equipos desde la lista.</small>}
+                          <select aria-label={`Agregar equipo al grupo ${groupLabel} de ${category.name}`} value="" onChange={(event) => { const clubId = event.target.value; if (!clubId) return; setGroupAssignments((current) => ({ ...current, [category.tournament_category_id]: { ...(current[category.tournament_category_id] || {}), [clubId]: groupNumber } })); }} disabled={starting || !availableClubs.length} style={{ width: "100%", padding: ".58rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
+                            <option value="">{availableClubs.length ? "＋ Agregar equipo a este grupo" : "No quedan equipos disponibles"}</option>
+                            {availableClubs.map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
+                          </select>
+                        </div>
+                      );
+                    })}
+                    <small style={{ color: availableClubs.length ? "#fcd34d" : "#86efac", fontSize: ".7rem" }}>{availableClubs.length ? `${availableClubs.length} equipo(s) sin asignar` : "Todos los equipos están asignados."}</small>
+                    <button type="button" onClick={() => saveCategoryGroups(category)} disabled={starting || groupCount < 1} style={{ padding: ".65rem", border: 0, borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>GUARDAR GRUPOS DE {category.name.toLocaleUpperCase("es")}</button>
+                  </div>
+                );
+              })}
+            </section>
+          )}
           {fixtureMode !== "manual" && !allFormatsSupported && <p style={{ color: "#fcd34d", fontSize: ".78rem", margin: 0 }}>El generador automático está disponible para categorías todos-contra-todos. Para otros formatos, elegí el modo manual.</p>}
           <button type="button" onClick={startTurn} disabled={starting || !categories.length || (fixtureMode !== "manual" && !allFormatsSupported)} style={{ padding: ".8rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, opacity: starting || !categories.length || (fixtureMode !== "manual" && !allFormatsSupported) ? .55 : 1 }}>
             {starting ? "PROCESANDO..." : "CERRAR INSCRIPCIÓN Y CONTINUAR"}
