@@ -275,65 +275,35 @@ export function FefutinTurnCompetition({
   const allMatches = categories.flatMap((category) => (category.rounds || []).flatMap((round) => round.matches || []));
   const allMatchesClosed = allMatches.length > 0 && allMatches.every((match) => match.referee_closed);
   const draftJourneys = useMemo(() => {
-    const canonicalCategory = categories[0] || null;
-    const journeys = new Map();
-    categories.forEach((category) => (category.rounds || []).forEach((round) => {
-      if (!round.turn_journey_id) return;
-      const key = String(round.turn_journey_id);
-      if (!journeys.has(key)) journeys.set(key, {
-        id: round.turn_journey_id,
-        number: round.round_number,
-        scheduled_date: round.scheduled_date || "",
-        venue_address: round.venue_address || "",
-        roundId: null,
-        matches: [],
-      });
-      if (canonicalCategory && category.tournament_category_id === canonicalCategory.tournament_category_id) {
-        const journey = journeys.get(key);
-        journey.roundId = round.round_id;
-        journey.matches = round.matches || [];
-      }
-    }));
-    return [...journeys.values()].sort((a, b) => Number(a.number) - Number(b.number));
-  }, [categories]);
+    const category = categories.find((item) => String(item.tournament_category_id) === String(selectedCategoryId)) || categories[0] || null;
+    return (category?.rounds || []).map((round) => ({
+      id: round.turn_journey_id,
+      number: round.round_number,
+      scheduled_date: round.scheduled_date || "",
+      venue_address: round.venue_address || "",
+      roundId: round.round_id,
+      matches: round.matches || [],
+      categoryId: category.tournament_category_id,
+    })).filter((journey) => journey.id).sort((a,b) => Number(a.number)-Number(b.number));
+  }, [categories, selectedCategoryId]);
 
-  const getDraftEligibleClubs = () => {
-    if (!categories.length) return [];
-    const first = categories[0].clubs || [];
-    return first.filter((club) => categories.every((category) =>
-      (category.clubs || []).some((item) => String(item.club_id) === String(club.club_id))
-    ));
-  };
+  const getDraftEligibleClubs = () => activeCategory?.clubs || [];
 
   const addDraftMatch = async (journey) => {
     const selection = draftPairSelections[journey.id] || {};
     const localId = String(selection.local_club_id || "");
     const visitorId = String(selection.visitor_club_id || "");
-    if (!journey.roundId) { setError("No se encontró la jornada de la categoría."); return; }
+    if (!journey.roundId) { setError("No se encontró la jornada de esta categoría."); return; }
     if (!localId || !visitorId || localId === visitorId) { setError("Elegí dos equipos diferentes."); return; }
-    const category = categories[0];
-    const pair = [localId, visitorId].sort().join(":");
-    const repeatedPair = categories.some((item) => (item.rounds || []).some((round) =>
-      (round.matches || []).some((match) =>
-        [String(match.local_club_id || ""), String(match.visitor_club_id || "")].sort().join(":") === pair
-      )
-    ));
-    if (repeatedPair) { setError("Ese enfrentamiento ya está cargado en esta competencia."); return; }
-    const journeyRound = (category?.rounds || []).find((round) => String(round.turn_journey_id) === String(journey.id));
-    const usedInJourney = (journeyRound?.matches || []).some((match) =>
-      [String(match.local_club_id || ""), String(match.visitor_club_id || "")].includes(localId) ||
-      [String(match.local_club_id || ""), String(match.visitor_club_id || "")].includes(visitorId)
-    );
-    if (usedInJourney) { setError("Uno de esos equipos ya tiene un partido en esta jornada."); return; }
     setStarting(true); setError(""); setNotice("");
-    const { error: addError } = await supabase.rpc("add_fefutin_draft_match", {
+    const { error: addError } = await supabase.rpc("add_fefutin_draft_category_match", {
       p_round_id: journey.roundId,
       p_local_club_id: localId,
       p_visitor_club_id: visitorId,
     });
     if (addError) setError(addError.message || "No se pudo agregar el cruce.");
     else {
-      setNotice("Cruce agregado a las categorías correspondientes de esta jornada.");
+      setNotice("Cruce agregado únicamente a " + (activeCategory?.name || "esta categoría") + ".");
       setDraftPairSelections((current) => ({ ...current, [journey.id]: {} }));
       await loadCompetition();
     }
@@ -343,21 +313,21 @@ export function FefutinTurnCompetition({
   const saveDraftMatch = async (match) => {
     const edit = draftEdits[match.id] || {};
     setStarting(true); setError(""); setNotice("");
-    const { error: saveError } = await supabase.rpc("update_fefutin_draft_match", {
+    const { error: saveError } = await supabase.rpc("update_fefutin_draft_category_match", {
       p_match_id: match.id,
       p_local_club_id: edit.local_club_id || match.local_club_id,
       p_visitor_club_id: edit.visitor_club_id || match.visitor_club_id,
     });
     if (saveError) setError(saveError.message || "No se pudo guardar el cruce.");
-    else { setNotice("Cruce actualizado en todas las categorías del día."); await loadCompetition(); }
+    else { setNotice("Cruce actualizado en esta categoría."); await loadCompetition(); }
     setStarting(false);
   };
 
   const removeDraftMatch = async (matchId) => {
     setStarting(true); setError(""); setNotice("");
-    const { error: removeError } = await supabase.rpc("delete_fefutin_draft_match", { p_match_id: matchId });
+    const { error: removeError } = await supabase.rpc("delete_fefutin_draft_category_match", { p_match_id: matchId });
     if (removeError) setError(removeError.message || "No se pudo quitar el partido.");
-    else { setNotice("Cruce quitado de todas las categorías del día."); await loadCompetition(); }
+    else { setNotice("Cruce quitado de esta categoría."); await loadCompetition(); }
     setStarting(false);
   };
 
@@ -576,12 +546,17 @@ export function FefutinTurnCompetition({
           <header>
             <strong style={{ color: "#ff0000" }}>ORGANIZADOR DE FIXTURE</strong>
             <p style={{ color: "#ccc", fontSize: ".78rem", margin: ".35rem 0 0" }}>
-              Cada cruce se organiza una sola vez y se replica automáticamente en todas las categorías del día.
+              Los cruces se organizan por categoría. En formato de grupos, solo se permiten enfrentamientos dentro del mismo grupo.
             </p>
           </header>
 
           <div style={{ display: "grid", gap: ".55rem" }}>
-            <strong style={{ color: "#fff", fontSize: ".88rem" }}>JORNADAS</strong>
+            <strong style={{ color: "#fff", fontSize: ".88rem" }}>JORNADAS · {activeCategory?.name || "CATEGORÍA"}</strong>
+            <label style={{ display: "grid", gap: ".3rem", color: "#ddd", fontSize: ".72rem", fontWeight: 800 }}>CATEGORÍA PARA ARMAR EL FIXTURE
+              <select value={selectedCategoryId} onChange={(event) => setSelectedCategoryId(event.target.value)} style={{ padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
+                {categories.map((category) => <option key={category.tournament_category_id} value={category.tournament_category_id}>{category.name}</option>)}
+              </select>
+            </label>
             <div style={{ display: "flex", gap: ".5rem", alignItems: "end", flexWrap: "wrap" }}>
               <label style={{ display: "grid", gap: ".25rem", fontSize: ".76rem", flex: "1 1 160px" }}>Fecha de la nueva jornada
                 <input type="date" value={newJourneyDate} onChange={(event) => setNewJourneyDate(event.target.value)} style={{ padding: ".6rem", borderRadius: "7px", background: "#fff", color: "#171c27", width: "100%", boxSizing: "border-box" }} />
@@ -631,7 +606,7 @@ export function FefutinTurnCompetition({
             <p style={{ color: "#9ca3af", fontSize: ".72rem", margin: 0 }}>Revisá, editá o quitá los enfrentamientos que elegiste para cada jornada.</p>
             {draftJourneys.flatMap((journey) => journey.matches.map((match) => {
               const edit = draftEdits[match.id] || { local_club_id: match.local_club_id, visitor_club_id: match.visitor_club_id };
-              const category = categories[0];
+              const category = activeCategory;
               const repeated = hasRepeatedDraftPair(category, edit.local_club_id, edit.visitor_club_id, match.id);
               return (
                 <div key={match.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: ".65rem", padding: ".75rem", background: "#171c27", border: "1px solid #303744", borderRadius: "10px", minWidth: 0, boxSizing: "border-box" }}>
