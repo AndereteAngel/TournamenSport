@@ -16,15 +16,17 @@ begin
     and approval_status = 'aprobado'
     and deactivated_at is null;
 
-  select tt.*, t.is_public
-  into v_turn, v_is_public
-  from public.fefutin_tournament_turns tt
-  join public.tournaments t on t.id = tt.tournament_id
-  where tt.id = p_turn_id;
+  select * into v_turn
+  from public.fefutin_tournament_turns
+  where id = p_turn_id;
 
   if not found then
     raise exception 'No se encontró el día de competencia';
   end if;
+
+  select t.is_public into v_is_public
+  from public.tournaments t
+  where t.id = v_turn.tournament_id;
 
   if not coalesce(v_is_public, false)
      and coalesce(v_profile.role, '') not in ('admin', 'directivo') then
