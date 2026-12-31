@@ -188,7 +188,7 @@ export function FefutinTurnCompetition({
       supabase.rpc("get_fefutin_turn_fixture_state", { p_turn_id: turn.turn_id }),
     ]);
     if (queryError || fixtureStateError) {
-      setError(queryError.message || "No se pudo cargar el día.");
+      setError(queryError?.message || fixtureStateError?.message || "No se pudo cargar el día.");
       setCompetition(null);
       setStandingsError("");
       setTopScorers([]);
