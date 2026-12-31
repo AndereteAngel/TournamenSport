@@ -8,6 +8,7 @@ as $function$
 declare
   v_profile public.profiles%rowtype;
   v_turn public.fefutin_tournament_turns%rowtype;
+  v_is_public boolean;
 begin
   select * into v_profile
   from public.profiles
@@ -15,16 +16,19 @@ begin
     and approval_status = 'aprobado'
     and deactivated_at is null;
 
-  if not found or v_profile.role not in ('admin', 'directivo') then
-    raise exception 'No tenés permisos para consultar el estado del fixture';
-  end if;
-
-  select * into v_turn
-  from public.fefutin_tournament_turns
-  where id = p_turn_id;
+  select tt.*, t.is_public
+  into v_turn, v_is_public
+  from public.fefutin_tournament_turns tt
+  join public.tournaments t on t.id = tt.tournament_id
+  where tt.id = p_turn_id;
 
   if not found then
     raise exception 'No se encontró el día de competencia';
+  end if;
+
+  if not coalesce(v_is_public, false)
+     and coalesce(v_profile.role, '') not in ('admin', 'directivo') then
+    raise exception 'No tenés permisos para consultar el estado del fixture';
   end if;
 
   return jsonb_build_object(
