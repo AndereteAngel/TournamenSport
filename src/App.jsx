@@ -6146,17 +6146,17 @@ export function TournamenSportApp() {
             }
           `}</style>
           <div className="tc-home-panel-art" aria-label="FEFUTIN — Fútbol formativo">
-            <img src="/WhatsApp%20Image%202026-10-31%20at%2010.45.37.jpeg" alt="Escudo Liga FEFUTIN" />
+            <img src="/fefutin-logo-2026.png" alt="Logo oficial de FEFUTIN" />
             <div>
               <span>FEFUTIN</span>
               <strong>FÚTBOL FORMATIVO</strong>
             </div>
           </div>
           <div className="tc-home-divisions" aria-label="Divisiones de la liga">
-            {renderDivisionCard("Babyfútbol", "/futbol%20infantil.jpg", "BABY FÚTBOL")}
-            {renderDivisionCard("Femenino", "/futbol%20femenino.jpg", "FEMENINO")}
-            {renderDivisionCard("Futsal", "/futsal.jpg", "FUTSAL")}
-            {renderDivisionCard("Séniors", "/futbol%20seniors.jpg", "SÉNIORS")}
+            {renderDivisionCard("Babyfútbol", "/infantilnuvo.jpeg", "BABY FÚTBOL")}
+            {renderDivisionCard("Femenino", "/femeninonuevo.jpeg", "FEMENINO")}
+            {renderDivisionCard("Futsal", "/futsalnuevo.jpeg", "FUTSAL")}
+            {renderDivisionCard("Séniors", "/seniosnuevo.jpeg", "SÉNIORS")}
           </div>
           {isReferente && (
             <section aria-label="Próximas jornadas por rama" style={{ margin: "1rem 0", color: "#fff" }}>
@@ -6942,7 +6942,7 @@ export function TournamenSportApp() {
       ) : activeView === "create" && canManageTournaments ? (
         <div className="tc-form-screen tc-create-screen">
         <div className="tc-create-artwork">
-          <img src="/WhatsApp%20Image%202026-10-31%20at%2010.45.37.jpeg" alt="Identidad visual de la Liga FEFUTIN" />
+          <img src="/fefutin-logo-2026.png" alt="Logo oficial de FEFUTIN" />
           <div><strong>ORGANIZÁ TU TORNEO</strong><span>Elegí el deporte, definí la categoría y prepará la competencia.</span></div>
         </div>
         <CreateTournament
