@@ -183,22 +183,24 @@ export function FefutinTurnCompetition({
     if (!turn?.turn_id) return;
     setLoading(true);
     setError("");
-    const { data, error: queryError } = await supabase.rpc("get_fefutin_turn_competition", {
-      p_turn_id: turn.turn_id,
-    });
-    if (queryError) {
+    const [{ data, error: queryError }, { data: fixtureState, error: fixtureStateError }] = await Promise.all([
+      supabase.rpc("get_fefutin_turn_competition", { p_turn_id: turn.turn_id }),
+      supabase.rpc("get_fefutin_turn_fixture_state", { p_turn_id: turn.turn_id }),
+    ]);
+    if (queryError || fixtureStateError) {
       setError(queryError.message || "No se pudo cargar el día.");
       setCompetition(null);
       setStandingsError("");
       setTopScorers([]);
       setTopScorersError("");
     } else {
-      setCompetition(data || null);
-      setStartDate(data?.fixture_start_date || getLocalDateValue());
-      setDaysBetween(data?.fixture_days_between || 7);
-      setVenueAddress(data?.venue_address || "");
-      setSingleVenue(Boolean(data?.single_venue));
-      setNewJourneyVenue(data?.venue_address || "");
+      const competitionData = { ...(data || {}), ...(fixtureState || {}) };
+      setCompetition(competitionData);
+      setStartDate(competitionData?.fixture_start_date || getLocalDateValue());
+      setDaysBetween(competitionData?.fixture_days_between || 7);
+      setVenueAddress(competitionData?.venue_address || "");
+      setSingleVenue(Boolean(competitionData?.single_venue));
+      setNewJourneyVenue(competitionData?.venue_address || "");
       const nextEdits = {};
       const nextDates = {};
       (data?.categories || []).forEach((category) => {
