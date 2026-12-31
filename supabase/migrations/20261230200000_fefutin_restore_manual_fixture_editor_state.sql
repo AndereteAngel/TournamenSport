@@ -44,4 +44,4 @@ end;
 $function$;
 
 revoke all on function public.get_fefutin_turn_fixture_state(uuid) from public, anon;
-grant execute on function public.get_fefutin_turn_fixture_state(uuid) to authenticated;
+grant execute on function public.get_fefutin_turn_fixture_state(uuid) to authenticated, anon;
