@@ -7856,3 +7856,26 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
   cursor: not-allowed !important;
   filter: grayscale(.35) !important;
 }
+
+
+/* FEFUTIN — encuadre final de las cuatro cards de disciplinas.
+   Mantiene una sola imagen por card, sin rotaciones ni fondos duplicados. */
+.tc-home-screen .tc-home-division-card--detail img {
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  transform: none !important;
+  background: #171c27 !important;
+}
+.tc-home-screen .tc-home-division-card--detail:hover img {
+  transform: none !important;
+}
+.tc-home-screen .tc-home-divisions .tc-home-division-section:nth-of-type(2) .tc-home-division-card img {
+  object-position: 68% center !important;
+}
