@@ -481,7 +481,9 @@ export function FefutinTurnCompetition({
       <header className="tc-fefutin-screen-hero" style={{ margin: "1rem 0", padding: "1rem", background: "#101010", border: "1px solid #ff0000", borderRadius: "12px", textAlign: "center" }}>
         <small style={{ color: "#ff0000", fontWeight: 900, letterSpacing: ".12em" }}>FEFUTIN · {competition?.branch_name || turn?.branch_name || ""}</small>
         <h2 style={{ margin: ".35rem 0", color: "#fff" }}>{competition?.tournament_title || tournament?.title || "Torneo"} · {(competition?.turno || turn?.turno || "").toLocaleUpperCase("es")}</h2>
-        {competition?.fixture_state === "borrador" ? (
+        {competition?.fixture_state === "edicion" ? (
+          <span style={{ display: "inline-block", marginTop: ".25rem", padding: ".3rem .7rem", border: "1px solid #f59e0b", borderRadius: "999px", background: "#422006", color: "#fbbf24", fontSize: ".72rem", fontWeight: 900 }}>EDICIÓN DE TORNEO ACTIVA</span>
+        ) : competition?.fixture_state === "borrador" ? (
           <span style={{ display: "inline-block", marginTop: ".25rem", padding: ".3rem .7rem", border: "1px solid #d97706", borderRadius: "999px", background: "#422006", color: "#fcd34d", fontSize: ".72rem", fontWeight: 900 }}>FIXTURE EN BORRADOR</span>
         ) : (competition?.turn_status || turn?.turn_status) === "en_curso" ? (
           <span style={{ display: "inline-block", marginTop: ".25rem", padding: ".3rem .7rem", border: "1px solid #166534", borderRadius: "999px", background: "#12351f", color: "#4ade80", fontSize: ".72rem", fontWeight: 900, letterSpacing: ".06em" }}>EN COMPETENCIA</span>
@@ -615,7 +617,7 @@ export function FefutinTurnCompetition({
           </button>
           <div style={{ display: "grid", gap: ".55rem", paddingTop: ".35rem", borderTop: "1px solid #465164" }}>
             <strong style={{ color: "#fff", fontSize: ".78rem" }}>REPROGRAMAR JORNADAS PENDIENTES</strong>
-            {(quickCategory?.rounds || []).filter((round) => round.turn_journey_id && !round.matches?.some((match) => match.referee_closed || match.score1 != null || match.score2 != null)).map((round) => (
+            {(quickCategory?.rounds || []).filter((round) => round.turn_journey_id && round.status !== "finalizada" && !round.matches?.some((match) => match.referee_closed || match.score1 != null || match.score2 != null)).map((round) => (
               <div key={round.turn_journey_id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".45rem", alignItems: "end" }}>
                 <label style={{ display: "grid", gap: ".25rem", color: "#ddd", fontSize: ".72rem" }}>Jornada {round.round_number}
                   <input type="date" value={draftDates[round.turn_journey_id] || round.scheduled_date || ""} onChange={(event) => setDraftDates((current) => ({ ...current, [round.turn_journey_id]: event.target.value }))} style={{ width: "100%", boxSizing: "border-box", padding: ".58rem", borderRadius: "7px", background: "#fff", color: "#171c27" }} />
