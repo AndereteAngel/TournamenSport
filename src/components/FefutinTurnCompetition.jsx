@@ -155,6 +155,8 @@ export function FefutinTurnCompetition({
   const [daysBetween, setDaysBetween] = useState(7);
   const [fixtureMode, setFixtureMode] = useState("semiautomatico");
   const [draftDates, setDraftDates] = useState({});
+  const [editingMatchId, setEditingMatchId] = useState(null);
+  const [draftMatchTeams, setDraftMatchTeams] = useState({});
   const [venueAddress, setVenueAddress] = useState("");
   const [singleVenue, setSingleVenue] = useState(false);
   const [draftVenues, setDraftVenues] = useState({});
@@ -303,6 +305,28 @@ export function FefutinTurnCompetition({
       categoryId: category.tournament_category_id,
     })).filter((journey) => journey.id).sort((a,b) => Number(a.number)-Number(b.number));
   }, [categories, selectedCategoryId]);
+
+  const saveDraftMatch = async (match) => {
+    const edit = draftMatchTeams[match.id] || {};
+    const localId = edit.local_club_id || match.local_club_id;
+    const visitorId = edit.visitor_club_id || match.visitor_club_id;
+    setStarting(true); setError(""); setNotice("");
+    const { error: saveError } = await supabase.rpc("update_fefutin_draft_category_match", {
+      p_match_id: match.id,
+      p_local_club_id: localId,
+      p_visitor_club_id: visitorId,
+    });
+    if (saveError) {
+      setError(saveError.message || "No se pudo actualizar el encuentro.");
+      setStarting(false);
+      return;
+    }
+    setNotice("Encuentro actualizado.");
+    setEditingMatchId(null);
+    setDraftMatchTeams((current) => { const next = { ...current }; delete next[match.id]; return next; });
+    await loadCompetition();
+    setStarting(false);
+  };
 
   const saveDraftJourneyDate = async (journeyId) => {
     const date = draftDates[journeyId];
@@ -528,21 +552,61 @@ export function FefutinTurnCompetition({
                 ? Array.from({ length: configuredGroupCount }, (_, index) => index + 1)
                 : [];
               const renderMatch = (match) => {
-                const groupNo = Number(activeCategory?.settings?.groupAssignments?.[match.local_club_id] || 0);
+                const assignments = activeCategory?.settings?.groupAssignments || {};
+                const groupNo = Number(assignments[match.local_club_id] || 0);
                 const groupLabel = groupNo > 0
                   ? (groupNo <= 26 ? String.fromCharCode(64 + groupNo) : String(groupNo))
                   : "";
-                const localName = activeCategory?.clubs?.find((club) => String(club.club_id) === String(match.local_club_id))?.club_name || match.team1;
-                const visitorName = activeCategory?.clubs?.find((club) => String(club.club_id) === String(match.visitor_club_id))?.club_name || match.team2;
+                const clubs = activeCategory?.clubs || [];
+                const groupClubs = activeCategory?.format === "groups"
+                  ? clubs.filter((club) => Number(assignments[club.club_id] || 0) === groupNo)
+                  : clubs;
+                const edit = draftMatchTeams[match.id] || {};
+                const localId = edit.local_club_id || match.local_club_id || "";
+                const visitorId = edit.visitor_club_id || match.visitor_club_id || "";
+                const localName = clubs.find((club) => String(club.club_id) === String(match.local_club_id))?.club_name || match.team1;
+                const visitorName = clubs.find((club) => String(club.club_id) === String(match.visitor_club_id))?.club_name || match.team2;
+                const isEditing = editingMatchId === match.id;
                 return (
-                  <div key={match.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".6rem", padding: ".7rem", background: "#101010", border: "1px solid #394354", borderRadius: "9px" }}>
-                    <strong style={{ color: "#fff", fontSize: ".78rem" }}>
-                      {activeCategory?.format === "groups" ? `GRUPO ${groupLabel} · ` : ""}
-                      {localName} <span style={{ color: "#ff0000" }}>vs</span> {visitorName}
-                    </strong>
-                    <small style={{ color: "#ff6666", fontWeight: 800, whiteSpace: "nowrap" }}>
-                      {formatFixtureDate(draftDates[journey.id] ?? journey.scheduled_date)}
-                    </small>
+                  <div key={match.id} style={{ display: "grid", gap: ".55rem", padding: ".7rem", background: "#101010", border: "1px solid #465164", borderRadius: "9px" }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingMatchId(isEditing ? null : match.id);
+                        setDraftMatchTeams((current) => ({ ...current, [match.id]: { local_club_id: match.local_club_id || "", visitor_club_id: match.visitor_club_id || "" } }));
+                      }}
+                      aria-expanded={isEditing}
+                      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".6rem", width: "100%", padding: 0, border: 0, background: "transparent", color: "#fff", textAlign: "left", cursor: "pointer" }}
+                    >
+                      <span style={{ display: "grid", gap: ".25rem", minWidth: 0 }}>
+                        <strong style={{ color: "#fff", fontSize: ".78rem", lineHeight: 1.45 }}>
+                          {activeCategory?.format === "groups" ? `GRUPO ${groupLabel} · ` : ""}
+                          {localName} <span style={{ color: "#ff0000" }}>vs</span> {visitorName}
+                        </strong>
+                        <small style={{ color: "#ff6666", fontWeight: 800 }}>
+                          {formatFixtureDate(draftDates[journey.id] ?? journey.scheduled_date)}
+                        </small>
+                      </span>
+                      <span style={{ color: "#ff0000", fontSize: ".65rem", fontWeight: 900, whiteSpace: "nowrap" }}>{isEditing ? "CERRAR ▲" : "EDITAR ✎"}</span>
+                    </button>
+                    {isEditing && (
+                      <div style={{ display: "grid", gap: ".55rem", paddingTop: ".55rem", borderTop: "1px solid #394354" }}>
+                        <label style={{ display: "grid", gap: ".25rem", color: "#cbd5e1", fontSize: ".65rem", fontWeight: 800 }}>LOCAL
+                          <select value={localId} onChange={(event) => setDraftMatchTeams((current) => ({ ...current, [match.id]: { ...current[match.id], local_club_id: event.target.value } }))} style={{ width: "100%", minWidth: 0, padding: ".6rem", borderRadius: "7px", background: "#202633", color: "#fff", border: "1px solid #687080" }}>
+                            {groupClubs.map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
+                          </select>
+                        </label>
+                        <label style={{ display: "grid", gap: ".25rem", color: "#cbd5e1", fontSize: ".65rem", fontWeight: 800 }}>VISITANTE
+                          <select value={visitorId} onChange={(event) => setDraftMatchTeams((current) => ({ ...current, [match.id]: { ...current[match.id], visitor_club_id: event.target.value } }))} style={{ width: "100%", minWidth: 0, padding: ".6rem", borderRadius: "7px", background: "#202633", color: "#fff", border: "1px solid #687080" }}>
+                            {groupClubs.map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
+                          </select>
+                        </label>
+                        <div style={{ display: "flex", gap: ".5rem" }}>
+                          <button type="button" disabled={starting || !localId || !visitorId || localId === visitorId} onClick={() => saveDraftMatch(match)} style={{ flex: 1, padding: ".65rem", border: 0, borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900, fontSize: ".68rem" }}>GUARDAR ENCUENTRO</button>
+                          <button type="button" disabled={starting} onClick={() => { setEditingMatchId(null); setDraftMatchTeams((current) => { const next = { ...current }; delete next[match.id]; return next; }); }} style={{ padding: ".65rem .8rem", border: "1px solid #687080", borderRadius: "7px", background: "transparent", color: "#fff", fontWeight: 800, fontSize: ".68rem" }}>CANCELAR</button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               };
