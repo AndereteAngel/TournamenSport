@@ -7898,3 +7898,18 @@ body { background-image:radial-gradient(circle at 50% 12%, #191919 0%, #080808 5
 .tc-home-screen .tc-home-division-card--detail:hover img {
   transform: none !important;
 }
+
+
+/* FEFUTIN — encuadre de las fotos de disciplinas en escritorio.
+   Prioriza rostros/cabezas y evita el zoom de hover que los recorta.
+   En móviles se conserva el encuadre actual. */
+@media (min-width: 521px) {
+  #root .tc-home-screen .tc-home-divisions .tc-home-division-card img {
+    object-fit: cover !important;
+    object-position: center 18% !important;
+    transform: none !important;
+  }
+  #root .tc-home-screen .tc-home-divisions .tc-home-division-card:hover img {
+    transform: none !important;
+  }
+}
