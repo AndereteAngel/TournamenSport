@@ -172,7 +172,7 @@ export function FefutinTurnCompetition({
     (competition?.turn_status || turn?.turn_status) === "inscripcion";
   const tournamentEditing = competition?.fixture_state === "edicion";
   const canReopenTournament = canManage && competition?.fixture_state === "publicado" &&
-    ["en_curso", "finalizado"].includes(competition?.turn_status || turn?.turn_status);
+    (competition?.turn_status || turn?.turn_status) === "en_curso";
 
   useEffect(() => {
     if (!canManage || (!registrationOpen && !tournamentEditing)) {
