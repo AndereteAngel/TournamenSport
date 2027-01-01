@@ -169,12 +169,9 @@ export function FefutinTurnCompetition({
   const [daysBetween, setDaysBetween] = useState(7);
   const [fixtureMode, setFixtureMode] = useState("semiautomatico");
   const [draftEdits, setDraftEdits] = useState({});
-  const [draftPairSelections, setDraftPairSelections] = useState({});
   const [draftDates, setDraftDates] = useState({});
-  const [newJourneyDate, setNewJourneyDate] = useState(getLocalDateValue);
   const [venueAddress, setVenueAddress] = useState("");
   const [singleVenue, setSingleVenue] = useState(false);
-  const [newJourneyVenue, setNewJourneyVenue] = useState("");
   const [draftVenues, setDraftVenues] = useState({});
   const [groupAssignments, setGroupAssignments] = useState({});
   const [quickClubs, setQuickClubs] = useState([]);
@@ -321,29 +318,6 @@ export function FefutinTurnCompetition({
     })).filter((journey) => journey.id).sort((a,b) => Number(a.number)-Number(b.number));
   }, [categories, selectedCategoryId]);
 
-  const getDraftEligibleClubs = () => activeCategory?.clubs || [];
-
-  const addDraftMatch = async (journey) => {
-    const selection = draftPairSelections[journey.id] || {};
-    const localId = String(selection.local_club_id || "");
-    const visitorId = String(selection.visitor_club_id || "");
-    if (!journey.roundId) { setError("No se encontró la jornada de esta categoría."); return; }
-    if (!localId || !visitorId || localId === visitorId) { setError("Elegí dos equipos diferentes."); return; }
-    setStarting(true); setError(""); setNotice("");
-    const { error: addError } = await supabase.rpc("add_fefutin_draft_category_match", {
-      p_round_id: journey.roundId,
-      p_local_club_id: localId,
-      p_visitor_club_id: visitorId,
-    });
-    if (addError) setError(addError.message || "No se pudo agregar el cruce.");
-    else {
-      setNotice("Cruce agregado únicamente a " + (activeCategory?.name || "esta categoría") + ".");
-      setDraftPairSelections((current) => ({ ...current, [journey.id]: {} }));
-      await loadCompetition();
-    }
-    setStarting(false);
-  };
-
   const saveDraftMatch = async (match) => {
     const edit = draftEdits[match.id] || {};
     setStarting(true); setError(""); setNotice("");
@@ -375,26 +349,6 @@ export function FefutinTurnCompetition({
     });
     if (saveError) setError(saveError.message || "No se pudieron guardar los grupos.");
     else { setNotice("Grupos guardados para " + category.name + "."); await loadCompetition(); }
-    setStarting(false);
-  };
-
-  const addDraftJourney = async () => {
-    if (!newJourneyDate) { setError("Elegí la fecha de la jornada."); return; }
-    setStarting(true); setError(""); setNotice("");
-    const { data: journeyId, error: addError } = await supabase.rpc("add_fefutin_draft_journey", {
-      p_turn_id: turn.turn_id, p_scheduled_date: newJourneyDate,
-    });
-    if (addError) setError(addError.message || "No se pudo agregar la jornada.");
-    else {
-      if (!singleVenue) {
-        const { error: venueError } = await supabase.rpc("set_fefutin_draft_journey_venue", {
-          p_turn_journey_id: journeyId, p_venue_address: newJourneyVenue || venueAddress,
-        });
-        if (venueError) setError(venueError.message || "La jornada se creó, pero no se pudo guardar su sede.");
-        else setNotice("Jornada agregada con todas las categorías y su sede.");
-      } else setNotice("Jornada agregada con la sede única del día.");
-      await loadCompetition();
-    }
     setStarting(false);
   };
 
@@ -590,7 +544,7 @@ export function FefutinTurnCompetition({
             </label>
           </>}
           {fixtureMode === "automatico" && <p style={{ color: "#ddd", fontSize: ".76rem", margin: 0 }}>La aplicación genera y publica el fixture automáticamente con la frecuencia indicada.</p>}
-          {fixtureMode === "semiautomatico" && <p style={{ color: "#ddd", fontSize: ".76rem", margin: 0 }}>La aplicación arma una propuesta completa de jornadas y partidos. Los directivos pueden modificar equipos, cruces, orden, fechas y sedes, además de agregar o quitar encuentros, antes de confirmar y publicar el fixture.</p>}
+          {fixtureMode === "semiautomatico" && <p style={{ color: "#ddd", fontSize: ".76rem", margin: 0 }}>La aplicación arma todos los cruces según la modalidad y los grupos definidos. Los directivos pueden modificar los enfrentamientos generados, sus fechas y sedes, o quitar un cruce, antes de confirmar y publicar. No se cargan partidos desde cero.</p>}
           {fixtureMode === "semiautomatico" && categories.some((category) => category.format === "groups") && (
             <section style={{ display: "grid", gap: ".8rem", padding: ".85rem", border: "1px solid #465164", borderRadius: "9px", background: "#101010" }}>
               <div>
@@ -655,15 +609,7 @@ export function FefutinTurnCompetition({
                 {categories.map((category) => <option key={category.tournament_category_id} value={category.tournament_category_id}>{category.name}</option>)}
               </select>
             </label>
-            <div style={{ display: "flex", gap: ".5rem", alignItems: "end", flexWrap: "wrap" }}>
-              <label style={{ display: "grid", gap: ".25rem", fontSize: ".76rem", flex: "1 1 160px" }}>Fecha de la nueva jornada
-                <input type="date" value={newJourneyDate} onChange={(event) => setNewJourneyDate(event.target.value)} style={{ padding: ".6rem", borderRadius: "7px", background: "#fff", color: "#171c27", width: "100%", boxSizing: "border-box" }} />
-              </label>
-              <label style={{ display: "grid", gap: ".25rem", fontSize: ".76rem", flex: "1 1 220px" }}>Sede de la nueva jornada
-                <input type="text" value={singleVenue ? venueAddress : newJourneyVenue} onChange={(event) => setNewJourneyVenue(event.target.value)} disabled={singleVenue} placeholder="Dirección de juego" style={{ padding: ".6rem", borderRadius: "7px", background: singleVenue ? "#303744" : "#fff", color: singleVenue ? "#aaa" : "#171c27", width: "100%", boxSizing: "border-box" }} />
-              </label>
-              <button type="button" onClick={addDraftJourney} disabled={starting} style={{ padding: ".65rem .8rem", border: 0, borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>+ AGREGAR JORNADA</button>
-            </div>
+            <p style={{ color: "#9ca3af", fontSize: ".72rem", margin: 0 }}>La aplicación ya generó las jornadas y los cruces según la modalidad elegida. Desde acá podés ajustar fechas y sedes de esos partidos; no hace falta cargar enfrentamientos manualmente.</p>
             {draftJourneys.map((journey) => (
               <div key={journey.id} style={{ display: "grid", gridTemplateColumns: "minmax(76px,.65fr) minmax(0,1.35fr) auto", gap: ".55rem", alignItems: "center", padding: ".7rem", background: "#171c27", border: "1px solid #303744", borderRadius: "10px", minWidth: 0, boxSizing: "border-box" }}>
                 <strong style={{ color: "#fff", fontSize: ".82rem", lineHeight: 1.2 }}>Jornada {journey.number}</strong>
@@ -676,24 +622,6 @@ export function FefutinTurnCompetition({
                   </label> : <small style={{ color: "#aaa" }}>Sede única: {venueAddress}</small>}
                 </div>
                 <button type="button" onClick={() => saveDraftJourneyDate(journey.id)} disabled={starting} style={{ alignSelf: "end", padding: ".62rem .7rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, fontSize: ".68rem", whiteSpace: "nowrap" }}>GUARDAR</button>
-                <div style={{ gridColumn: "1 / -1", display: "grid", gap: ".5rem", paddingTop: ".65rem", borderTop: "1px solid #3b4554" }}>
-                  <strong style={{ color: "#fff", fontSize: ".76rem" }}>ARMAR CRUCE · JORNADA {journey.number}</strong>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0,1fr))", gap: ".5rem" }}>
-                    <label style={{ display: "grid", gap: ".25rem", color: "#cbd5e1", fontSize: ".66rem", fontWeight: 800 }}>LOCAL
-                      <select value={(draftPairSelections[journey.id] || {}).local_club_id || ""} onChange={(event) => setDraftPairSelections((current) => ({ ...current, [journey.id]: { ...(current[journey.id] || {}), local_club_id: event.target.value } }))} style={{ width: "100%", minWidth: 0, padding: ".6rem .35rem", border: "1px solid #687080", borderRadius: "8px", background: "#101010", color: "#fff", fontSize: ".75rem" }}>
-                        <option value="">Elegir local</option>
-                        {getDraftEligibleClubs().map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
-                      </select>
-                    </label>
-                    <label style={{ display: "grid", gap: ".25rem", color: "#cbd5e1", fontSize: ".66rem", fontWeight: 800 }}>VISITANTE
-                      <select value={(draftPairSelections[journey.id] || {}).visitor_club_id || ""} onChange={(event) => setDraftPairSelections((current) => ({ ...current, [journey.id]: { ...(current[journey.id] || {}), visitor_club_id: event.target.value } }))} style={{ width: "100%", minWidth: 0, padding: ".6rem .35rem", border: "1px solid #687080", borderRadius: "8px", background: "#101010", color: "#fff", fontSize: ".75rem" }}>
-                        <option value="">Elegir visitante</option>
-                        {getDraftEligibleClubs().map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
-                      </select>
-                    </label>
-                  </div>
-                  <button type="button" onClick={() => addDraftMatch(journey)} disabled={starting || !journey.roundId || getDraftEligibleClubs().length < 2} style={{ padding: ".68rem .8rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>+ AGREGAR CRUCE A ESTA JORNADA</button>
-                </div>
               </div>
             ))}
             {!draftJourneys.length && <p style={{ color: "#ddd", fontSize: ".78rem", margin: 0 }}>Todavía no hay jornadas.</p>}
@@ -709,18 +637,18 @@ export function FefutinTurnCompetition({
               return (
                 <div key={match.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: ".65rem", padding: ".75rem", background: "#171c27", border: "1px solid #303744", borderRadius: "10px", minWidth: 0, boxSizing: "border-box" }}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".5rem", minWidth: 0 }}>
-                    <strong style={{ color: "#fff", fontSize: ".82rem", lineHeight: 1.25 }}>CRUCE {match.id ? journey.matches.findIndex((item) => item.id === match.id) + 1 : ""}</strong>
+                    <strong style={{ color: "#fff", fontSize: ".82rem", lineHeight: 1.25 }}>CRUCE {match.id ? journey.matches.findIndex((item) => item.id === match.id) + 1 : ""}{category?.format === "groups" ? ` · GRUPO ${String.fromCharCode(64 + Number(category.settings?.groupAssignments?.[match.local_club_id] || 0))}` : ""}</strong>
                     <span style={{ color: "#ff6666", fontSize: ".72rem", fontWeight: 800, textAlign: "right" }}>Jornada {journey.number} · {formatFixtureDate(draftDates[journey.id] ?? journey.scheduled_date)}</span>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: ".55rem", minWidth: 0 }}>
                     <label style={{ display: "grid", gap: ".3rem", minWidth: 0, color: "#cbd5e1", fontSize: ".66rem", fontWeight: 900, letterSpacing: ".04em" }}>LOCAL
                       <select aria-label="Club local" value={edit.local_club_id} onChange={(event) => setDraftEdits((current) => ({ ...current, [match.id]: { ...edit, local_club_id: event.target.value } }))} style={{ display: "block", minWidth: 0, maxWidth: "100%", width: "100%", boxSizing: "border-box", padding: ".62rem .4rem", border: "1px solid #687080", borderRadius: "8px", background: "#101010", color: "#fff", fontSize: ".78rem" }}>
-                        {(category?.clubs || []).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
+                        {(category?.clubs || []).filter((club) => category?.format !== "groups" || String(category.settings?.groupAssignments?.[club.club_id] || "") === String(category.settings?.groupAssignments?.[edit.visitor_club_id] || "")).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
                       </select>
                     </label>
                     <label style={{ display: "grid", gap: ".3rem", minWidth: 0, color: "#cbd5e1", fontSize: ".66rem", fontWeight: 900, letterSpacing: ".04em" }}>VISITANTE
                       <select aria-label="Club visitante" value={edit.visitor_club_id} onChange={(event) => setDraftEdits((current) => ({ ...current, [match.id]: { ...edit, visitor_club_id: event.target.value } }))} style={{ display: "block", minWidth: 0, maxWidth: "100%", width: "100%", boxSizing: "border-box", padding: ".62rem .4rem", border: "1px solid #687080", borderRadius: "8px", background: "#101010", color: "#fff", fontSize: ".78rem" }}>
-                        {(category?.clubs || []).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
+                        {(category?.clubs || []).filter((club) => category?.format !== "groups" || String(category.settings?.groupAssignments?.[club.club_id] || "") === String(category.settings?.groupAssignments?.[edit.local_club_id] || "")).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
                       </select>
                     </label>
                   </div>
