@@ -15,20 +15,6 @@ const formatFixtureDate = (value) => {
   return year && month && day ? `${day}/${month}/${year}` : "Fecha pendiente";
 };
 
-const hasRepeatedDraftPair = (category, localId, visitorId, excludedMatchId = null) => {
-  const local = String(localId || "");
-  const visitor = String(visitorId || "");
-  if (!local || !visitor || local === visitor) return true;
-  const pair = [local, visitor].sort().join(":");
-  return (category?.rounds || []).some((round) =>
-    (round.matches || []).some((match) => {
-      if (excludedMatchId && String(match.id) === String(excludedMatchId)) return false;
-      return [String(match.local_club_id || ""), String(match.visitor_club_id || "")]
-        .sort().join(":") === pair;
-    })
-  );
-};
-
 const buildGeneralStandings = (competition) => {
   const teams = new Map();
   (competition?.categories || []).forEach((category) => {
@@ -168,7 +154,6 @@ export function FefutinTurnCompetition({
   const [startDate, setStartDate] = useState(getLocalDateValue);
   const [daysBetween, setDaysBetween] = useState(7);
   const [fixtureMode, setFixtureMode] = useState("semiautomatico");
-  const [draftEdits, setDraftEdits] = useState({});
   const [draftDates, setDraftDates] = useState({});
   const [venueAddress, setVenueAddress] = useState("");
   const [singleVenue, setSingleVenue] = useState(false);
@@ -228,22 +213,14 @@ export function FefutinTurnCompetition({
       setDaysBetween(competitionData?.fixture_days_between || 7);
       setVenueAddress(competitionData?.venue_address || "");
       setSingleVenue(Boolean(competitionData?.single_venue));
-      const nextEdits = {};
       const nextDates = {};
       (data?.categories || []).forEach((category) => {
         (category.rounds || []).forEach((round) => {
           if (round.turn_journey_id && !nextDates[round.turn_journey_id]) {
             nextDates[round.turn_journey_id] = round.scheduled_date || "";
           }
-          (round.matches || []).forEach((match) => {
-            nextEdits[match.id] = {
-              local_club_id: match.local_club_id || "",
-              visitor_club_id: match.visitor_club_id || "",
-            };
-          });
         });
       });
-      setDraftEdits(nextEdits);
       setDraftDates(nextDates);
       const nextVenues = {};
       (data?.categories || []).forEach((category) => (category.rounds || []).forEach((round) => {
@@ -326,28 +303,6 @@ export function FefutinTurnCompetition({
       categoryId: category.tournament_category_id,
     })).filter((journey) => journey.id).sort((a,b) => Number(a.number)-Number(b.number));
   }, [categories, selectedCategoryId]);
-
-  const saveDraftMatch = async (match) => {
-    const edit = draftEdits[match.id] || {};
-    setStarting(true); setError(""); setNotice("");
-    const { error: saveError } = await supabase.rpc("update_fefutin_draft_category_match", {
-      p_match_id: match.id,
-      p_local_club_id: edit.local_club_id || match.local_club_id,
-      p_visitor_club_id: edit.visitor_club_id || match.visitor_club_id,
-    });
-    if (saveError) setError(saveError.message || "No se pudo guardar el cruce.");
-    else { setNotice("Cruce actualizado en esta categoría."); await loadCompetition(); }
-    setStarting(false);
-  };
-
-  const removeDraftMatch = async (matchId) => {
-    setStarting(true); setError(""); setNotice("");
-    const { error: removeError } = await supabase.rpc("delete_fefutin_draft_category_match", { p_match_id: matchId });
-    if (removeError) setError(removeError.message || "No se pudo quitar el partido.");
-    else { setNotice("Cruce quitado de esta categoría."); await loadCompetition(); }
-    setStarting(false);
-  };
-
 
   const saveDraftJourneyDate = async (journeyId) => {
     const date = draftDates[journeyId];
@@ -568,8 +523,9 @@ export function FefutinTurnCompetition({
             <p style={{ color: "#9ca3af", fontSize: ".72rem", margin: 0 }}>La aplicación ya generó las jornadas y los cruces según la modalidad elegida. Desde acá podés ajustar fechas y sedes de esos partidos; no hace falta cargar enfrentamientos manualmente.</p>
             {draftJourneys.map((journey) => {
               const journeyMatches = journey.matches || [];
+              const configuredGroupCount = Number(activeCategory?.settings?.numGroups) || 0;
               const groupNumbers = activeCategory?.format === "groups"
-                ? [...new Set(journeyMatches.map((match) => Number(activeCategory.settings?.groupAssignments?.[match.local_club_id] || 0)).filter((n) => n > 0))].sort((a, b) => a - b)
+                ? Array.from({ length: configuredGroupCount }, (_, index) => index + 1)
                 : [];
               const renderMatch = (match) => {
                 const groupNo = Number(activeCategory?.settings?.groupAssignments?.[match.local_club_id] || 0);
