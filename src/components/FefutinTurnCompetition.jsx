@@ -201,7 +201,7 @@ export function FefutinTurnCompetition({
       ? quickCategoryId : (openCategories[0]?.tournament_category_id || "");
     setQuickCategoryId(nextCategoryId);
     if (tournamentEditing && nextCategoryId) setSelectedCategoryId(nextCategoryId);
-  }, [competition?.categories, registrationOpen, tournamentEditing]);
+  }, [competition?.categories, registrationOpen, tournamentEditing, quickCategoryId]);
   const loadCompetition = useCallback(async () => {
     if (!turn?.turn_id) return;
     setLoading(true);
