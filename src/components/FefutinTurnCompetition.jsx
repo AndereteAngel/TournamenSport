@@ -895,6 +895,7 @@ export function FefutinTurnCompetition({
                   const hasResult = match.score1 != null && match.score2 != null;
                   return (
                     <div key={match.id} style={{ display: "grid", gap: ".45rem" }}>
+                      {activeCategory.format === "groups" && <small style={{ justifySelf: "start", padding: ".22rem .5rem", borderRadius: "999px", background: "#252d3a", border: "1px solid #ff0000", color: "#fff", fontSize: ".65rem", fontWeight: 900 }}>GRUPO {String.fromCharCode(64 + Number(activeCategory.settings?.groupAssignments?.[match.local_club_id] || 0))}</small>}
                       <div className="tc-fefutin-match-card" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto minmax(0,1fr)", gap: ".55rem", alignItems: "center", padding: ".75rem .6rem", background: "#171c27", border: "1px solid #333", borderRadius: "9px" }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: ".4rem", minWidth: 0 }}>
                           {homeLogo ? <img src={homeLogo} alt={`Escudo de ${match.team1}`} loading="lazy" style={{ width: "30px", height: "30px", objectFit: "contain", flexShrink: 0 }} /> : <span aria-hidden="true" style={{ width: "30px", textAlign: "center", flexShrink: 0 }}>⚽</span>}
