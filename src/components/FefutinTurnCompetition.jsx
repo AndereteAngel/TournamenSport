@@ -466,8 +466,8 @@ export function FefutinTurnCompetition({
 
   const startTurn = async () => {
     if (!canManage || starting || !turn?.turn_id || !categories.length) return;
-    if (fixtureMode !== "manual" && !allFormatsSupported) {
-      setError("El generador automático todavía no admite formatos eliminatorios. Podés elegir el modo manual.");
+    if (!allFormatsSupported) {
+      setError("El generador de fixture todavía no admite formatos eliminatorios.");
       return;
     }
     if (!venueAddress.trim()) { setError("Ingresá la sede de juego para este día de competencia."); return; }
@@ -479,8 +479,8 @@ export function FefutinTurnCompetition({
     const { data, error: startError } = await supabase.rpc("prepare_fefutin_turn_fixture", {
       p_turn_id: turn.turn_id,
       p_mode: fixtureMode,
-      p_start_date: fixtureMode === "manual" ? null : startDate,
-      p_days_between: fixtureMode === "manual" ? null : Number(daysBetween) || 7,
+      p_start_date: startDate,
+      p_days_between: Number(daysBetween) || 7,
     });
     if (startError) {
       setError(startError.message || "No se pudo cerrar la inscripción.");
@@ -488,9 +488,7 @@ export function FefutinTurnCompetition({
       setNotice(`Inscripción cerrada y fixture publicado: ${data?.journeys_generated || 0} jornadas y ${data?.matches_generated || 0} partidos.`);
       await loadCompetition();
     } else {
-      setNotice(fixtureMode === "semiautomatico"
-        ? "Inscripción cerrada. La propuesta de fixture quedó en borrador para que puedas modificar cruces, orden y fechas."
-        : "Inscripción cerrada. El fixture manual quedó vacío; agregá las jornadas y armá los cruces desde cero.");
+      setNotice("Inscripción cerrada. La propuesta de fixture quedó en borrador para que los directivos puedan modificar cruces, equipos, orden, fechas y sedes antes de publicarla.");
       await loadCompetition();
     }
     setStarting(false);
@@ -592,7 +590,7 @@ export function FefutinTurnCompetition({
             </label>
           </>}
           {fixtureMode === "automatico" && <p style={{ color: "#ddd", fontSize: ".76rem", margin: 0 }}>La aplicación genera y publica el fixture automáticamente con la frecuencia indicada.</p>}
-          {fixtureMode === "semiautomatico" && <p style={{ color: "#ddd", fontSize: ".76rem", margin: 0 }}>La aplicación genera una propuesta completa. Antes de publicarla vas a poder cambiar equipos, cruces, orden de partidos y fechas, además de agregar o quitar encuentros.</p>}
+          {fixtureMode === "semiautomatico" && <p style={{ color: "#ddd", fontSize: ".76rem", margin: 0 }}>La aplicación arma una propuesta completa de jornadas y partidos. Los directivos pueden modificar equipos, cruces, orden, fechas y sedes, además de agregar o quitar encuentros, antes de confirmar y publicar el fixture.</p>}
           {fixtureMode === "semiautomatico" && categories.some((category) => category.format === "groups") && (
             <section style={{ display: "grid", gap: ".8rem", padding: ".85rem", border: "1px solid #465164", borderRadius: "9px", background: "#101010" }}>
               <div>
@@ -634,8 +632,8 @@ export function FefutinTurnCompetition({
               })}
             </section>
           )}
-          {fixtureMode !== "manual" && !allFormatsSupported && <p style={{ color: "#fcd34d", fontSize: ".78rem", margin: 0 }}>El generador automático está disponible para categorías todos-contra-todos. Para otros formatos, elegí el modo manual.</p>}
-          <button type="button" onClick={startTurn} disabled={starting || !categories.length || (fixtureMode !== "manual" && !allFormatsSupported)} style={{ padding: ".8rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, opacity: starting || !categories.length || (fixtureMode !== "manual" && !allFormatsSupported) ? .55 : 1 }}>
+          {!allFormatsSupported && <p style={{ color: "#fcd34d", fontSize: ".78rem", margin: 0 }}>El generador todavía no admite formatos eliminatorios. Revisá el formato de las categorías antes de continuar.</p>}
+          <button type="button" onClick={startTurn} disabled={starting || !categories.length || !allFormatsSupported} style={{ padding: ".8rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900, opacity: starting || !categories.length || !allFormatsSupported ? .55 : 1 }}>
             {starting ? "PROCESANDO..." : "CERRAR INSCRIPCIÓN Y CONTINUAR"}
           </button>
         </section>
