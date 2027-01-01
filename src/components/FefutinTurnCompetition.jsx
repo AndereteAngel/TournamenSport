@@ -228,7 +228,6 @@ export function FefutinTurnCompetition({
       setDaysBetween(competitionData?.fixture_days_between || 7);
       setVenueAddress(competitionData?.venue_address || "");
       setSingleVenue(Boolean(competitionData?.single_venue));
-      setNewJourneyVenue(competitionData?.venue_address || "");
       const nextEdits = {};
       const nextDates = {};
       (data?.categories || []).forEach((category) => {
@@ -251,11 +250,6 @@ export function FefutinTurnCompetition({
         if (round.turn_journey_id && nextVenues[round.turn_journey_id] === undefined) nextVenues[round.turn_journey_id] = round.venue_address || "";
       }));
       setDraftVenues(nextVenues);
-      const nextGroupAssignments = {};
-      (data?.categories || []).forEach((category) => {
-        nextGroupAssignments[category.tournament_category_id] = { ...(category.settings?.groupAssignments || {}) };
-      });
-      setGroupAssignments(nextGroupAssignments);
       const firstCategory = data?.categories?.[0]?.tournament_category_id;
       setSelectedCategoryId((current) =>
         current && data?.categories?.some((item) => item.tournament_category_id === current)
