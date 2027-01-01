@@ -177,8 +177,40 @@ export function FefutinTurnCompetition({
   const [newJourneyVenue, setNewJourneyVenue] = useState("");
   const [draftVenues, setDraftVenues] = useState({});
   const [groupAssignments, setGroupAssignments] = useState({});
+  const [quickClubs, setQuickClubs] = useState([]);
+  const [quickClubId, setQuickClubId] = useState("");
+  const [quickCategoryId, setQuickCategoryId] = useState("");
+  const [quickSaving, setQuickSaving] = useState(false);
+  const [quickError, setQuickError] = useState("");
 
   const canManage = isAdmin || isDirectivo;
+  const registrationOpen = competition?.fixture_state === "inscripcion" &&
+    (competition?.turn_status || turn?.turn_status) === "inscripcion";
+
+  useEffect(() => {
+    if (!canManage || !registrationOpen) {
+      setQuickClubs([]);
+      return;
+    }
+    let active = true;
+    supabase.rpc("get_fefutin_active_clubs").then(({ data, error: clubsError }) => {
+      if (!active) return;
+      if (clubsError) {
+        setQuickError(clubsError.message || "No se pudieron cargar los equipos de Fichas de equipos.");
+        setQuickClubs([]);
+        return;
+      }
+      setQuickClubs(data || []);
+      setQuickError("");
+    });
+    return () => { active = false; };
+  }, [canManage, registrationOpen]);
+
+  useEffect(() => {
+    const openCategories = (competition?.categories || []).filter((category) => category.status === "inscripcion");
+    setQuickCategoryId((current) => openCategories.some((category) => String(category.tournament_category_id) === String(current))
+      ? current : (openCategories[0]?.tournament_category_id || ""));
+  }, [competition?.categories]);
   const loadCompetition = useCallback(async () => {
     if (!turn?.turn_id) return;
     setLoading(true);
@@ -410,6 +442,28 @@ export function FefutinTurnCompetition({
     await loadCompetition();
   };
 
+  const addQuickRegistration = async () => {
+    if (!canManage || !registrationOpen || !quickClubId || !quickCategoryId || quickSaving) return;
+    setQuickSaving(true);
+    setQuickError("");
+    setError("");
+    setNotice("");
+    const { error: registrationError } = await supabase.rpc("add_fefutin_admin_quick_turn_club", {
+      p_turn_id: turn.turn_id,
+      p_tournament_category_id: quickCategoryId,
+      p_club_id: quickClubId,
+    });
+    if (registrationError) {
+      setQuickError(registrationError.message || "No se pudo inscribir el equipo.");
+    } else {
+      const clubName = quickClubs.find((club) => String(club.club_id) === String(quickClubId))?.club_name || "El equipo";
+      setNotice(clubName + " quedó inscripto y aprobado en la categoría seleccionada. Su ficha permanente se vinculó a la lista de buena fe.");
+      setQuickClubId("");
+      await loadCompetition();
+    }
+    setQuickSaving(false);
+  };
+
   const startTurn = async () => {
     if (!canManage || starting || !turn?.turn_id || !categories.length) return;
     if (fixtureMode !== "manual" && !allFormatsSupported) {
@@ -496,6 +550,25 @@ export function FefutinTurnCompetition({
         <section style={{ display: "grid", gap: ".8rem", padding: "1rem", border: "1px solid #ff0000", borderRadius: "10px", background: "#171c27" }}>
           <strong>CIERRE DE INSCRIPCIÓN · CONFIGURAR FIXTURE</strong>
           <p style={{ color: "#ccc", fontSize: ".8rem", margin: 0 }}>La inscripción se cierra para este día de competencia. Cada categoría conserva sus propios clubes, rondas y partidos.</p>
+          <section style={{ display: "grid", gap: ".55rem", padding: ".8rem", border: "1px solid #465164", borderRadius: "9px", background: "#101010" }}>
+            <strong style={{ color: "#ff0000", fontSize: ".8rem" }}>INSCRIPCIÓN RÁPIDA DE EQUIPOS</strong>
+            <small style={{ color: "#cbd5e1", fontSize: ".72rem" }}>Incorporá un equipo que ya exista en Fichas de equipos, sin crear otra ficha ni salir de la configuración del torneo.</small>
+            <label style={{ display: "grid", gap: ".3rem", fontSize: ".76rem" }}>Categoría
+              <select value={quickCategoryId} onChange={(event) => { setQuickCategoryId(event.target.value); setQuickClubId(""); }} disabled={!categories.some((category) => category.status === "inscripcion")} style={{ width: "100%", padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
+                {categories.filter((category) => category.status === "inscripcion").map((category) => <option key={category.tournament_category_id} value={category.tournament_category_id}>{category.name}</option>)}
+              </select>
+            </label>
+            <label style={{ display: "grid", gap: ".3rem", fontSize: ".76rem" }}>Equipo existente
+              <select value={quickClubId} onChange={(event) => setQuickClubId(event.target.value)} style={{ width: "100%", padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
+                <option value="">Seleccionar equipo...</option>
+                {quickClubs.filter((club) => !(categories.find((category) => String(category.tournament_category_id) === String(quickCategoryId))?.clubs || []).some((registered) => String(registered.club_id) === String(club.club_id))).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
+              </select>
+            </label>
+            {quickError && <small role="alert" style={{ color: "#fecaca" }}>{quickError}</small>}
+            <button type="button" onClick={addQuickRegistration} disabled={quickSaving || !quickClubId || !quickCategoryId} style={{ width: "100%", minHeight: "42px", padding: ".65rem", border: 0, borderRadius: "7px", background: quickSaving || !quickClubId || !quickCategoryId ? "#555" : "#ff0000", color: "#fff", fontWeight: 900 }}>
+              {quickSaving ? "INSCRIBIENDO..." : "INSCRIBIR EQUIPO"}
+            </button>
+          </section>
           <label style={{ display: "grid", gap: ".3rem", fontSize: ".78rem" }}>Modalidad
             <select value={fixtureMode} onChange={(event) => setFixtureMode(event.target.value)} style={{ padding: ".7rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
               <option value="automatico">Automático · generar y publicar</option>
