@@ -1,0 +1,10 @@
+revoke execute on function public.begin_fefutin_turn_edit(uuid) from public, anon;
+revoke execute on function public.add_fefutin_admin_late_turn_club(uuid,uuid,uuid,integer) from public, anon;
+revoke execute on function public.set_fefutin_edit_journey_date(uuid,date) from public, anon;
+revoke execute on function public.finish_fefutin_turn_edit(uuid) from public, anon;
+revoke execute on function public.update_fefutin_edit_category_match(uuid,uuid,uuid) from public, anon;
+grant execute on function public.begin_fefutin_turn_edit(uuid) to authenticated;
+grant execute on function public.add_fefutin_admin_late_turn_club(uuid,uuid,uuid,integer) to authenticated;
+grant execute on function public.set_fefutin_edit_journey_date(uuid,date) to authenticated;
+grant execute on function public.finish_fefutin_turn_edit(uuid) to authenticated;
+grant execute on function public.update_fefutin_edit_category_match(uuid,uuid,uuid) to authenticated;
