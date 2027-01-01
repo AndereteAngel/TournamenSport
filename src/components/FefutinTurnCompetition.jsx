@@ -259,6 +259,7 @@ export function FefutinTurnCompetition({
 
   const categories = competition?.categories || [];
   const activeCategory = categories.find((item) => String(item.tournament_category_id) === String(selectedCategoryId)) || categories[0] || null;
+  const quickCategory = categories.find((item) => String(item.tournament_category_id) === String(quickCategoryId)) || categories[0] || null;
   const standings = useMemo(() => buildStandings(activeCategory), [activeCategory]);
   const standingsByGroup = useMemo(() => {
     if (!activeCategory || activeCategory.format !== "groups") {
@@ -594,11 +595,11 @@ export function FefutinTurnCompetition({
               {categories.map((category) => <option key={category.tournament_category_id} value={category.tournament_category_id}>{category.name}</option>)}
             </select>
           </label>
-          {activeCategory?.format === "groups" && (
+          {quickCategory?.format === "groups" && (
             <label style={{ display: "grid", gap: ".3rem", fontSize: ".76rem" }}>Grupo de incorporación
               <select value={quickGroupNo} onChange={(event) => setQuickGroupNo(event.target.value)} style={{ width: "100%", padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
                 <option value="">Seleccionar grupo...</option>
-                {Array.from({ length: Number(activeCategory.settings?.numGroups) || 0 }, (_, index) => <option key={index + 1} value={index + 1}>GRUPO {String.fromCharCode(65 + index)}</option>)}
+                {Array.from({ length: Number(quickCategory.settings?.numGroups) || 0 }, (_, index) => <option key={index + 1} value={index + 1}>GRUPO {String.fromCharCode(65 + index)}</option>)}
               </select>
             </label>
           )}
@@ -609,12 +610,12 @@ export function FefutinTurnCompetition({
             </select>
           </label>
           {quickError && <small role="alert" style={{ color: "#fecaca" }}>{quickError}</small>}
-          <button type="button" onClick={addQuickRegistration} disabled={quickSaving || !quickClubId || !quickCategoryId || (activeCategory?.format === "groups" && !quickGroupNo)} style={{ minHeight: "42px", padding: ".65rem", border: 0, borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
+          <button type="button" onClick={addQuickRegistration} disabled={quickSaving || !quickClubId || !quickCategoryId || (quickCategory?.format === "groups" && !quickGroupNo)} style={{ minHeight: "42px", padding: ".65rem", border: 0, borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
             {quickSaving ? "INCORPORANDO..." : "INCORPORAR EQUIPO Y GENERAR SUS CRUCES"}
           </button>
           <div style={{ display: "grid", gap: ".55rem", paddingTop: ".35rem", borderTop: "1px solid #465164" }}>
             <strong style={{ color: "#fff", fontSize: ".78rem" }}>REPROGRAMAR JORNADAS PENDIENTES</strong>
-            {(activeCategory?.rounds || []).filter((round) => round.turn_journey_id && !round.matches?.some((match) => match.referee_closed || match.score1 != null || match.score2 != null)).map((round) => (
+            {(quickCategory?.rounds || []).filter((round) => round.turn_journey_id && !round.matches?.some((match) => match.referee_closed || match.score1 != null || match.score2 != null)).map((round) => (
               <div key={round.turn_journey_id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".45rem", alignItems: "end" }}>
                 <label style={{ display: "grid", gap: ".25rem", color: "#ddd", fontSize: ".72rem" }}>Jornada {round.round_number}
                   <input type="date" value={draftDates[round.turn_journey_id] || round.scheduled_date || ""} onChange={(event) => setDraftDates((current) => ({ ...current, [round.turn_journey_id]: event.target.value }))} style={{ width: "100%", boxSizing: "border-box", padding: ".58rem", borderRadius: "7px", background: "#fff", color: "#171c27" }} />
