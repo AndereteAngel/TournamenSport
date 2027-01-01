@@ -277,6 +277,22 @@ export function FefutinTurnCompetition({
   const categories = competition?.categories || [];
   const activeCategory = categories.find((item) => String(item.tournament_category_id) === String(selectedCategoryId)) || categories[0] || null;
   const standings = useMemo(() => buildStandings(activeCategory), [activeCategory]);
+  const standingsByGroup = useMemo(() => {
+    if (!activeCategory || activeCategory.format !== "groups") {
+      return [{ groupNo: null, label: "", rows: standings }];
+    }
+    const assignments = activeCategory.settings?.groupAssignments || {};
+    const configuredGroups = Number(activeCategory.settings?.numGroups) ||
+      Math.max(0, ...Object.values(assignments).map((value) => Number(value) || 0));
+    return Array.from({ length: configuredGroups }, (_, index) => {
+      const groupNo = index + 1;
+      const clubs = (activeCategory.clubs || []).filter(
+        (club) => Number(assignments[club.club_id] || 0) === groupNo
+      );
+      const label = groupNo <= 26 ? String.fromCharCode(64 + groupNo) : String(groupNo);
+      return { groupNo, label, rows: buildStandings({ ...activeCategory, clubs }) };
+    });
+  }, [activeCategory, standings]);
   const generalStandings = useMemo(() => buildGeneralStandings(competition), [competition]);
   const categoryMatches = (activeCategory?.rounds || []).flatMap((round) =>
     (round.matches || []).map((match) => ({ ...match, roundNumber: round.round_number, scheduledDate: round.scheduled_date }))
@@ -556,12 +572,25 @@ export function FefutinTurnCompetition({
                 ? [...new Set(journeyMatches.map((match) => Number(activeCategory.settings?.groupAssignments?.[match.local_club_id] || 0)).filter((n) => n > 0))].sort((a, b) => a - b)
                 : [];
               const renderMatch = (match) => {
-                const edit = draftEdits[match.id] || { local_club_id: match.local_club_id, visitor_club_id: match.visitor_club_id };
-                const category = activeCategory;
-                const repeated = hasRepeatedDraftPair(category, edit.local_club_id, edit.visitor_club_id, match.id);
-                const groupNo = Number(category?.settings?.groupAssignments?.[match.local_club_id] || 0);
-                const groupLabel = groupNo > 0 ? (groupNo <= 26 ? String.fromCharCode(64 + groupNo) : String(groupNo)) : "";
+                const groupNo = Number(activeCategory?.settings?.groupAssignments?.[match.local_club_id] || 0);
+                const groupLabel = groupNo > 0
+                  ? (groupNo <= 26 ? String.fromCharCode(64 + groupNo) : String(groupNo))
+                  : "";
+                const localName = activeCategory?.clubs?.find((club) => String(club.club_id) === String(match.local_club_id))?.club_name || match.team1;
+                const visitorName = activeCategory?.clubs?.find((club) => String(club.club_id) === String(match.visitor_club_id))?.club_name || match.team2;
                 return (
+                  <div key={match.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".6rem", padding: ".7rem", background: "#101010", border: "1px solid #394354", borderRadius: "9px" }}>
+                    <strong style={{ color: "#fff", fontSize: ".78rem" }}>
+                      {activeCategory?.format === "groups" ? `GRUPO ${groupLabel} · ` : ""}
+                      {localName} <span style={{ color: "#ff0000" }}>vs</span> {visitorName}
+                    </strong>
+                    <small style={{ color: "#ff6666", fontWeight: 800, whiteSpace: "nowrap" }}>
+                      {formatFixtureDate(draftDates[journey.id] ?? journey.scheduled_date)}
+                    </small>
+                  </div>
+                );
+              };
+              return (
                   <div key={match.id} style={{ display: "grid", gap: ".55rem", padding: ".7rem", background: "#101010", border: "1px solid #394354", borderRadius: "9px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", gap: ".5rem", flexWrap: "wrap" }}>
                       <strong style={{ color: "#fff", fontSize: ".78rem" }}>{category?.format === "groups" ? `GRUPO ${groupLabel} · ` : ""}{category?.clubs?.find((club) => club.club_id === edit.local_club_id)?.club_name || match.team1} vs {category?.clubs?.find((club) => club.club_id === edit.visitor_club_id)?.club_name || match.team2}</strong>
@@ -694,91 +723,65 @@ export function FefutinTurnCompetition({
             <strong style={{ display: "block", color: "#fff" }}>{activeCategory.name} · {activeCategory.format === "league" ? "TODOS CONTRA TODOS" : activeCategory.format}</strong>
             <small style={{ color: "#bbb" }}>{activeCategory.clubs?.length || 0} clubes inscriptos</small>
             {standingsError && <p role="alert" style={{ color: "#ff0000", fontSize: ".76rem" }}>{standingsError}</p>}
-            {!standingsError && !standings.length && <p style={{ color: "#bbb", fontSize: ".76rem", textAlign: "center" }}>La tabla se actualiza con los resultados de los partidos normalizados al cerrarse digitalmente cada encuentro.</p>}
-            {standings.length > 0 && (
+            {!standingsError && !standingsByGroup.some((group) => group.rows.length) && <p style={{ color: "#bbb", fontSize: ".76rem", textAlign: "center" }}>La tabla se actualiza con los resultados de los partidos normalizados al cerrarse digitalmente cada encuentro.</p>}
+            {standingsByGroup.some((group) => group.rows.length > 0) && (
               <>
-              <style>{`
-                @media (max-width: 700px) {
-                  .fefutin-standings--compact th:nth-child(n+5),
-                  .fefutin-standings--compact td:nth-child(n+5) { display: none; }
-                  .fefutin-standings--compact table { width: 100% !important; min-width: 0 !important; }
-                  .fefutin-standings--expanded table { width: max-content !important; min-width: 620px !important; }
-                }
-              `}</style>
-              <div style={{ display: "flex", justifyContent: "flex-end", marginTop: ".35rem" }}>
-                <button type="button" onClick={() => setStandingsExpanded((expanded) => !expanded)} aria-expanded={standingsExpanded} style={{ display: "inline-flex", alignItems: "center", gap: ".25rem", padding: ".2rem .35rem", border: "1px solid #ff0000", borderRadius: "5px", background: "transparent", color: "#ff0000", fontSize: ".58rem", fontWeight: 800, letterSpacing: ".025em", textAlign: "right", cursor: "pointer" }}>
-                  <span>{standingsExpanded ? "OCULTAR ESTADÍSTICAS" : "VER TABLA COMPLETA"}</span>
-                  <span aria-hidden="true">{standingsExpanded ? "▲" : "▼"}</span>
-                </button>
-              </div>
-              <div
-                role="region"
-                className={`fefutin-standings ${standingsExpanded ? "fefutin-standings--expanded" : "fefutin-standings--compact"}`}
-                aria-label={`Tabla de posiciones de ${activeCategory.name}`}
-                tabIndex={0}
-                style={{
-                  display: "block",
-                  width: "100%",
-                  maxWidth: "none",
-                  minWidth: 0,
-                  justifySelf: "stretch",
-                  boxSizing: "border-box",
-                  overflowX: "scroll",
-                  overflowY: "hidden",
-                  marginTop: ".7rem",
-                  WebkitOverflowScrolling: "touch",
-                  overscrollBehaviorX: "contain",
-                  touchAction: "pan-x",
-                }}
-              >
-                <table style={{ width: "100%", minWidth: "100%", borderCollapse: "collapse", tableLayout: "auto", fontSize: ".74rem", color: "#fff" }}>
-                  <thead>
-                    <tr style={{ background: "#ff0000" }}>
-                      {["POS", "CLUB", "PTS", "PJ", "PG", "PE", "PP", "GF", "GC", "DIF"].map((name) => (
-                        <th
-                          key={name}
-                          style={{
-                            padding: ".55rem .45rem",
-                            whiteSpace: "nowrap",
-                            textAlign: name === "CLUB" ? "left" : "center",
-                            ...(name === "POS" ? { width: "7%", minWidth: "44px" } : {}),
-                            ...(name === "CLUB" ? { width: "34%", minWidth: "150px" } : {}),
-                          }}
-                        >
-                          {name}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {standings.map((team, index) => (
-                      <tr key={normalize(team.name)} style={{ borderBottom: "1px solid #444" }}>
-                        <td style={{ padding: ".55rem .45rem", textAlign: "center", whiteSpace: "nowrap", background: index % 2 ? "#202633" : "#11151d" }}>
-                          {index + 1}
-                        </td>
-                        <td style={{ padding: ".5rem .4rem", fontWeight: 800, whiteSpace: "nowrap", background: index % 2 ? "#202633" : "#11151d" }}>
-                          <span style={{ display: "flex", alignItems: "center", gap: ".45rem", minWidth: 0 }}>
-                            {team.logo_path ? (
-                              <img
-                                src={supabase.storage.from("fefutin-clubs").getPublicUrl(team.logo_path).data.publicUrl}
-                                alt={`Escudo de ${team.name}`}
-                                loading="lazy"
-                                style={{ width: "24px", height: "24px", objectFit: "contain", borderRadius: "5px", background: "transparent", flexShrink: 0 }}
-                              />
-                            ) : (
-                              <span aria-hidden="true" style={{ width: "24px", height: "24px", display: "grid", placeItems: "center", borderRadius: "5px", background: "#ff0000", color: "#fff", fontSize: ".85rem", flexShrink: 0 }}>⚽</span>
-                            )}
-                            <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: team.name.length > 18 ? ".62rem" : team.name.length > 14 ? ".68rem" : ".76rem", fontWeight: 800, letterSpacing: ".005em" }}>{team.name}</span>
-                          </span>
-                        </td>
-                        {[team.points, team.played, team.wins, team.draws, team.losses, team.goalsFor, team.goalsAgainst, team.goalDifference].map((value, i) => (
-                          <td key={i} style={{ padding: ".55rem .4rem", textAlign: "center", whiteSpace: "nowrap", color: i === 0 ? "#ff0000" : "#fff", fontWeight: i === 0 ? 900 : 600, background: index % 2 ? "#202633" : "#11151d" }}>{value}</td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                <style>{`
+                  @media (max-width: 700px) {
+                    .fefutin-standings--compact th:nth-child(n+5),
+                    .fefutin-standings--compact td:nth-child(n+5) { display: none; }
+                    .fefutin-standings--compact table { width: 100% !important; min-width: 0 !important; }
+                    .fefutin-standings--expanded table { width: max-content !important; min-width: 620px !important; }
+                  }
+                `}</style>
+                <div style={{ display: "flex", justifyContent: "flex-end", marginTop: ".35rem" }}>
+                  <button type="button" onClick={() => setStandingsExpanded((expanded) => !expanded)} aria-expanded={standingsExpanded} style={{ display: "inline-flex", alignItems: "center", gap: ".25rem", padding: ".2rem .35rem", border: "1px solid #ff0000", borderRadius: "5px", background: "transparent", color: "#ff0000", fontSize: ".58rem", fontWeight: 800, letterSpacing: ".025em", textAlign: "right", cursor: "pointer" }}>
+                    <span>{standingsExpanded ? "OCULTAR ESTADÍSTICAS" : "VER TABLA COMPLETA"}</span>
+                    <span aria-hidden="true">{standingsExpanded ? "▲" : "▼"}</span>
+                  </button>
+                </div>
+                {standingsByGroup.map((group) => group.rows.length > 0 && (
+                  <div key={group.groupNo ?? "general"} style={{ display: "grid", gap: ".45rem", marginTop: ".75rem" }}>
+                    {group.groupNo !== null && <strong style={{ color: "#ff0000", fontSize: ".82rem", letterSpacing: ".06em" }}>GRUPO {group.label}</strong>}
+                    <div
+                      role="region"
+                      className={`fefutin-standings ${standingsExpanded ? "fefutin-standings--expanded" : "fefutin-standings--compact"}`}
+                      aria-label={group.groupNo === null ? `Tabla de posiciones de ${activeCategory.name}` : `Tabla de posiciones del grupo ${group.label} de ${activeCategory.name}`}
+                      tabIndex={0}
+                      style={{ display: "block", width: "100%", maxWidth: "none", minWidth: 0, justifySelf: "stretch", boxSizing: "border-box", overflowX: "scroll", overflowY: "hidden", WebkitOverflowScrolling: "touch", overscrollBehaviorX: "contain", touchAction: "pan-x" }}
+                    >
+                      <table style={{ width: "100%", minWidth: "100%", borderCollapse: "collapse", tableLayout: "auto", fontSize: ".74rem", color: "#fff" }}>
+                        <thead>
+                          <tr style={{ background: "#ff0000" }}>
+                            {["POS", "CLUB", "PTS", "PJ", "PG", "PE", "PP", "GF", "GC", "DIF"].map((name) => (
+                              <th key={name} style={{ padding: ".55rem .45rem", whiteSpace: "nowrap", textAlign: name === "CLUB" ? "left" : "center", ...(name === "POS" ? { width: "7%", minWidth: "44px" } : {}), ...(name === "CLUB" ? { width: "34%", minWidth: "150px" } : {}) }}>{name}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {group.rows.map((team, index) => (
+                            <tr key={normalize(team.name)} style={{ borderBottom: "1px solid #444" }}>
+                              <td style={{ padding: ".55rem .45rem", textAlign: "center", whiteSpace: "nowrap", background: index % 2 ? "#202633" : "#11151d" }}>{index + 1}</td>
+                              <td style={{ padding: ".5rem .4rem", fontWeight: 800, whiteSpace: "nowrap", background: index % 2 ? "#202633" : "#11151d" }}>
+                                <span style={{ display: "flex", alignItems: "center", gap: ".45rem", minWidth: 0 }}>
+                                  {team.logo_path ? (
+                                    <img src={supabase.storage.from("fefutin-clubs").getPublicUrl(team.logo_path).data.publicUrl} alt={`Escudo de ${team.name}`} loading="lazy" style={{ width: "24px", height: "24px", objectFit: "contain", borderRadius: "5px", background: "transparent", flexShrink: 0 }} />
+                                  ) : (
+                                    <span aria-hidden="true" style={{ width: "24px", height: "24px", display: "grid", placeItems: "center", borderRadius: "5px", background: "#ff0000", color: "#fff", fontSize: ".85rem", flexShrink: 0 }}>⚽</span>
+                                  )}
+                                  <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: team.name.length > 18 ? ".62rem" : team.name.length > 14 ? ".68rem" : ".76rem", fontWeight: 800, letterSpacing: ".005em" }}>{team.name}</span>
+                                </span>
+                              </td>
+                              {[team.points, team.played, team.wins, team.draws, team.losses, team.goalsFor, team.goalsAgainst, team.goalDifference].map((value, i) => (
+                                <td key={i} style={{ padding: ".55rem .4rem", textAlign: "center", whiteSpace: "nowrap", color: i === 0 ? "#ff0000" : "#fff", fontWeight: i === 0 ? 900 : 600, background: index % 2 ? "#202633" : "#11151d" }}>{value}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ))}
               </>
             )}
           </section>
