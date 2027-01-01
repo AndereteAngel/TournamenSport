@@ -591,32 +591,6 @@ export function FefutinTurnCompetition({
                 );
               };
               return (
-                  <div key={match.id} style={{ display: "grid", gap: ".55rem", padding: ".7rem", background: "#101010", border: "1px solid #394354", borderRadius: "9px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: ".5rem", flexWrap: "wrap" }}>
-                      <strong style={{ color: "#fff", fontSize: ".78rem" }}>{category?.format === "groups" ? `GRUPO ${groupLabel} · ` : ""}{category?.clubs?.find((club) => club.club_id === edit.local_club_id)?.club_name || match.team1} vs {category?.clubs?.find((club) => club.club_id === edit.visitor_club_id)?.club_name || match.team2}</strong>
-                      <small style={{ color: "#ff6666", fontWeight: 800 }}>{formatFixtureDate(draftDates[journey.id] ?? journey.scheduled_date)}</small>
-                    </div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: ".5rem" }}>
-                      <label style={{ display: "grid", gap: ".25rem", color: "#cbd5e1", fontSize: ".65rem", fontWeight: 900 }}>LOCAL
-                        <select aria-label="Club local" value={edit.local_club_id} onChange={(event) => setDraftEdits((current) => ({ ...current, [match.id]: { ...edit, local_club_id: event.target.value } }))} style={{ width: "100%", minWidth: 0, padding: ".55rem .35rem", borderRadius: "7px", background: "#171c27", color: "#fff", border: "1px solid #687080", fontSize: ".75rem" }}>
-                          {(category?.clubs || []).filter((club) => category?.format !== "groups" || String(category.settings?.groupAssignments?.[club.club_id] || "") === String(category.settings?.groupAssignments?.[edit.visitor_club_id] || "")).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
-                        </select>
-                      </label>
-                      <label style={{ display: "grid", gap: ".25rem", color: "#cbd5e1", fontSize: ".65rem", fontWeight: 900 }}>VISITANTE
-                        <select aria-label="Club visitante" value={edit.visitor_club_id} onChange={(event) => setDraftEdits((current) => ({ ...current, [match.id]: { ...edit, visitor_club_id: event.target.value } }))} style={{ width: "100%", minWidth: 0, padding: ".55rem .35rem", borderRadius: "7px", background: "#171c27", color: "#fff", border: "1px solid #687080", fontSize: ".75rem" }}>
-                          {(category?.clubs || []).filter((club) => category?.format !== "groups" || String(category.settings?.groupAssignments?.[club.club_id] || "") === String(category.settings?.groupAssignments?.[edit.local_club_id] || "")).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
-                        </select>
-                      </label>
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "flex-end", gap: ".45rem" }}>
-                      <button type="button" onClick={() => saveDraftMatch(match)} disabled={starting || repeated} style={{ padding: ".55rem .8rem", border: 0, borderRadius: "7px", background: repeated ? "#555" : "#ff0000", color: "#fff", fontSize: ".68rem", fontWeight: 900 }}>GUARDAR CAMBIOS</button>
-                      <button type="button" onClick={() => removeDraftMatch(match.id)} disabled={starting} style={{ padding: ".55rem .7rem", border: "1px solid #657080", borderRadius: "7px", background: "#222832", color: "#fff", fontSize: ".68rem", fontWeight: 800 }}>QUITAR</button>
-                    </div>
-                    {repeated && <small style={{ color: "#fca5a5" }}>Ese enfrentamiento ya está registrado en esta competencia.</small>}
-                  </div>
-                );
-              };
-              return (
                 <section key={journey.id} style={{ display: "grid", gap: ".65rem", padding: ".8rem", background: "#171c27", border: "1px solid #465164", borderRadius: "10px" }}>
                   <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".6rem" }}>
                     <strong style={{ color: "#ff0000", fontSize: ".9rem" }}>JORNADA {journey.number}</strong>
