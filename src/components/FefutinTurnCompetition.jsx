@@ -316,11 +316,10 @@ export function FefutinTurnCompetition({
     const localId = edit.local_club_id || match.local_club_id;
     const visitorId = edit.visitor_club_id || match.visitor_club_id;
     setStarting(true); setError(""); setNotice("");
-    const { error: saveError } = await supabase.rpc("update_fefutin_draft_category_match", {
-      p_match_id: match.id,
-      p_local_club_id: localId,
-      p_visitor_club_id: visitorId,
-    });
+    const { error: saveError } = await supabase.rpc(
+      tournamentEditing ? "update_fefutin_edit_category_match" : "update_fefutin_draft_category_match",
+      { p_match_id: match.id, p_local_club_id: localId, p_visitor_club_id: visitorId }
+    );
     if (saveError) {
       setError(saveError.message || "No se pudo actualizar el encuentro.");
       setStarting(false);
@@ -337,17 +336,17 @@ export function FefutinTurnCompetition({
     const date = draftDates[journeyId];
     if (!date) { setError("Elegí una fecha para la jornada."); return; }
     setStarting(true); setError(""); setNotice("");
-    const { error: dateError } = await supabase.rpc("set_fefutin_draft_journey_date", {
-      p_turn_journey_id: journeyId, p_scheduled_date: date,
-    });
+    const { error: dateError } = tournamentEditing
+      ? await supabase.rpc("set_fefutin_edit_journey_date", { p_turn_journey_id: journeyId, p_scheduled_date: date })
+      : await supabase.rpc("set_fefutin_draft_journey_date", { p_turn_journey_id: journeyId, p_scheduled_date: date });
     if (dateError) { setError(dateError.message || "No se pudo actualizar la fecha."); setStarting(false); return; }
-    if (!singleVenue) {
+    if (!tournamentEditing && !singleVenue) {
       const { error: venueError } = await supabase.rpc("set_fefutin_draft_journey_venue", {
         p_turn_journey_id: journeyId, p_venue_address: draftVenues[journeyId] || "",
       });
       if (venueError) { setError(venueError.message || "No se pudo actualizar la sede."); setStarting(false); return; }
     }
-    setNotice("Fecha y sede de jornada actualizadas.");
+    setNotice(tournamentEditing ? "Fecha de jornada actualizada." : "Fecha y sede de jornada actualizadas.");
     await loadCompetition();
     setStarting(false);
   };
@@ -578,62 +577,7 @@ export function FefutinTurnCompetition({
         </section>
       )}
 
-      {canReopenTournament && (
-        <section style={{ display: "grid", gap: ".65rem", padding: "1rem", border: "1px solid #ff0000", borderRadius: "10px", background: "#171c27" }}>
-          <strong style={{ color: "#ff0000" }}>¿SE INCORPORA UN EQUIPO A ÚLTIMO MOMENTO?</strong>
-          <p style={{ color: "#ddd", fontSize: ".78rem", margin: 0 }}>Podés reabrir la configuración para sumar equipos y ajustar fechas. Los partidos disputados, resultados, puntos, goleadores y planillas quedan protegidos.</p>
-          <button type="button" onClick={beginTournamentEdit} disabled={starting} style={{ minHeight: "44px", padding: ".75rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
-            {starting ? "ABRIENDO EDICIÓN..." : "EDITAR TORNEO"}
-          </button>
-        </section>
-      )}
-
-      {tournamentEditing && canManage && (
-        <section style={{ display: "grid", gap: ".8rem", padding: "1rem", border: "1px solid #f59e0b", borderRadius: "10px", background: "#171c27" }}>
-          <strong style={{ color: "#fbbf24" }}>EDICIÓN SEGURA DEL TORNEO</strong>
-          <p style={{ color: "#ddd", fontSize: ".76rem", margin: 0 }}>Los encuentros con resultados o planillas cerradas son de solo lectura. El equipo nuevo recibe cruces contra los rivales de su categoría; en modalidad por grupos elegís su grupo.</p>
-          <label style={{ display: "grid", gap: ".3rem", fontSize: ".76rem" }}>Categoría
-            <select value={quickCategoryId} onChange={(event) => { setQuickCategoryId(event.target.value); setQuickClubId(""); setQuickGroupNo(""); }} style={{ width: "100%", padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
-              {categories.map((category) => <option key={category.tournament_category_id} value={category.tournament_category_id}>{category.name}</option>)}
-            </select>
-          </label>
-          {quickCategory?.format === "groups" && (
-            <label style={{ display: "grid", gap: ".3rem", fontSize: ".76rem" }}>Grupo de incorporación
-              <select value={quickGroupNo} onChange={(event) => setQuickGroupNo(event.target.value)} style={{ width: "100%", padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
-                <option value="">Seleccionar grupo...</option>
-                {Array.from({ length: Number(quickCategory.settings?.numGroups) || 0 }, (_, index) => <option key={index + 1} value={index + 1}>GRUPO {String.fromCharCode(65 + index)}</option>)}
-              </select>
-            </label>
-          )}
-          <label style={{ display: "grid", gap: ".3rem", fontSize: ".76rem" }}>Equipo existente en Fichas de equipos
-            <select value={quickClubId} onChange={(event) => setQuickClubId(event.target.value)} style={{ width: "100%", padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
-              <option value="">Seleccionar equipo...</option>
-              {quickClubs.filter((club) => !(categories.find((category) => String(category.tournament_category_id) === String(quickCategoryId))?.clubs || []).some((registered) => String(registered.club_id) === String(club.club_id))).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
-            </select>
-          </label>
-          {quickError && <small role="alert" style={{ color: "#fecaca" }}>{quickError}</small>}
-          <button type="button" onClick={addQuickRegistration} disabled={quickSaving || !quickClubId || !quickCategoryId || (quickCategory?.format === "groups" && !quickGroupNo)} style={{ minHeight: "42px", padding: ".65rem", border: 0, borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
-            {quickSaving ? "INCORPORANDO..." : "INCORPORAR EQUIPO Y GENERAR SUS CRUCES"}
-          </button>
-          <div style={{ display: "grid", gap: ".55rem", paddingTop: ".35rem", borderTop: "1px solid #465164" }}>
-            <strong style={{ color: "#fff", fontSize: ".78rem" }}>REPROGRAMAR JORNADAS PENDIENTES</strong>
-            {(quickCategory?.rounds || []).filter((round) => round.turn_journey_id && round.status !== "finalizada" && !round.matches?.some((match) => match.referee_closed || match.score1 != null || match.score2 != null)).map((round) => (
-              <div key={round.turn_journey_id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".45rem", alignItems: "end" }}>
-                <label style={{ display: "grid", gap: ".25rem", color: "#ddd", fontSize: ".72rem" }}>Jornada {round.round_number}
-                  <input type="date" value={draftDates[round.turn_journey_id] || round.scheduled_date || ""} onChange={(event) => setDraftDates((current) => ({ ...current, [round.turn_journey_id]: event.target.value }))} style={{ width: "100%", boxSizing: "border-box", padding: ".58rem", borderRadius: "7px", background: "#fff", color: "#171c27" }} />
-                </label>
-                <button type="button" onClick={() => saveEditJourneyDate(round.turn_journey_id)} disabled={starting} style={{ padding: ".62rem .7rem", border: "1px solid #f59e0b", borderRadius: "7px", background: "#422006", color: "#fbbf24", fontWeight: 900 }}>GUARDAR</button>
-              </div>
-            ))}
-          </div>
-          <p style={{ color: "#9ca3af", fontSize: ".7rem", margin: 0 }}>La confirmación no recalcula ni borra resultados: solo vuelve a publicar las incorporaciones y fechas pendientes.</p>
-          <button type="button" onClick={finishTournamentEdit} disabled={starting} style={{ minHeight: "44px", padding: ".75rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
-            {starting ? "GUARDANDO..." : "CONFIRMAR CAMBIOS Y PUBLICAR"}
-          </button>
-        </section>
-      )}
-
-      {competition?.fixture_state === "borrador" && canManage && (
+      {(competition?.fixture_state === "borrador" || tournamentEditing) && canManage && (
         <section style={{ display: "grid", gap: ".85rem", padding: "1rem", border: "1px solid #ff0000", borderRadius: "10px", background: "#111" }}>
           <header>
             <strong style={{ color: "#ff0000" }}>ORGANIZADOR DE FIXTURE</strong>
@@ -676,12 +620,14 @@ export function FefutinTurnCompetition({
                   <div key={match.id} style={{ display: "grid", gap: ".55rem", padding: ".7rem", background: "#101010", border: "1px solid #465164", borderRadius: "9px" }}>
                     <button
                       type="button"
+                      disabled={Boolean(match.referee_closed || match.score1 != null || match.score2 != null)}
                       onClick={() => {
+                        if (match.referee_closed || match.score1 != null || match.score2 != null) return;
                         setEditingMatchId(isEditing ? null : match.id);
                         setDraftMatchTeams((current) => ({ ...current, [match.id]: { local_club_id: match.local_club_id || "", visitor_club_id: match.visitor_club_id || "" } }));
                       }}
                       aria-expanded={isEditing}
-                      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".6rem", width: "100%", padding: 0, border: 0, background: "transparent", color: "#fff", textAlign: "left", cursor: "pointer" }}
+                      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".6rem", width: "100%", padding: 0, border: 0, background: "transparent", color: "#fff", textAlign: "left", cursor: match.referee_closed || match.score1 != null || match.score2 != null ? "not-allowed" : "pointer", opacity: match.referee_closed || match.score1 != null || match.score2 != null ? .65 : 1 }}
                     >
                       <span style={{ display: "grid", gap: ".25rem", minWidth: 0 }}>
                         <strong style={{ color: "#fff", fontSize: ".78rem", lineHeight: 1.45 }}>
@@ -692,7 +638,7 @@ export function FefutinTurnCompetition({
                           {formatFixtureDate(draftDates[journey.id] ?? journey.scheduled_date)}
                         </small>
                       </span>
-                      <span style={{ color: "#ff0000", fontSize: ".65rem", fontWeight: 900, whiteSpace: "nowrap" }}>{isEditing ? "CERRAR ▲" : "EDITAR ✎"}</span>
+                      <span style={{ color: "#ff0000", fontSize: ".65rem", fontWeight: 900, whiteSpace: "nowrap" }}>{match.referee_closed || match.score1 != null || match.score2 != null ? "PARTIDO PROTEGIDO" : isEditing ? "CERRAR ▲" : "EDITAR ✎"}</span>
                     </button>
                     {isEditing && (
                       <div style={{ display: "grid", gap: ".55rem", paddingTop: ".55rem", borderTop: "1px solid #394354" }}>
@@ -745,9 +691,9 @@ export function FefutinTurnCompetition({
             {!draftJourneys.length && <p style={{ color: "#ddd", fontSize: ".78rem" }}>Todavía no hay jornadas generadas por la aplicación.</p>}
           </div>
 
-                    <button type="button" onClick={publishDraft} disabled={starting || !draftJourneys.length} style={{ padding: ".85rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
+                    {!tournamentEditing && <button type="button" onClick={publishDraft} disabled={starting || !draftJourneys.length} style={{ padding: ".85rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
             {starting ? "GUARDANDO..." : "CONFIRMAR Y PUBLICAR FIXTURE"}
-          </button>
+          </button>}
         </section>
       )}
 
@@ -977,6 +923,61 @@ export function FefutinTurnCompetition({
           ))}
           {!activeCategory.rounds?.length && <p style={{ color: "#bbb", textAlign: "center" }}>El fixture de esta categoría todavía no fue generado.</p>}
         </div>
+      )}
+
+      {canReopenTournament && (
+        <section style={{ display: "grid", gap: ".65rem", padding: "1rem", border: "1px solid #ff0000", borderRadius: "10px", background: "#171c27" }}>
+          <strong style={{ color: "#ff0000" }}>¿SE INCORPORA UN EQUIPO A ÚLTIMO MOMENTO?</strong>
+          <p style={{ color: "#ddd", fontSize: ".78rem", margin: 0 }}>Podés reabrir la configuración para sumar equipos y ajustar fechas. Los partidos disputados, resultados, puntos, goleadores y planillas quedan protegidos.</p>
+          <button type="button" onClick={beginTournamentEdit} disabled={starting} style={{ minHeight: "44px", padding: ".75rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
+            {starting ? "ABRIENDO EDICIÓN..." : "EDITAR TORNEO"}
+          </button>
+        </section>
+      )}
+
+      {tournamentEditing && canManage && (
+        <section style={{ display: "grid", gap: ".8rem", padding: "1rem", border: "1px solid #f59e0b", borderRadius: "10px", background: "#171c27" }}>
+          <strong style={{ color: "#fbbf24" }}>EDICIÓN SEGURA DEL TORNEO</strong>
+          <p style={{ color: "#ddd", fontSize: ".76rem", margin: 0 }}>Los encuentros con resultados o planillas cerradas son de solo lectura. El equipo nuevo recibe cruces contra los rivales de su categoría; en modalidad por grupos elegís su grupo.</p>
+          <label style={{ display: "grid", gap: ".3rem", fontSize: ".76rem" }}>Categoría
+            <select value={quickCategoryId} onChange={(event) => { setQuickCategoryId(event.target.value); setSelectedCategoryId(event.target.value); setQuickClubId(""); setQuickGroupNo(""); }} style={{ width: "100%", padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
+              {categories.map((category) => <option key={category.tournament_category_id} value={category.tournament_category_id}>{category.name}</option>)}
+            </select>
+          </label>
+          {quickCategory?.format === "groups" && (
+            <label style={{ display: "grid", gap: ".3rem", fontSize: ".76rem" }}>Grupo de incorporación
+              <select value={quickGroupNo} onChange={(event) => setQuickGroupNo(event.target.value)} style={{ width: "100%", padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
+                <option value="">Seleccionar grupo...</option>
+                {Array.from({ length: Number(quickCategory.settings?.numGroups) || 0 }, (_, index) => <option key={index + 1} value={index + 1}>GRUPO {String.fromCharCode(65 + index)}</option>)}
+              </select>
+            </label>
+          )}
+          <label style={{ display: "grid", gap: ".3rem", fontSize: ".76rem" }}>Equipo existente en Fichas de equipos
+            <select value={quickClubId} onChange={(event) => setQuickClubId(event.target.value)} style={{ width: "100%", padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
+              <option value="">Seleccionar equipo...</option>
+              {quickClubs.filter((club) => !(categories.find((category) => String(category.tournament_category_id) === String(quickCategoryId))?.clubs || []).some((registered) => String(registered.club_id) === String(club.club_id))).map((club) => <option key={club.club_id} value={club.club_id}>{club.club_name}</option>)}
+            </select>
+          </label>
+          {quickError && <small role="alert" style={{ color: "#fecaca" }}>{quickError}</small>}
+          <button type="button" onClick={addQuickRegistration} disabled={quickSaving || !quickClubId || !quickCategoryId || (quickCategory?.format === "groups" && !quickGroupNo)} style={{ minHeight: "42px", padding: ".65rem", border: 0, borderRadius: "7px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
+            {quickSaving ? "INCORPORANDO..." : "INCORPORAR EQUIPO Y GENERAR SUS CRUCES"}
+          </button>
+          <div style={{ display: "grid", gap: ".55rem", paddingTop: ".35rem", borderTop: "1px solid #465164" }}>
+            <strong style={{ color: "#fff", fontSize: ".78rem" }}>REPROGRAMAR JORNADAS PENDIENTES</strong>
+            {(quickCategory?.rounds || []).filter((round) => round.turn_journey_id && round.status !== "finalizada" && !round.matches?.some((match) => match.referee_closed || match.score1 != null || match.score2 != null)).map((round) => (
+              <div key={round.turn_journey_id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: ".45rem", alignItems: "end" }}>
+                <label style={{ display: "grid", gap: ".25rem", color: "#ddd", fontSize: ".72rem" }}>Jornada {round.round_number}
+                  <input type="date" value={draftDates[round.turn_journey_id] || round.scheduled_date || ""} onChange={(event) => setDraftDates((current) => ({ ...current, [round.turn_journey_id]: event.target.value }))} style={{ width: "100%", boxSizing: "border-box", padding: ".58rem", borderRadius: "7px", background: "#fff", color: "#171c27" }} />
+                </label>
+                <button type="button" onClick={() => saveEditJourneyDate(round.turn_journey_id)} disabled={starting} style={{ padding: ".62rem .7rem", border: "1px solid #f59e0b", borderRadius: "7px", background: "#422006", color: "#fbbf24", fontWeight: 900 }}>GUARDAR</button>
+              </div>
+            ))}
+          </div>
+          <p style={{ color: "#9ca3af", fontSize: ".7rem", margin: 0 }}>La confirmación no recalcula ni borra resultados: solo vuelve a publicar las incorporaciones y fechas pendientes.</p>
+          <button type="button" onClick={finishTournamentEdit} disabled={starting} style={{ minHeight: "44px", padding: ".75rem", border: 0, borderRadius: "8px", background: "#ff0000", color: "#fff", fontWeight: 900 }}>
+            {starting ? "GUARDANDO..." : "CONFIRMAR CAMBIOS Y PUBLICAR"}
+          </button>
+        </section>
       )}
 
       {!categories.length && <p style={{ color: "#bbb", textAlign: "center" }}>Este día todavía no tiene categorías configuradas.</p>}
