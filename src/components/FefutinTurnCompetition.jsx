@@ -177,8 +177,46 @@ export function FefutinTurnCompetition({
   const [newJourneyVenue, setNewJourneyVenue] = useState("");
   const [draftVenues, setDraftVenues] = useState({});
   const [groupAssignments, setGroupAssignments] = useState({});
+  const [quickClubs, setQuickClubs] = useState([]);
+  const [quickClubId, setQuickClubId] = useState("");
+  const [quickCategoryId, setQuickCategoryId] = useState("");
+  const [quickSaving, setQuickSaving] = useState(false);
+  const [quickError, setQuickError] = useState("");
 
   const canManage = isAdmin || isDirectivo;
+  const registrationOpen = competition?.fixture_state === "inscripcion" &&
+    (competition?.turn_status || turn?.turn_status) === "inscripcion";
+  useEffect(() => {
+    if (!canManage || !registrationOpen) {
+      setQuickClubs([]);
+      return;
+    }
+    let active = true;
+    supabase.rpc("get_fefutin_active_clubs").then(({ data, error: clubsError }) => {
+      if (!active) return;
+      if (clubsError) {
+        setQuickError(clubsError.message || "No se pudieron cargar los equipos de Fichas de equipos.");
+        setQuickClubs([]);
+        return;
+      }
+      setQuickClubs((data || []).map((club) => ({
+        club_id: club.club_id,
+        club_name: club.club_name,
+        logo_path: club.logo_path || "",
+      })));
+      setQuickError("");
+    });
+    return () => { active = false; };
+  }, [canManage, registrationOpen]);
+
+  useEffect(() => {
+    const firstOpen = (competition?.categories || []).find((category) => category.status === "inscripcion");
+    setQuickCategoryId((current) =>
+      (competition?.categories || []).some((category) =>
+        String(category.tournament_category_id) === String(current) && category.status === "inscripcion"
+      ) ? current : (firstOpen?.tournament_category_id || "")
+    );
+  }, [competition?.categories]);
   const loadCompetition = useCallback(async () => {
     if (!turn?.turn_id) return;
     setLoading(true);
@@ -410,6 +448,28 @@ export function FefutinTurnCompetition({
     await loadCompetition();
   };
 
+  const addQuickRegistration = async () => {
+    if (!canManage || !registrationOpen || !quickClubId || !quickCategoryId || quickSaving) return;
+    setQuickSaving(true);
+    setQuickError("");
+    setError("");
+    setNotice("");
+    const { data, error: registrationError } = await supabase.rpc("add_fefutin_admin_turn_category_club", {
+      p_turn_id: turn.turn_id,
+      p_tournament_category_id: quickCategoryId,
+      p_club_id: quickClubId,
+    });
+    if (registrationError) {
+      setQuickError(registrationError.message || "No se pudo inscribir el equipo.");
+    } else {
+      const linked = Number(data?.players_linked || 0);
+      setNotice("Equipo inscripto y aprobado. " + linked + " jugadores del plantel permanente vinculados a la lista de buena fe.");
+      setQuickClubId("");
+      await loadCompetition();
+    }
+    setQuickSaving(false);
+  };
+
   const startTurn = async () => {
     if (!canManage || starting || !turn?.turn_id || !categories.length) return;
     if (fixtureMode !== "manual" && !allFormatsSupported) {
@@ -487,6 +547,32 @@ export function FefutinTurnCompetition({
             </div>
           );
         }) : <small style={{ color: "#9ca3af", fontSize: ".72rem" }}>Todavía no hay categorías configuradas.</small>}
+        {canManage && registrationOpen && (
+          <div style={{ display: "grid", gap: ".55rem", padding: ".8rem", border: "1px solid rgba(255,0,0,.55)", borderRadius: "9px", background: "rgba(10,14,21,.58)" }}>
+            <strong style={{ color: "#fff", fontSize: ".78rem" }}>INSCRIPCIÓN RÁPIDA DE EQUIPOS</strong>
+            <small style={{ color: "#cbd5e1", fontSize: ".7rem" }}>Elegí un equipo existente de Fichas de equipos. Quedará aprobado solo en la categoría seleccionada.</small>
+            <label style={{ display: "grid", gap: ".3rem", color: "#fff", fontSize: ".72rem" }}>Categoría
+              <select value={quickCategoryId} onChange={(event) => setQuickCategoryId(event.target.value)} style={{ width: "100%", padding: ".7rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
+                {(categories || []).filter((category) => category.status === "inscripcion").map((category) => (
+                  <option key={category.tournament_category_id} value={category.tournament_category_id}>{category.name}</option>
+                ))}
+              </select>
+            </label>
+            <label style={{ display: "grid", gap: ".3rem", color: "#fff", fontSize: ".72rem" }}>Equipo existente
+              <select value={quickClubId} onChange={(event) => setQuickClubId(event.target.value)} style={{ width: "100%", padding: ".7rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
+                <option value="">Seleccionar equipo...</option>
+                {quickClubs.filter((club) => !(categories.find((category) => String(category.tournament_category_id) === String(quickCategoryId))?.clubs || []).some((registered) => String(registered.club_id) === String(club.club_id))).map((club) => (
+                  <option key={club.club_id} value={club.club_id}>{club.club_name}</option>
+                ))}
+              </select>
+            </label>
+            {quickError && <small role="alert" style={{ color: "#fecaca" }}>{quickError}</small>}
+            <button type="button" disabled={quickSaving || !quickClubId || !quickCategoryId} onClick={addQuickRegistration} style={{ width: "100%", minHeight: "44px", border: "1px solid #ff0000", borderRadius: "8px", padding: ".65rem", background: quickSaving || !quickClubId || !quickCategoryId ? "#555" : "#ff0000", color: "#fff", fontWeight: 900, cursor: quickSaving ? "wait" : "pointer" }}>
+              {quickSaving ? "INSCRIBIENDO..." : "INSCRIBIR Y APROBAR EQUIPO"}
+            </button>
+            <small style={{ color: "#9ca3af", fontSize: ".68rem" }}>No se crean clubes ni se duplican fichas. La inscripción no modifica otras categorías ni el fixture.</small>
+          </div>
+        )}
       </section>
 
       {error && <p role="alert" style={{ color: "#fecaca", background: "#ff0000", border: "1px solid #ff0000", borderRadius: "8px", padding: ".75rem" }}>{error}</p>}
