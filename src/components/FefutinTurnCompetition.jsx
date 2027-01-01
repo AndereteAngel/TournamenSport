@@ -197,9 +197,11 @@ export function FefutinTurnCompetition({
 
   useEffect(() => {
     const openCategories = (competition?.categories || []).filter((category) => registrationOpen ? category.status === "inscripcion" : true);
-    setQuickCategoryId((current) => openCategories.some((category) => String(category.tournament_category_id) === String(current))
-      ? current : (openCategories[0]?.tournament_category_id || ""));
-  }, [competition?.categories, registrationOpen]);
+    const nextCategoryId = openCategories.some((category) => String(category.tournament_category_id) === String(quickCategoryId))
+      ? quickCategoryId : (openCategories[0]?.tournament_category_id || "");
+    setQuickCategoryId(nextCategoryId);
+    if (tournamentEditing && nextCategoryId) setSelectedCategoryId(nextCategoryId);
+  }, [competition?.categories, registrationOpen, tournamentEditing]);
   const loadCompetition = useCallback(async () => {
     if (!turn?.turn_id) return;
     setLoading(true);
