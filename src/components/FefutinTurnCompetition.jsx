@@ -167,7 +167,7 @@ export function FefutinTurnCompetition({
   const [sheetMatch, setSheetMatch] = useState(null);
   const [startDate, setStartDate] = useState(getLocalDateValue);
   const [daysBetween, setDaysBetween] = useState(7);
-  const [fixtureMode, setFixtureMode] = useState("automatico");
+  const [fixtureMode, setFixtureMode] = useState("semiautomatico");
   const [draftEdits, setDraftEdits] = useState({});
   const [draftPairSelections, setDraftPairSelections] = useState({});
   const [draftDates, setDraftDates] = useState({});
@@ -573,7 +573,6 @@ export function FefutinTurnCompetition({
             <select value={fixtureMode} onChange={(event) => setFixtureMode(event.target.value)} style={{ padding: ".7rem", borderRadius: "7px", background: "#fff", color: "#171c27" }}>
               <option value="automatico">Automático · generar y publicar</option>
               <option value="semiautomatico">Semiautomático · generar y editar</option>
-              <option value="manual">Manual · armar desde cero</option>
             </select>
           </label>
           <label style={{ display: "grid", gap: ".3rem", fontSize: ".78rem" }}>Sede de juego
@@ -584,7 +583,7 @@ export function FefutinTurnCompetition({
             SEDE ÚNICA PARA TODAS LAS JORNADAS
           </label>
           <p style={{ color: "#aaa", fontSize: ".72rem", margin: 0 }}>{singleVenue ? "Esta dirección quedará fijada en todas las jornadas y partidos del día." : "La dirección se propone para las jornadas, pero podrás modificarla individualmente en el fixture."}</p>
-          {fixtureMode !== "manual" && <>
+          {<>
             <label style={{ display: "grid", gap: ".3rem", fontSize: ".78rem" }}>Fecha de inicio
               <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} style={{ padding: ".65rem", borderRadius: "7px", background: "#fff", color: "#171c27" }} />
             </label>
@@ -594,8 +593,7 @@ export function FefutinTurnCompetition({
           </>}
           {fixtureMode === "automatico" && <p style={{ color: "#ddd", fontSize: ".76rem", margin: 0 }}>La aplicación genera y publica el fixture automáticamente con la frecuencia indicada.</p>}
           {fixtureMode === "semiautomatico" && <p style={{ color: "#ddd", fontSize: ".76rem", margin: 0 }}>La aplicación genera una propuesta completa. Antes de publicarla vas a poder cambiar equipos, cruces, orden de partidos y fechas, además de agregar o quitar encuentros.</p>}
-          {fixtureMode === "manual" && <p style={{ color: "#ddd", fontSize: ".76rem", margin: 0 }}>No se generan partidos ni fechas automáticamente. Vas a crear cada jornada, elegir su fecha y cargar los cruces de cada categoría.</p>}
-          {fixtureMode === "manual" && categories.some((category) => category.format === "groups") && (
+          {fixtureMode === "semiautomatico" && categories.some((category) => category.format === "groups") && (
             <section style={{ display: "grid", gap: ".8rem", padding: ".85rem", border: "1px solid #465164", borderRadius: "9px", background: "#101010" }}>
               <div>
                 <strong style={{ color: "#fff", fontSize: ".82rem" }}>DISTRIBUCIÓN DE EQUIPOS POR GRUPOS</strong>
